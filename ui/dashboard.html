@@ -400,6 +400,34 @@ button{font-family:inherit;cursor:pointer}
 .dko{color:var(--red);font-weight:700}
 .dts{color:var(--t3);margin-left:auto;font-family:var(--mono);font-size:11px}
 
+/* — graphe d'activité — */
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:10px}
+.chart .bar{flex:1;min-width:5px;max-width:38px;border-radius:5px 5px 2px 2px;transform-origin:bottom;
+  background:linear-gradient(180deg,var(--blue2),#818cf8);opacity:.85;transition:opacity .2s;
+  animation:barGrow .65s var(--ease) both}
+.chart .bar:hover{opacity:1}
+.chart .bar.zero{background:var(--line);animation:none;opacity:.55}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* — liste d'activité — */
+.actlist{max-height:280px;overflow-y:auto;display:grid;gap:2px}
+.arow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;
+  font-size:12.5px;transition:background .15s}
+.arow:hover{background:var(--card2)}
+.arow .ai{width:27px;height:27px;border-radius:8px;flex:none;display:grid;place-items:center;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.arow .ai.ok{background:rgba(5,150,105,.1);color:var(--green)}
+.arow .ai.ko{background:rgba(220,38,38,.09);color:var(--red)}
+.arow .ai svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.arow .at{flex:1;min-width:0}
+.arow .at b{font-weight:600;font-size:12.5px}
+.arow .at span{display:block;color:var(--t3);font-size:11px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.arow .dt{color:var(--t3);font-size:10.5px;font-family:var(--mono);flex:none}
+
+.spin svg{animation:sh-spin .8s linear infinite}
+
 /* — changement de mot de passe (profil) — */
 .pw-sep{border-top:1px solid var(--line);margin:20px 0 14px;padding-top:16px;
   font-size:13px;font-weight:700}
@@ -523,6 +551,9 @@ button{font-family:inherit;cursor:pointer}
       <div class="tl-right">
         <span class="hlth" id="hlth"><i></i>Système</span>
         <span class="plan-chip" id="planChip">—</span>
+        <button class="mini" id="refreshBtn" title="Actualiser" onclick="refreshAll()" style="padding:8px 10px">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>
+        </button>
         <div class="ava-menu" id="avaMenu">
           <button class="tl-ava" id="tl-ava" onclick="toggleMenu(event)" aria-label="Menu utilisateur">·</button>
           <svg class="chev" viewBox="0 0 24 24" onclick="toggleMenu(event)"><path d="M6 9l6 6 6-6"/></svg>
@@ -639,6 +670,18 @@ button{font-family:inherit;cursor:pointer}
             <div class="k">Reçus · privé</div><div class="v" id="c-receipts">0</div></div>
         </div>
       </div>
+
+      <div class="duo" style="grid-template-columns:1.15fr .85fr">
+        <div class="panel" style="margin-bottom:0">
+          <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V8M16 16v-8M21 16V4"/></svg></span>Uploads — 30 derniers jours</h2>
+          <div class="chart" id="chartBars"></div>
+          <div class="ubar-note"><span id="chartTotal"></span><span>1 jour = 1 barre</span></div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 7v5l3.5 2"/></svg></span>Activité récente</h2>
+          <div class="actlist" id="actList"><div class="kempty"><b>Chargement…</b></div></div>
+        </div>
+      </div>
     </div>
 
     <!-- KEYS -->
@@ -650,7 +693,7 @@ button{font-family:inherit;cursor:pointer}
           <button class="mini primary" onclick="createKey()">+ Générer une clé</button>
         </div>
         <table class="ktable">
-          <thead><tr><th>Nom</th><th>API Key</th><th>Plan</th><th>Statut</th><th>Créée</th><th></th></tr></thead>
+          <thead><tr><th>Nom</th><th>API Key</th><th>Plan</th><th>Statut</th><th>Créée</th><th>Dernier usage</th><th></th></tr></thead>
           <tbody id="keysBody"></tbody>
         </table>
       </div>
@@ -803,13 +846,26 @@ function countTo(el, end, fmt){
     if(p<1) requestAnimationFrame(step);
   })(t0);
 }
+function msgFr(m){
+  const map = {
+    'Invalid email or password':'Email ou mot de passe incorrect',
+    'An account with this email already exists':'Un compte existe déjà avec cet email',
+    'Invalid email address':'Adresse email invalide',
+    'Session expired or invalid':'Session expirée — reconnectez-vous',
+    'Missing or invalid Authorization header':'Session invalide — reconnectez-vous',
+    'Invalid plan. Must be one of: free, starter, pro, business':'Plan invalide',
+    'Billing is not configured on this server':'Le paiement n\u2019est pas encore configuré — contactez le support',
+    'Webhooks require the Starter plan or higher.':'Webhooks disponibles à partir du plan Starter',
+  };
+  return map[m] || m;
+}
 async function api(path, opts={}){
   opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
   if(TOKEN()) opts.headers['Authorization'] = 'Bearer '+TOKEN();
   const r = await fetch(API+path, opts);
   const d = await r.json().catch(()=>({}));
   if(!r.ok){
-    const err = new Error(d.detail||d.error||('HTTP '+r.status));
+    const err = new Error(msgFr(d.detail||d.error||('HTTP '+r.status)));
     err.status = r.status;
     throw err;
   }
@@ -984,8 +1040,9 @@ function renderKeys(keys){
     <td>${esc(k.plan)}</td>
     <td><span class="st ${k.revoked?'off':'on'}">${k.revoked?'Révoquée':'Active'}</span></td>
     <td><span class="kdate">${(k.created_at||'').slice(0,10)}</span></td>
+    <td><span class="kdate">${k.last_used_at?(k.last_used_at||'').replace('T',' ').slice(0,16):'Jamais'}</span></td>
     <td>${k.revoked?'':`<button class="mini danger" onclick="revokeKey('${k.id}')">Révoquer</button>`}</td>
-  </tr>`).join('') || `<tr><td colspan="6"><div class="kempty">
+  </tr>`).join('') || `<tr><td colspan="7"><div class="kempty">
     <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg>
     <b>Aucune clé API</b><span>Générez votre première clé pour connecter vos applications.</span></div></td></tr>`;
 }
@@ -1213,6 +1270,55 @@ async function toggleDeliv(id){
   }catch(e){ box.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'; }
 }
 
+/* ═══ refresh global ═══ */
+async function refreshAll(){
+  const b = $('refreshBtn'); b.classList.add('spin');
+  try{
+    await loadMe();
+    if(CUR_SEC==='files') await loadFiles(fPage);
+    if(CUR_SEC==='webhooks') await loadWebhooks();
+    if(CUR_SEC==='plan') await loadPlans();
+    loadStats(); loadLogs();
+  }finally{ setTimeout(()=>b.classList.remove('spin'),700); }
+}
+
+/* ═══ stats + activité ═══ */
+async function loadStats(){
+  try{
+    const d = await api('/v1/accounts/stats');
+    const days = [...d.uploads_by_day].reverse();
+    const max = Math.max(...days.map(x=>x.count),1);
+    $('chartBars').innerHTML = days.map(x=>
+      `<div class="bar${x.count?'':' zero'}" style="height:${Math.max(5,x.count/max*100)}%"
+        title="${x.date} — ${x.count} upload(s)"></div>`).join('');
+    $('chartTotal').textContent = d.active_files+' actifs · '+d.deleted_files+' supprimés · '
+      + fmtBytes(d.total_size_bytes);
+  }catch(e){}
+}
+const ACT_LBL={download:'Téléchargement',download_signed:'Lien signé utilisé',view:'Consultation',
+  upload:'Upload',upload_signed:'Upload',delete:'Suppression',access_denied:'Accès refusé',
+  signed_url:'URL signée générée',list:'Listage',replace:'Remplacement',thumbnail:'Miniature'};
+const ACT_ICON={
+  upload:'<path d="M12 17V5m0 0l-4 4m4-4l4 4"/>',
+  download:'<path d="M12 5v12m0 0l-4-4m4 4l4-4"/>',
+  download_signed:'<path d="M12 5v12m0 0l-4-4m4 4l4-4"/>',
+  delete:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0l1 13h8l1-13"/>',
+  access_denied:'<path d="M12 9v4m0 4h.01"/><circle cx="12" cy="12" r="9"/>'};
+async function loadLogs(){
+  try{
+    const list = await api('/v1/accounts/logs?limit=15');
+    $('actList').innerHTML = list.map(l=>{
+      const ic = ACT_ICON[l.action]||'<path d="M5 12h14M13 6l6 6-6 6"/>';
+      const cls = l.success?'':(l.action==='access_denied'?'ko':'ko');
+      return `<div class="arow">
+        <div class="ai ${l.success?'ok':'ko'}"><svg viewBox="0 0 24 24">${ic}</svg></div>
+        <div class="at"><b>${ACT_LBL[l.action]||esc(l.action)}</b>
+          <span>${esc(l.file)} · ${esc(l.user)}</span></div>
+        <span class="dt">${(l.timestamp||'').replace('T',' ').slice(5,16)}</span></div>`;
+    }).join('') || '<div class="kempty"><b>Aucune activité</b><span>Les accès à vos fichiers apparaîtront ici.</span></div>';
+  }catch(e){ $('actList').innerHTML=''; }
+}
+
 /* ═══ changement de mot de passe ═══ */
 async function changePw(){
   const btn=$('pwBtn'); btn.disabled=true;
@@ -1265,7 +1371,10 @@ async function boot(){
   }));
 
   await checkHealth();
-  await loadMe(); loadPlans();
+  await loadMe(); loadPlans(); loadStats(); loadLogs();
+
+  // Auto-refresh silencieux des stats (90 s)
+  setInterval(()=>{ loadMe().catch(()=>{}); loadStats(); loadLogs(); }, 90000);
 }
 boot();
 </script>

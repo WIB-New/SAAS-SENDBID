@@ -13,7 +13,7 @@ import re
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -485,6 +485,30 @@ async def get_stats(
         "plan":             client.plan,
         "plan_details":     get_plan(client.plan),
     }
+
+
+# ── Journal d'activité du compte ──────────────────────────────────────────────
+@router.get("/v1/accounts/logs", summary="Activité récente sur vos fichiers")
+async def account_logs(
+    limit: int = Query(20, ge=1, le=100),
+    client: models.Client = Depends(get_client_from_api_key),
+    db: AsyncSession = Depends(get_db),
+):
+    """Derniers événements d'audit rattachés aux fichiers du tenant."""
+    result = await db.execute(
+        select(models.AuditLog, models.StoredFile.original_filename)
+        .join(models.StoredFile, models.AuditLog.file_id == models.StoredFile.id)
+        .where(models.StoredFile.client_id == client.id)
+        .order_by(models.AuditLog.timestamp.desc())
+        .limit(limit)
+    )
+    return [{
+        "action":    l.action,
+        "file":      name or l.file_id,
+        "user":      l.requester_user_id,
+        "timestamp": l.timestamp,
+        "success":   l.success,
+    } for l, name in result.all()]
 
 
 # ── Usage temps réel (quota) ──────────────────────────────────────────────────

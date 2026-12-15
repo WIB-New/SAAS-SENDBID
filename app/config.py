@@ -176,3 +176,18 @@ def get_plan(plan_id: str) -> dict:
 
 
 settings = Settings()
+
+# Garde-fou : jamais de secrets de dev en production.
+if settings.is_production:
+    _insecure = [
+        name for name, val in (
+            ("API_KEY", settings.api_key),
+            ("HMAC_SECRET", settings.hmac_secret),
+            ("ENCRYPTION_KEY", settings.encryption_key),
+        ) if not val or val.startswith("dev-")
+    ]
+    if _insecure:
+        raise RuntimeError(
+            "Secrets de dev détectés en production : " + ", ".join(_insecure)
+            + " — définissez-les via les variables d'environnement."
+        )

@@ -53,7 +53,15 @@
 
 <script>
 const $ = id => document.getElementById(id);
-function authError(msg){ const e=$('authErr'); e.textContent=msg; e.classList.remove('hidden'); }
+function msgFr(m){
+  const map = {
+    'Invalid email or password':'Email ou mot de passe incorrect',
+    'An account with this email already exists':'Un compte existe déjà avec cet email',
+    'Invalid email address':'Adresse email invalide',
+  };
+  return map[m] || m;
+}
+function authError(msg){ const e=$('authErr'); e.textContent=msgFr(msg); e.classList.remove('hidden'); }
 
 async function doLogin(ev){
   ev.preventDefault();
