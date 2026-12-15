@@ -178,7 +178,7 @@ def print_urls(local_port: int, public_url: str | None):
     print(f"  {DIM('Pages :')}")
     base = public_url or local
     pages = [
-        ("Accueil (landing Franck)", "/"),
+        ("Accueil (landing page)",    "/"),
         ("Dashboard intégrateur",   "/ui/integration.html"),
         ("Suite de tests",          "/test"),
         ("Dashboard SaaS",          "/ui/dashboard.html"),

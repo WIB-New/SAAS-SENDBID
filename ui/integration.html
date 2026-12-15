@@ -4,7 +4,8 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Intégration — StorageHub</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='32' y2='32'%3E%3Cstop stop-color='%234f46e5'/%3E%3Cstop offset='1' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M10 21a4.5 4.5 0 0 1-.9-8.9 5.5 5.5 0 0 1 10.7-1.3A4.7 4.7 0 0 1 22 20.4V21H10z' fill='white'/%3E%3C/svg%3E"/>
+<link rel="icon" type="image/png" href="/ui/logo.png"/>
+<link rel="apple-touch-icon" href="/ui/logo.png"/>
 <meta name="theme-color" content="#4f46e5"/>
 <style>
 /* ════ DESIGN SYSTEM (identique à StorageHub) ════ */
@@ -247,6 +248,11 @@ section{padding:90px 0}
   .nav-cta .b-gho{display:none}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/ui/assets/base.css"/>
+<script src="/ui/assets/ui.js" defer></script>
 </head>
 <body>
 
@@ -254,10 +260,7 @@ section{padding:90px 0}
 <nav>
   <div class="nav-in">
     <a class="logo" href="/">
-      <span class="lg-ico">
-        <svg viewBox="0 0 24 24"><path fill="#fff" d="M7 17.5a4 4 0 0 1-.8-7.9A5 5 0 0 1 16 8.2 4.3 4.3 0 0 1 18 17v.5H7z"/></svg>
-      </span>
-      Storage<b>Hub</b>
+      <img src="/ui/logo.png" alt="StorageHub" style="height:58px;width:auto;display:block">
     </a>
     <div class="nlinks" id="navLinks">
       <a href="/">Accueil</a>
@@ -281,17 +284,17 @@ section{padding:90px 0}
   <div class="wrap">
     <div class="hero-int-grid">
       <div>
-        <div class="kick">Intégration externe · Stockage sécurisé</div>
-        <h1>Connectez votre app à<br><em>StorageHub</em></h1>
-        <p class="lead">Votre ordinateur comme point de stockage. Chaque application externe obtient sa clé API, son quota et son tableau de bord — en quelques secondes.</p>
-        <div class="hero-btns">
+        <div class="kick sh-fade-up">Intégration externe · Stockage sécurisé</div>
+        <h1 class="sh-fade-up" style="--d:.08s">Connectez votre app à<br><em>StorageHub</em></h1>
+        <p class="lead sh-fade-up" style="--d:.16s">Votre ordinateur comme point de stockage. Chaque application externe obtient sa clé API, son quota et son tableau de bord — en quelques secondes.</p>
+        <div class="hero-btns sh-fade-up" style="--d:.24s">
           <a class="btn b-pri" href="#register">
             <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
             Créer un compte gratuit
           </a>
           <a class="btn b-gho" href="#guide">Voir le guide</a>
         </div>
-        <div style="display:flex;gap:14px;margin-top:28px;flex-wrap:wrap">
+        <div class="sh-fade-up" style="--d:.32s;display:flex;gap:14px;margin-top:28px;flex-wrap:wrap">
           <span class="tag t-green"><span id="status-dot" class="status-dot"></span><span id="status-txt">Vérification…</span></span>
           <span class="tag t-ind">HMAC-SHA256</span>
           <span class="tag t-teal">AES-256</span>
@@ -331,7 +334,7 @@ section{padding:90px 0}
       <h2>3 étapes pour intégrer votre application</h2>
       <p>Aucune infrastructure requise — votre ordinateur fait office de serveur de stockage sécurisé.</p>
     </div>
-    <div class="steps">
+    <div class="steps rv-stagger">
       <div class="step rv">
         <div class="step-num">1</div>
         <h4>Créer un compte</h4>
@@ -400,7 +403,7 @@ section{padding:90px 0}
         <div class="form-card">
           <h3 style="margin-bottom:22px;font-size:1.1rem">Créer mon compte</h3>
           <div style="display:flex;flex-direction:column;gap:14px">
-            <div class="form-grid">
+            <div class="form-grid reveal">
               <div class="field">
                 <label>Email</label>
                 <input id="reg-email" type="email" placeholder="vous@application.com">
@@ -410,7 +413,7 @@ section{padding:90px 0}
                 <input id="reg-pass" type="password" placeholder="Min. 8 caractères">
               </div>
             </div>
-            <div class="form-grid">
+            <div class="form-grid reveal">
               <div class="field">
                 <label>Nom de l'application</label>
                 <input id="reg-company" type="text" placeholder="Mon App">
@@ -694,7 +697,7 @@ echo <span class="str">$res</span>[<span class="str">'thumbnail_url'</span>];  <
       <div class="admin-card rv">
         <h3>Vue administrateur</h3>
         <p>Accès master key — visibilité totale sur tous les clients, fichiers, logs d'audit et revenus estimés.</p>
-        <div class="admin-grid" id="admin-stats">
+        <div class="admin-grid rv-stagger" id="admin-stats">
           <div class="admin-stat"><div class="k">Clients</div><div class="v"><span id="adm-clients">—</span></div></div>
           <div class="admin-stat"><div class="k">Fichiers</div><div class="v"><span id="adm-files">—</span></div></div>
           <div class="admin-stat"><div class="k">Stockage</div><div class="v"><span id="adm-size">—</span></div></div>
@@ -739,10 +742,9 @@ echo <span class="str">$res</span>[<span class="str">'thumbnail_url'</span>];  <
     <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:40px;margin-bottom:40px">
       <div>
         <a class="logo" href="/" style="margin-bottom:14px;display:inline-flex">
-          <span class="lg-ico"><svg viewBox="0 0 24 24"><path fill="#fff" d="M7 17.5a4 4 0 0 1-.8-7.9A5 5 0 0 1 16 8.2 4.3 4.3 0 0 1 18 17v.5H7z"/></svg></span>
-          Storage<b>Hub</b>
+          <img src="/ui/logo.png" alt="StorageHub" style="height:48px;width:auto;display:block">
         </a>
-        <p style="color:var(--mut2);font-size:.85rem;max-width:260px;margin-top:10px;line-height:1.65">API de stockage sécurisé — WIB Company Engineering. Votre ordinateur comme serveur de fichiers.</p>
+        <p style="color:var(--mut2);font-size:.85rem;max-width:260px;margin-top:10px;line-height:1.65">API de stockage de fichiers sécurisée et auto-hébergée — WIB Company Engineering.</p>
       </div>
       <div>
         <h5 style="font-size:.75rem;text-transform:uppercase;letter-spacing:.14em;color:var(--mut2);margin-bottom:14px;font-weight:700">Produit</h5>
@@ -786,12 +788,6 @@ const BASE = window.location.origin;
 document.querySelectorAll('[id^="b"],[id="py-base"],[id="js-base"],[id="php-base"]').forEach(el => {
   if (el.tagName === 'SPAN') el.textContent = `"${BASE}"`;
 });
-
-// ── ANIMATIONS REVEAL ─────────────────────────────────────────────────────────
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
-}, { threshold: 0.12 });
-document.querySelectorAll('.rv').forEach(el => obs.observe(el));
 
 // ── STATUS ────────────────────────────────────────────────────────────────────
 async function loadStatus() {
@@ -1073,7 +1069,7 @@ async function doQuota() {
     const pct = d.storage?.used_percent || 0;
     const barClass = pct >= 95 ? 'danger' : pct >= 80 ? 'warn' : '';
     el.innerHTML = `
-      <div class="quota-grid">
+      <div class="quota-grid rv-stagger">
         <div class="qstat">
           <div class="k">Plan actuel</div>
           <div class="v">${d.plan_name||'—'} <small>${d.price_monthly||''}</small></div>
