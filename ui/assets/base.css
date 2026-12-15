@@ -99,6 +99,56 @@ tbody tr:hover{background:rgba(99,102,241,.05)}
 /* ── Pastille de statut vivante ───────────────────────────────────── */
 .ok,.dot,.status-dot{animation:sh-pulse-dot 2.4s ease-out infinite}
 
+/* ── Entrée de page ───────────────────────────────────────────────── */
+body{animation:sh-fade-in .45s ease both}
+
+/* ── Barre de progression de scroll (injectée par ui.js) ──────────── */
+.sh-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;
+  background:var(--grad);background-size:200% 100%;animation:sh-grad 4s linear infinite;
+  box-shadow:0 1px 10px rgba(79,70,229,.45);transition:width .08s linear}
+
+/* ── Balayage lumineux sur boutons primaires ──────────────────────── */
+.b-pri,.btn-primary,.mini.primary{position:relative;overflow:hidden}
+.b-pri::after,.btn-primary::after,.mini.primary::after{content:'';position:absolute;top:0;left:-90%;
+  width:55%;height:100%;transform:skewX(-20deg);pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transition:left .55s var(--ease)}
+.b-pri:hover::after,.btn-primary:hover::after,.mini.primary:hover::after{left:140%}
+
+/* ── Titres en dégradé animé ──────────────────────────────────────── */
+.hero h1 em,.hero-int h1 em{background-size:220% auto;animation:sh-grad 7s ease infinite}
+
+/* ── Icônes de cartes qui pop au survol ───────────────────────────── */
+.fico,.dcard .di,.card-ico{transition:transform .32s var(--ease)}
+.fcard:hover .fico,.dcard:hover .di,.card:hover .card-ico{transform:scale(1.12) rotate(-5deg)}
+
+/* ── Badge « Populaire » lumineux ─────────────────────────────────── */
+@keyframes sh-glow{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.45)}50%{box-shadow:0 0 22px 3px rgba(79,70,229,.32)}}
+.pbadge{animation:sh-glow 2.6s ease-in-out infinite}
+
+/* ── Flèches de boutons qui glissent au survol ────────────────────── */
+.btn>svg,.b-pri>svg,.b-gho>svg{transition:transform .25s var(--ease)}
+.btn:hover>svg,.b-pri:hover>svg{transform:translateX(3px)}
+
+/* ── Lignes de tableau animées à l'insertion ──────────────────────── */
+.ktable tbody tr{animation:sh-fade-up .45s var(--ease) both}
+.ktable tbody tr:nth-child(2){animation-delay:.05s}
+.ktable tbody tr:nth-child(3){animation-delay:.1s}
+.ktable tbody tr:nth-child(4){animation-delay:.15s}
+.ktable tbody tr:nth-child(n+5){animation-delay:.2s}
+
+/* ── Toasts ───────────────────────────────────────────────────────── */
+.toast{animation:sh-fade-up .35s var(--ease) both}
+
+/* ── Blocs de code ────────────────────────────────────────────────── */
+.code-wrap{transition:transform .32s var(--ease),box-shadow .32s}
+.code-wrap:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(15,23,42,.13)}
+
+/* ── Item actif de sidebar ────────────────────────────────────────── */
+.sb-item.on{box-shadow:inset 3px 0 0 var(--blue2,#6366f1)}
+
+/* ── Tilt 3D (activé via ui.js sur .tilt) ─────────────────────────── */
+.tilt{transition:transform .18s ease-out;will-change:transform;transform-style:preserve-3d}
+
 /* ── Images ───────────────────────────────────────────────────────── */
 img{transition:opacity .4s}
 .cat-img img,.hero-img img,.sec-img img{transition:transform .6s var(--ease)}

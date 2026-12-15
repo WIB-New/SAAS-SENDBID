@@ -67,8 +67,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:#ffffffd9;backdro
 
 /* ── HERO INTÉGRATION */
 .hero-int{padding:130px 0 70px;position:relative;overflow:hidden}
-.hero-int::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#4f46e50d,transparent 70%);top:-200px;right:-200px;pointer-events:none}
-.hero-int::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,#0d94880a,transparent 70%);bottom:-150px;left:-100px;pointer-events:none}
+.hero-int::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,#4f46e50d,transparent 70%);top:-200px;right:-200px;pointer-events:none;animation:sh-drift 17s ease-in-out infinite}
+.hero-int::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,#0d94880a,transparent 70%);bottom:-150px;left:-100px;pointer-events:none;animation:sh-drift 21s ease-in-out infinite reverse}
 .hero-int-grid{display:grid;grid-template-columns:1fr 420px;gap:60px;align-items:center;position:relative;z-index:1}
 .hero-int h1{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:18px 0 20px}
 .hero-int h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
