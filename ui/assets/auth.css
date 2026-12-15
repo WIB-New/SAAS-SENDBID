@@ -39,12 +39,12 @@ button{cursor:pointer}
   padding:34px 36px;min-height:600px;color:#fff;
   background-position:center;background-size:cover;overflow:hidden}
 .auth-side::before{content:'';position:absolute;inset:0;
-  background:linear-gradient(200deg,rgba(49,46,129,.32),rgba(15,23,42,.5) 55%,rgba(15,23,42,.88))}
+  background:linear-gradient(200deg,rgba(30,58,107,.32),rgba(15,23,42,.5) 55%,rgba(15,23,42,.88))}
 .auth-side>*{position:relative}
-.as-brand{display:inline-flex;background:rgba(255,255,255,.93);backdrop-filter:blur(6px);
-  border-radius:14px;padding:7px 14px;width:max-content;transition:transform .25s}
+.as-brand{display:inline-flex;width:max-content;transition:transform .25s;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
 .as-brand:hover{transform:scale(1.04)}
-.as-brand img{height:38px;display:block}
+.as-brand img{height:44px;display:block}
 .as-copy h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.22;margin-bottom:12px}
 .as-copy p{font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.65;max-width:330px}
 
