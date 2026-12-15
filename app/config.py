@@ -2,7 +2,7 @@
 StorageHub — Storage Service Configuration
 """
 from pathlib import Path
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     max_size_avatar_mb:   int = 5
     max_size_kyc_mb:      int = 10
     max_size_receipt_mb:  int = 10
+    max_size_file_mb:     int = 100
     storage_backend:      str = "local"   # "local" | "s3"
 
     # S3 / Cloudflare R2 / MinIO (si storage_backend = "s3")
@@ -50,9 +51,31 @@ class Settings(BaseSettings):
     # Sécurité optionnelle
     virustotal_api_key: str = ""   # Laissez vide pour désactiver
 
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
+    # Rate limiting distribué (optionnel — sinon compteurs en mémoire)
+    redis_url: str = ""            # ex: redis://localhost:6379/0
+
+    # Proxy de confiance pour X-Forwarded-For (rate limiting par IP).
+    # CSV d'IPs du/des reverse-proxy frontaux ("*" = tous — uniquement si
+    # le service n'est JAMAIS exposé directement).
+    trusted_proxy: str = ""
+
+    # Rétention des journaux d'audit (jours)
+    audit_retention_days: int = 365
+
+    # Upload multipart (gros fichiers, reprise possible)
+    multipart_part_size_mb:  int = 8       # taille par défaut d'une part
+    multipart_max_parts:     int = 1000    # comme S3 : 1..1000 parts/session
+    multipart_session_hours: int = 24      # TTL d'une session non complétée
+    multipart_max_size_mb:   int = 2048    # plafond absolu du fichier assemblé
+
+    # Billing Stripe (optionnel — inactif si non configuré)
+    stripe_secret_key:     str = ""
+    stripe_webhook_secret: str = ""
+    stripe_price_starter:  str = ""
+    stripe_price_pro:      str = ""
+    stripe_price_business: str = ""
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
     @property
     def upload_path(self) -> Path:
@@ -64,6 +87,7 @@ class Settings(BaseSettings):
             "avatars":  self.max_size_avatar_mb  * 1024 * 1024,
             "kyc":      self.max_size_kyc_mb     * 1024 * 1024,
             "receipts": self.max_size_receipt_mb * 1024 * 1024,
+            "files":    self.max_size_file_mb    * 1024 * 1024,
         }
 
     @property
@@ -72,6 +96,7 @@ class Settings(BaseSettings):
             "avatars":  ["image/jpeg", "image/png", "image/webp"],
             "kyc":      ["image/jpeg", "image/png", "application/pdf"],
             "receipts": ["image/jpeg", "image/png", "application/pdf"],
+            "files":    ["*"],   # catégorie générique — tout type sauf exécutables (bloqués par l'antivirus)
         }
 
     @property
@@ -93,7 +118,7 @@ PLANS = {
         "upload_rate_per_min": 20,
         "max_file_size_mb":   5,
         "webhooks":           False,
-        "encryption":         False,         # pas de chiffrement sur le plan gratuit
+        "encryption":         True,          # chiffrement toujours actif — sécurité, pas une option payante
         "bulk_upload":        False,
         "badge":              "Starter",
         "color":              "#6b7280",
@@ -151,3 +176,18 @@ def get_plan(plan_id: str) -> dict:
 
 
 settings = Settings()
+
+# Garde-fou : jamais de secrets de dev en production.
+if settings.is_production:
+    _insecure = [
+        name for name, val in (
+            ("API_KEY", settings.api_key),
+            ("HMAC_SECRET", settings.hmac_secret),
+            ("ENCRYPTION_KEY", settings.encryption_key),
+        ) if not val or val.startswith("dev-")
+    ]
+    if _insecure:
+        raise RuntimeError(
+            "Secrets de dev détectés en production : " + ", ".join(_insecure)
+            + " — définissez-les via les variables d'environnement."
+        )

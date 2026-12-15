@@ -10,13 +10,13 @@ import os
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
+from app.utils.time import utcnow
 from pathlib import Path
 from typing import Optional
 from urllib.parse import urlencode
 
-import aiofiles
-
 from app.config import settings
+from app.utils.security import derive_secret
 
 
 def compute_sha256(content: bytes) -> str:
@@ -28,7 +28,7 @@ def build_stored_path(category: str, file_id: str) -> str:
     Build a relative path like: avatars/2024/10/abcdef...
     Avoids huge flat directories.
     """
-    now = datetime.utcnow()
+    now = utcnow()
     year_month = now.strftime("%Y/%m")
     return f"{category}/{year_month}/{file_id}"
 
@@ -39,30 +39,18 @@ async def save_file_to_disk(
     file_id: str,
 ) -> tuple[Path, str]:
     """
-    Persist file bytes to the upload root.
-    Returns (absolute_path, checksum_sha256).
+    Persist file bytes via le backend configuré (local ou S3/R2/MinIO).
+    Returns (path_ou_clé, checksum_sha256).
     """
+    from app.utils.backends import get_storage_backend
     relative_path = build_stored_path(category, file_id)
-    abs_path = settings.upload_path / relative_path
-
-    # Ensure directory exists
-    abs_path.parent.mkdir(parents=True, exist_ok=True)
-
-    async with aiofiles.open(abs_path, "wb") as f:
-        await f.write(content)
-
-    checksum = compute_sha256(content)
-    return abs_path, checksum
+    return await get_storage_backend().save(content, relative_path)
 
 
-def delete_file_from_disk(stored_path: str) -> bool:
-    """Delete a file from disk. Returns True if deleted, False if not found."""
-    abs_path = settings.upload_path / stored_path
-    try:
-        abs_path.unlink(missing_ok=True)
-        return True
-    except Exception:
-        return False
+async def delete_file_from_disk(stored_path: str) -> bool:
+    """Delete a file via le backend configuré. Returns True if deleted."""
+    from app.utils.backends import get_storage_backend
+    return await get_storage_backend().delete(stored_path)
 
 
 def generate_signed_url(file_id: str, ttl_seconds: Optional[int] = None) -> tuple[str, datetime]:
@@ -74,10 +62,10 @@ def generate_signed_url(file_id: str, ttl_seconds: Optional[int] = None) -> tupl
     expires_at = datetime.now(timezone.utc) + timedelta(seconds=ttl)
     expires_ts = int(expires_at.timestamp())
 
-    # Sign: HMAC(secret, file_id + ":" + expires_ts)
+    # Sign: HMAC(secret dérivé, file_id + ":" + expires_ts)
     message = f"{file_id}:{expires_ts}"
     sig = hmac.new(
-        settings.hmac_secret.encode(),
+        derive_secret("signed-url").encode(),
         message.encode(),
         hashlib.sha256,
     ).hexdigest()  # type: ignore[attr-defined]
@@ -101,7 +89,7 @@ def verify_signed_url(file_id: str, expires: str, sig: str) -> bool:
     # Recompute signature
     message = f"{file_id}:{expires_ts}"
     expected_sig = hmac.new(
-        settings.hmac_secret.encode(),
+        derive_secret("signed-url").encode(),
         message.encode(),
         hashlib.sha256,
     ).hexdigest()
@@ -109,13 +97,25 @@ def verify_signed_url(file_id: str, expires: str, sig: str) -> bool:
     return hmac.compare_digest(expected_sig, sig)
 
 
+_DISK_CACHE_TTL = 60.0
+_disk_cache: dict = {"at": 0.0, "data": None}
+
+
 def get_disk_usage_by_category() -> dict:
-    """Return disk usage stats per category."""
+    """
+    Return disk usage stats per category.
+    La traversée rglob est O(nb fichiers) — mise en cache 60 s pour ne pas
+    bloquer /health, /v1/metrics et /v1/admin/overview à chaque appel.
+    """
     import shutil
+    now = time.time()
+    if _disk_cache["data"] is not None and now - _disk_cache["at"] < _DISK_CACHE_TTL:
+        return dict(_disk_cache["data"])
+
     result = {}
     upload_root = settings.upload_path
 
-    for category in ["avatars", "kyc", "receipts"]:
+    for category in ["avatars", "kyc", "receipts", "files"]:
         cat_path = upload_root / category
         if cat_path.exists():
             total_size = sum(
@@ -145,4 +145,5 @@ def get_disk_usage_by_category() -> dict:
     except Exception as e:
         result["_disk"] = {"error": str(e)}
 
-    return result
+    _disk_cache.update(at=now, data=result)
+    return dict(result)

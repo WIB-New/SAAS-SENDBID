@@ -4,21 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dashboard — StorageHub</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M10 21a4.5 4.5 0 0 1-.9-8.9 5.5 5.5 0 0 1 10.7-1.3A4.7 4.7 0 0 1 22 20.4V21H10z' fill='white'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/png" href="/ui/logo.png"/>
+<link rel="apple-touch-icon" href="/ui/logo.png"/>
 <style>
 :root{
   --bg:#f7f8fc; --bg2:#ffffff; --card:#ffffff; --card2:#f1f4fa;
   --line:#e4e9f2; --line2:#cfd8e8;
-  --blue:#4f46e5; --blue2:#4f46e5; --cyan:#0e7490; --green:#059669;
+  --blue:#3867af; --blue2:#3867af; --cyan:#7d5ba6; --green:#059669;
   --amber:#b45309; --red:#dc2626;
   --text:#0f172a; --t2:#475569; --t3:#8296b0;
   --mono:'JetBrains Mono',monospace; --r:16px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);
   min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 code{font-family:var(--mono);font-size:.9em}
@@ -26,47 +24,20 @@ input,select{font-family:inherit}
 button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
 
-/* ════ AUTH SCREEN ════ */
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative}
-.auth-bg{position:fixed;inset:0;z-index:-1}
-.auth-bg::before{content:'';position:absolute;inset:0;
-  background-image:linear-gradient(rgba(79,70,229,.05) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(79,70,229,.05) 1px,transparent 1px);background-size:60px 60px}
-.ag{position:absolute;border-radius:50%;filter:blur(120px)}
-.ag1{width:480px;height:480px;background:#4f46e5;opacity:.14;top:-160px;left:-120px}
-.ag2{width:400px;height:400px;background:#14b8a6;opacity:.12;bottom:-140px;right:-100px}
-.auth-card{width:100%;max-width:430px;background:var(--card);border:1px solid var(--line2);
-  border-radius:20px;padding:40px 36px;box-shadow:0 30px 90px rgba(15,23,42,.14)}
-.auth-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:8px}
-.auth-logo i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--blue),#3730a3)}
-.auth-sub{color:var(--t2);font-size:14px;margin-bottom:28px}
-.tabs{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;
-  padding:4px;margin-bottom:26px}
-.tabs button{flex:1;padding:9px;border:0;border-radius:8px;background:transparent;
-  color:var(--t2);font-weight:600;font-size:13.5px;transition:.2s}
-.tabs button.on{background:var(--card2);color:var(--text);box-shadow:0 2px 8px rgba(15,23,42,.08)}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:12.5px;font-weight:600;color:var(--t2);margin-bottom:7px}
-.field input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);
-  background:var(--bg2);color:var(--text);font-size:14px;transition:.2s;outline:none}
-.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
-.err{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.3);color:var(--red);
-  padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:16px}
+/* ════ BOUTON PLEINE LARGEUR (modale) ════ */
 .btn{width:100%;padding:13px;border-radius:11px;border:0;font-weight:700;font-size:14.5px;
-  background:linear-gradient(135deg,var(--blue),#3730a3);color:#fff;transition:.2s;
+  background:linear-gradient(135deg,var(--blue),#254680);color:#fff;transition:.2s;
   box-shadow:0 4px 22px rgba(79,70,229,.3)}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(79,70,229,.4)}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
-.btn.ghost{background:var(--card2);border:1px solid var(--line2);box-shadow:none}
-.auth-foot{text-align:center;margin-top:22px;font-size:13px;color:var(--t3)}
-.auth-foot a{color:var(--blue2);font-weight:600}
 
 /* ════ CREDENTIALS MODAL ════ */
 .modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);
   display:grid;place-items:center;z-index:200;padding:20px}
+.modal-ov:not(.hidden){animation:sh-fade-in .3s ease both}
 .modal{max-width:520px;width:100%;background:var(--card);border:1px solid var(--line2);
   border-radius:20px;padding:34px;box-shadow:0 40px 100px rgba(15,23,42,.25)}
+.modal-ov:not(.hidden) .modal{animation:sh-pop .45s cubic-bezier(.16,1,.3,1) both}
 .modal h3{font-size:19px;font-weight:800;margin-bottom:6px}
 .modal .warn{background:rgba(180,83,9,.09);border:1px solid rgba(180,83,9,.3);
   color:var(--amber);padding:11px 14px;border-radius:10px;font-size:12.5px;margin:16px 0}
@@ -81,46 +52,219 @@ button{font-family:inherit;cursor:pointer}
 
 /* ════ DASHBOARD LAYOUT ════ */
 .dash{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-@media(max-width:880px){.dash{grid-template-columns:1fr}.sidebar{position:static!important;
-  flex-direction:row!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid var(--line)}}
+@media(max-width:880px){.dash{grid-template-columns:1fr}
+.sidebar{position:static!important;height:auto!important;flex-direction:row!important;
+  align-items:center;overflow-x:auto;border-right:0!important;
+  border-bottom:1px solid var(--line);padding:12px 14px}
+.sidebar .sb-label,.sidebar .sb-foot{display:none}
+.sidebar .sb-brand{margin-bottom:0;padding:0 8px 0 0;animation:none}
+.sidebar .sb-brand img{height:32px!important}
+.sidebar .sb-item{width:auto;flex:none;animation:none}
+.sidebar .sb-item.on{box-shadow:none}}
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);padding:26px 18px;
-  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;z-index:10}
 .sb-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;
-  padding:0 10px;margin-bottom:26px}
-.sb-brand i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--blue),#3730a3)}
+  padding:0 10px;margin-bottom:18px;animation:sh-fade-up .5s var(--ease) both}
+.sb-brand img{transition:transform .3s var(--ease)}
+.sb-brand:hover img{transform:scale(1.05)}
+.sb-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--t3);
+  font-weight:700;padding:0 12px;margin:8px 0 8px;animation:sh-fade-up .5s var(--ease) .1s both}
 .sb-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;
   font-size:13.5px;font-weight:500;color:var(--t2);cursor:pointer;border:0;background:none;
-  width:100%;text-align:left;transition:.18s;white-space:nowrap}
-.sb-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+  width:100%;text-align:left;transition:.18s;white-space:nowrap;position:relative;
+  animation:sh-fade-up .5s var(--ease) both}
+.sidebar .sb-item:nth-child(3){animation-delay:.06s}
+.sidebar .sb-item:nth-child(4){animation-delay:.12s}
+.sidebar .sb-item:nth-child(5){animation-delay:.18s}
+.sidebar .sb-item:nth-child(6){animation-delay:.24s}
+.sidebar .sb-item:nth-child(7){animation-delay:.3s}
+.sb-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;
+  transition:transform .24s var(--ease)}
 .sb-item:hover{color:var(--text);background:var(--card)}
-.sb-item.on{color:var(--text);background:rgba(79,70,229,.1)}
+.sb-item:hover svg{transform:scale(1.16) rotate(-5deg)}
+.sb-item.on{color:var(--text);background:linear-gradient(90deg,rgba(79,70,229,.13),rgba(79,70,229,.04));
+  font-weight:700}
 .sb-item.on svg{stroke:var(--blue2)}
-.sb-foot{margin-top:auto;padding:12px;border-top:1px solid var(--line);font-size:12px;color:var(--t3)}
+.sb-foot{margin-top:auto;padding:14px 6px 4px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;animation:sh-fade-up .5s var(--ease) .36s both}
+.sb-foot .ava{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),#8a6fab);color:#fff;font-weight:800;font-size:14px}
+.sb-foot .em{font-size:12px;font-weight:600;color:var(--t2);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.sb-foot .ver{font-size:10.5px;color:var(--t3)}
 
-.main{padding:34px 40px;max-width:1100px}
-.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px;flex-wrap:wrap;gap:14px}
-.topbar h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
-.topbar .who{font-size:13px;color:var(--t2)}
+.main{padding:34px 40px;max-width:1100px;position:relative}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;
+  animation:sh-drift 18s ease-in-out infinite}
+.orb1{width:420px;height:420px;background:#5a8fd4;opacity:.07;top:-150px;right:-90px}
+.orb2{width:340px;height:340px;background:#9f84bb;opacity:.06;bottom:-130px;left:190px;
+  animation-duration:23s;animation-direction:reverse}
+.main>.topline,.main>.hero-line,.main>.sec{position:relative;z-index:1}
+.main>.topline{z-index:5}
+
+/* — topbar fine (workspace / statut / avatar) — */
+.topline{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.ws{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px}
+.ws-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;
+  box-shadow:0 0 0 3px rgba(5,150,105,.16);animation:sh-pulse-dot 2.4s ease-out infinite}
+.ws-dot.bad{background:var(--amber);box-shadow:0 0 0 3px rgba(180,83,9,.16);animation:none}
+.tl-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-ava{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;
+  font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--blue),#8a6fab);
+  box-shadow:0 4px 14px rgba(79,70,229,.3);border:0;cursor:pointer;transition:transform .2s var(--ease)}
+.tl-ava:hover{transform:scale(1.07)}
+.ava-menu{position:relative;display:flex;align-items:center;gap:4px}
+.ava-menu .chev{width:13px;height:13px;stroke:var(--t3);fill:none;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .25s var(--ease)}
+.ava-menu.open .chev{transform:rotate(180deg)}
+.ava-drop{position:absolute;right:0;top:calc(100% + 10px);width:236px;background:#fff;
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 54px rgba(15,23,42,.17);
+  padding:8px;z-index:300;opacity:0;transform:translateY(-7px) scale(.97);transform-origin:top right;
+  pointer-events:none;transition:.18s var(--ease)}
+.ava-menu.open .ava-drop{opacity:1;transform:none;pointer-events:auto}
+.ad-head{padding:10px 12px 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.ad-name{font-weight:800;font-size:14px}
+.ad-mail{font-size:12px;color:var(--t3);margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.ad-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;
+  border-radius:9px;background:none;font-size:13.5px;font-weight:600;color:var(--t2);
+  cursor:pointer;text-align:left;transition:.16s}
+.ad-item svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ad-item:hover{background:var(--card2);color:var(--text)}
+.ad-item.danger{color:var(--red)}
+.ad-item.danger:hover{background:rgba(220,38,38,.07)}
+.hlth{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--t2);
+  padding:7px 13px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.hlth i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;
+  animation:sh-pulse-dot 2.4s ease-out infinite}
+.hlth.bad{color:var(--amber);border-color:rgba(180,83,9,.3);background:rgba(180,83,9,.07)}
+.hlth.bad i{background:var(--amber);animation:none}
 .plan-chip{font-size:11.5px;font-weight:700;padding:5px 13px;border-radius:99px;
   background:rgba(79,70,229,.1);color:var(--blue2);border:1px solid rgba(79,70,229,.3);
   text-transform:uppercase;letter-spacing:.06em}
 
+/* — hero : salutation + CTA — */
+.hero-line{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;
+  margin-bottom:26px;flex-wrap:wrap}
+.hero-line h1{font-size:30px;font-weight:800;letter-spacing:-.025em}
+.hero-line h1.swap{animation:sh-fade-up .4s var(--ease) both}
+.hsub{color:var(--t2);font-size:14px;margin-top:6px}
+.hsub .hdate{color:var(--t3);text-transform:capitalize}
+.cta-pri{display:inline-flex;align-items:center;gap:9px;padding:12px 22px;border-radius:12px;border:0;
+  font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--blue),#254680);
+  box-shadow:0 8px 26px rgba(79,70,229,.32);transition:.22s var(--ease);position:relative;overflow:hidden}
+.cta-pri::after{content:'';position:absolute;top:0;left:-90%;width:55%;height:100%;transform:skewX(-20deg);
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transition:left .55s var(--ease)}
+.cta-pri:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(79,70,229,.42)}
+.cta-pri:hover::after{left:140%}
+.cta-pri svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;
+  transition:transform .25s var(--ease)}
+.cta-pri:hover svg{transform:translateX(3px)}
+
+/* — bandeau contextuel — */
+.alert-banner{display:flex;align-items:center;gap:12px;padding:13px 18px;border-radius:14px;
+  font-size:13.5px;font-weight:600;margin-bottom:22px;animation:sh-fade-up .5s var(--ease) both}
+.alert-banner svg{width:18px;height:18px;flex:none;stroke-width:2;stroke-linecap:round;
+  stroke-linejoin:round;fill:none}
+.alert-banner .mini{margin-left:auto;flex:none;background:rgba(255,255,255,.75)}
+.alert-banner.warn{background:rgba(180,83,9,.08);border:1px solid rgba(180,83,9,.28);color:#92600a}
+.alert-banner.warn svg{stroke:#b45309}
+.alert-banner.info{background:rgba(79,70,229,.07);border:1px solid rgba(79,70,229,.25);color:#2c5290}
+.alert-banner.info svg{stroke:var(--blue2)}
+
+/* — duo : carte usage + carte plan sombre — */
+.duo{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-bottom:22px}
+@media(max-width:800px){.duo{grid-template-columns:1fr}}
+.dcard-pill{font-size:11px;font-weight:700;padding:4px 11px;border-radius:99px;letter-spacing:.05em;
+  background:var(--card2);color:var(--t2);border:1px solid var(--line)}
+.dcard-pill.on{background:rgba(5,150,105,.1);color:var(--green);border-color:rgba(5,150,105,.3)}
+.dcard-pill.warn{background:rgba(180,83,9,.1);color:var(--amber);border-color:rgba(180,83,9,.3)}
+.usage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.usage-num{font-size:30px;font-weight:900;letter-spacing:-.02em;margin:10px 0 2px}
+.usage-num small{font-size:13px;color:var(--t3);font-weight:600}
+.usage-sub{font-size:12.5px;color:var(--t3);margin-bottom:14px}
+.panel.plan-dark{background:linear-gradient(150deg,#1e1b4b,#1e3a6b 52%,#0d5750);color:#fff;border:0;
+  position:relative;overflow:hidden;display:flex;flex-direction:column}
+.plan-dark::before{content:'';position:absolute;width:280px;height:280px;border-radius:50%;
+  background:rgba(99,102,241,.35);filter:blur(90px);top:-110px;right:-70px;pointer-events:none}
+.plan-dark>*{position:relative}
+.dk-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.dk-top .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.14)}
+.dk-top .ic svg{width:19px;height:19px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dk-plan{font-size:13px;font-weight:700;color:rgba(255,255,255,.75);text-transform:uppercase;letter-spacing:.08em}
+.dk-num{font-size:32px;font-weight:900;letter-spacing:-.02em}
+.dk-num small{font-size:14px;font-weight:600;color:rgba(255,255,255,.65)}
+.dk-bar{height:8px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;margin:14px 0 8px}
+.dk-bar i{display:block;height:100%;border-radius:99px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,#9fc3e8,#5eead4);transition:width .9s cubic-bezier(.16,1,.3,1)}
+.dk-bar i::after{content:'';position:absolute;inset:0;animation:sh-shimmer 2s linear infinite;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent)}
+.dk-note{font-size:12px;color:rgba(255,255,255,.6)}
+.dk-cta{margin-top:auto;padding-top:18px}
+.dk-cta .mini{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.32);color:#fff;font-weight:700}
+.dk-cta .mini:hover{background:rgba(255,255,255,.24);border-color:#fff;transform:translateY(-1px)}
+
+/* — checklist de démarrage — */
+.steps-bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:16px}
+.steps-bar i{display:block;height:100%;border-radius:99px;width:0;
+  background:linear-gradient(90deg,#34d399,#059669);transition:width 1.1s cubic-bezier(.16,1,.3,1)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.step-chip{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card2);font-size:12.8px;font-weight:600;color:var(--t2);
+  cursor:pointer;transition:.2s var(--ease);text-align:left;width:100%;font-family:inherit}
+.step-chip:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 8px 20px rgba(15,23,42,.07)}
+.step-chip .si{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:#fff;border:1.5px solid var(--line2);color:var(--t3);transition:.25s}
+.step-chip .si svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.step-chip.done{color:var(--green);border-color:rgba(5,150,105,.3);background:rgba(5,150,105,.06)}
+.step-chip.done .si{background:var(--green);border-color:var(--green);color:#fff}
+.step-chip .arr{margin-left:auto;opacity:0;transition:.2s;color:var(--t3)}
+.step-chip:hover .arr{opacity:1;transform:translateX(2px)}
+
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:28px;margin-bottom:22px}
+.panel:hover{box-shadow:0 14px 40px rgba(15,23,42,.07)}
 .panel h2{font-size:16.5px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
 .panel h2 .n{font-size:12px;color:var(--t3);font-weight:500}
+.panel h2 .pi{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.panel h2 .pi svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
 
 /* usage */
 .ugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px}
 @media(max-width:700px){.ugrid{grid-template-columns:1fr}}
-.ucard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ucard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:18px;
+  position:relative;overflow:hidden}
+.ucard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad);opacity:0;transition:.3s}
+.ucard:hover::before{opacity:1}
+.ucard .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.ucard .ic.t{background:rgba(13,148,136,.1);color:#8a6fab}
+.ucard .ic.a{background:rgba(180,83,9,.1);color:var(--amber)}
+.ucard .ic.v{background:rgba(124,58,237,.1);color:#7c3aed}
+.ucard .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.ucard:hover .ic svg{transform:scale(1.15)}
 .ucard .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);font-weight:700;margin-bottom:6px}
 .ucard .v{font-size:22px;font-weight:800}
 .ucard .v small{font-size:12px;color:var(--t3);font-weight:500}
+.ucard .v .skel{display:inline-block;width:76px;height:22px;border-radius:7px;vertical-align:-3px;
+  background:linear-gradient(90deg,#e2e9f4 25%,#eef2fb 50%,#e2e9f4 75%);background-size:200% 100%;
+  animation:sh-shimmer 1.3s linear infinite}
 .ubar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:16px}
 .ubar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));
-  border-radius:99px;transition:width .6s}
+  border-radius:99px;transition:width .9s cubic-bezier(.16,1,.3,1),background .4s;position:relative;overflow:hidden}
+.ubar i.warn{background:linear-gradient(90deg,#d97706,#b45309)}
+.ubar i.crit{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.ubar i::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:sh-shimmer 2s linear infinite}
 .ubar-note{display:flex;justify-content:space-between;font-size:12px;color:var(--t3);margin-top:8px}
 
 /* keys table */
@@ -139,7 +283,7 @@ button{font-family:inherit;cursor:pointer}
   color:var(--t2);font-size:12px;font-weight:600;transition:.18s}
 .mini:hover{color:var(--text);border-color:var(--blue)}
 .mini.danger:hover{color:var(--red);border-color:var(--red)}
-.mini.primary{background:linear-gradient(135deg,var(--blue),#3730a3);color:#fff;border:0}
+.mini.primary{background:linear-gradient(135deg,var(--blue),#254680);color:#fff;border:0}
 .kform{display:flex;gap:10px;margin-bottom:20px}
 .kform input{flex:1;padding:11px 14px;border-radius:10px;border:1px solid var(--line2);
   background:var(--bg2);color:var(--text);font-size:13.5px;outline:none}
@@ -150,8 +294,16 @@ button{font-family:inherit;cursor:pointer}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:800px){.plans{grid-template-columns:1fr}}
 .pcard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:24px;
-  position:relative;transition:.2s}
-.pcard.cur{border-color:var(--blue);background:rgba(79,70,229,.06)}
+  position:relative;transition:.2s;overflow:hidden;
+  animation:sh-fade-up .5s var(--ease) both}
+.plans .pcard:nth-child(2){animation-delay:.09s}
+.plans .pcard:nth-child(3){animation-delay:.18s}
+.plans .pcard:nth-child(n+4){animation-delay:.26s}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.35s var(--ease)}
+.pcard:hover::before{transform:scaleX(1)}
+.pcard.cur{border-color:transparent;background:rgba(79,70,229,.05);
+  box-shadow:0 0 0 2px var(--blue),0 18px 44px rgba(79,70,229,.14)}
 .pcard .pn{font-size:14px;font-weight:700;color:var(--blue2)}
 .pcard .pp{font-size:32px;font-weight:900;margin:8px 0 14px}
 .pcard .pp small{font-size:13px;color:var(--t3);font-weight:500}
@@ -159,20 +311,130 @@ button{font-family:inherit;cursor:pointer}
 .pcard li{font-size:12.8px;color:var(--t2);display:flex;gap:8px}
 .pcard li::before{content:'✓';color:var(--green);font-weight:700}
 .cur-tag{position:absolute;top:14px;right:14px;font-size:10px;font-weight:800;color:var(--blue2);
-  background:rgba(79,70,229,.1);padding:4px 10px;border-radius:99px;letter-spacing:.06em}
+  background:rgba(79,70,229,.1);padding:4px 10px;border-radius:99px;letter-spacing:.06em;
+  animation:sh-glow 2.6s ease-in-out infinite}
 
-/* quickstart */
-.qs{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;
-  font-family:var(--mono);font-size:12.3px;line-height:1.85;overflow-x:auto;color:#e2e8f0;white-space:pre}
-.qs .c{color:var(--t3)}.qs .s{color:var(--amber)}.qs .b{color:var(--blue2)}.qs .g{color:var(--green)}
+/* quickstart — blocs façon terminal */
+.qswrap{border-radius:14px;overflow:hidden;border:1px solid #1e293b;background:#0f172a;
+  box-shadow:0 16px 44px rgba(15,23,42,.18);transition:transform .3s var(--ease),box-shadow .3s}
+.qswrap:hover{transform:translateY(-3px);box-shadow:0 22px 54px rgba(15,23,42,.24)}
+.qshead{display:flex;align-items:center;gap:7px;padding:10px 16px;background:#152039;
+  border-bottom:1px solid #1e293b}
+.qshead i{width:10px;height:10px;border-radius:50%}
+.qshead i:nth-child(1){background:#f87171}.qshead i:nth-child(2){background:#fbbf24}
+.qshead i:nth-child(3){background:#34d399}
+.qshead span{margin-left:8px;font-size:11.5px;color:#64748b;font-family:var(--mono)}
+.qcopy{margin-left:auto;font-size:11px;font-weight:600;color:#94a3b8;background:transparent;
+  border:1px solid #334155;padding:4px 11px;border-radius:7px;cursor:pointer;transition:.2s}
+.qcopy:hover{color:#e2e8f0;border-color:#5a8fd4}
+.qs{padding:18px;font-family:var(--mono);font-size:12.3px;line-height:1.85;overflow-x:auto;
+  color:#e2e8f0;white-space:pre}
+.qs .c{color:#64748b}.qs .s{color:#fbbf24}.qs .b{color:#86abdd}.qs .g{color:#34d399}
+
+/* état vide clés */
+.kempty{padding:38px 12px;text-align:center;color:var(--t3)}
+.kempty svg{width:30px;height:30px;stroke:#a9b8cf;fill:none;stroke-width:1.6;stroke-linecap:round;
+  stroke-linejoin:round;margin-bottom:10px}
+.kempty b{display:block;color:var(--t2);font-size:14px;margin-bottom:4px}
+.kempty span{font-size:12.5px}
 
 .toast{position:fixed;bottom:26px;right:26px;background:var(--card2);border:1px solid var(--line2);
   padding:14px 20px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:300;
-  box-shadow:0 16px 50px rgba(15,23,42,.18);animation:sl .3s}
+  box-shadow:0 16px 50px rgba(15,23,42,.18);animation:sl .3s;
+  display:flex;align-items:center;gap:9px}
+.toast::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .toast.ok{border-color:rgba(5,150,105,.4);color:var(--green)}
 .toast.bad{border-color:rgba(220,38,38,.4);color:var(--red)}
 @keyframes sl{from{transform:translateY(16px);opacity:0}}
 .sec{display:none}.sec.on{display:block}
+.sec.on .panel{animation:sh-fade-up .5s cubic-bezier(.16,1,.3,1) both}
+.sec.on .panel:nth-child(2){animation-delay:.08s}
+.sec.on .panel:nth-child(3){animation-delay:.16s}
+
+/* — fichiers — */
+.ftoolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.ftoolbar select,.ftoolbar input[type=text]{padding:10px 13px;border-radius:10px;
+  border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-size:13px;outline:none}
+.fico{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;overflow:hidden;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.fico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fico img{width:100%;height:100%;object-fit:cover}
+.fname{font-weight:600;font-size:13.5px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmime{font-size:11px;color:var(--t3)}
+.fcell{display:flex;align-items:center;gap:11px;min-width:0}
+.catb{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:.04em;white-space:nowrap}
+.catb.pub{background:rgba(5,150,105,.1);color:var(--green)}
+.catb.priv{background:rgba(180,83,9,.1);color:var(--amber)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;
+  font-size:12.5px;color:var(--t3)}
+.pager .bts{display:flex;gap:8px}
+.upzone{border:1.6px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;
+  color:var(--t3);font-size:13px;transition:.25s;cursor:pointer;margin-bottom:18px}
+.upzone:hover,.upzone.over{border-color:var(--blue2);background:rgba(79,70,229,.05);color:var(--t2)}
+.upzone svg{width:26px;height:26px;stroke:var(--blue2);fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.upzone b{color:var(--blue2)}
+.upbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.upbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+
+/* — webhooks — */
+.wform{display:grid;gap:12px;margin-bottom:22px}
+.wform input{padding:11px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--text);font-size:13.5px;outline:none;font-family:var(--mono)}
+.evchips{display:flex;gap:8px;flex-wrap:wrap}
+.evchip{padding:8px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--bg2);
+  color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;transition:.2s;font-family:var(--mono)}
+.evchip.on{background:rgba(79,70,229,.1);color:var(--blue2);border-color:rgba(79,70,229,.45)}
+.whcard{border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:11px;
+  background:var(--card2);transition:.2s var(--ease)}
+.whcard:hover{border-color:var(--line2);box-shadow:0 8px 22px rgba(15,23,42,.06)}
+.wh-url{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--cyan);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:480px}
+.wh-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.wh-ev{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;font-family:var(--mono);
+  background:rgba(79,70,229,.08);color:var(--blue2)}
+.wh-deliv{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:12.5px}
+.wh-deliv .drow{display:flex;gap:12px;align-items:center;padding:7px 4px;border-radius:8px;font-size:12px}
+.wh-deliv .drow:hover{background:rgba(0,0,0,.03)}
+.dok{color:var(--green);font-weight:700}
+.dko{color:var(--red);font-weight:700}
+.dts{color:var(--t3);margin-left:auto;font-family:var(--mono);font-size:11px}
+
+/* — graphe d'activité — */
+.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding-top:10px}
+.chart .bar{flex:1;min-width:5px;max-width:38px;border-radius:5px 5px 2px 2px;transform-origin:bottom;
+  background:linear-gradient(180deg,var(--blue2),#86abdd);opacity:.85;transition:opacity .2s;
+  animation:barGrow .65s var(--ease) both}
+.chart .bar:hover{opacity:1}
+.chart .bar.zero{background:var(--line);animation:none;opacity:.55}
+@keyframes barGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* — liste d'activité — */
+.actlist{max-height:280px;overflow-y:auto;display:grid;gap:2px}
+.arow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;
+  font-size:12.5px;transition:background .15s}
+.arow:hover{background:var(--card2)}
+.arow .ai{width:27px;height:27px;border-radius:8px;flex:none;display:grid;place-items:center;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.arow .ai.ok{background:rgba(5,150,105,.1);color:var(--green)}
+.arow .ai.ko{background:rgba(220,38,38,.09);color:var(--red)}
+.arow .ai svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2;
+  stroke-linecap:round;stroke-linejoin:round}
+.arow .at{flex:1;min-width:0}
+.arow .at b{font-weight:600;font-size:12.5px}
+.arow .at span{display:block;color:var(--t3);font-size:11px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.arow .dt{color:var(--t3);font-size:10.5px;font-family:var(--mono);flex:none}
+
+.spin svg{animation:sh-spin .8s linear infinite}
+
+/* — changement de mot de passe (profil) — */
+.pw-sep{border-top:1px solid var(--line);margin:20px 0 14px;padding-top:16px;
+  font-size:13px;font-weight:700}
+.pw-sep span{color:var(--t3);font-weight:500;font-size:11.5px}
+.pw-form{display:grid;gap:10px}
+.pw-form input{padding:11px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--text);font-size:13.5px;outline:none}
 
 /* ════ MOBILE ════ */
 @media(max-width:640px){
@@ -187,54 +449,15 @@ button{font-family:inherit;cursor:pointer}
   .kform .mini{width:100%}
   .modal{padding:24px 20px}
   .toast{left:16px;right:16px;bottom:16px}
-  .auth-card{padding:30px 22px}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/ui/assets/base.css"/>
+<script src="/ui/assets/ui.js" defer></script>
 </head>
 <body>
-
-<!-- ════════ AUTH ════════ -->
-<div id="authView" class="auth-wrap">
-  <div class="auth-bg"><div class="ag ag1"></div><div class="ag ag2"></div></div>
-  <div class="auth-card">
-    <a class="auth-logo" href="/">
-      <i><svg width="18" height="18" viewBox="0 0 24 24" ><path fill="#fff" d="M7 17.5a4 4 0 0 1-.8-7.9A5 5 0 0 1 16 8.2 4.3 4.3 0 0 1 18 17v.5H7z"/></svg></i>
-      StorageHub
-    </a>
-    <p class="auth-sub">Accédez à votre espace client et gérez vos credentials API.</p>
-
-    <div class="tabs">
-      <button id="tabLogin" class="on" onclick="switchTab('login')">Connexion</button>
-      <button id="tabReg" onclick="switchTab('register')">Créer un compte</button>
-    </div>
-
-    <div id="authErr" class="err hidden"></div>
-
-    <!-- Login -->
-    <form id="loginForm" onsubmit="return doLogin(event)">
-      <div class="field"><label>Email</label>
-        <input type="email" id="l-email" required placeholder="vous@entreprise.com" autocomplete="email"></div>
-      <div class="field"><label>Mot de passe</label>
-        <input type="password" id="l-pass" required placeholder="••••••••" autocomplete="current-password"></div>
-      <button class="btn" id="loginBtn" type="submit">Se connecter</button>
-    </form>
-
-    <!-- Register -->
-    <form id="regForm" class="hidden" onsubmit="return doRegister(event)">
-      <div class="field"><label>Email</label>
-        <input type="email" id="r-email" required placeholder="vous@entreprise.com" autocomplete="email"></div>
-      <div class="field"><label>Entreprise / Projet <small style="color:var(--t3)">(optionnel)</small></label>
-        <input type="text" id="r-company" placeholder="Ma super app"></div>
-      <div class="field"><label>Mot de passe <small style="color:var(--t3)">(8+ caractères)</small></label>
-        <input type="password" id="r-pass" required minlength="8" placeholder="••••••••" autocomplete="new-password"></div>
-      <button class="btn" id="regBtn" type="submit">Créer mon compte — gratuit</button>
-    </form>
-
-    <div class="auth-foot">
-      <a href="/">← Retour au site</a> · <a href="/ui/docs.html">Documentation</a>
-    </div>
-  </div>
-</div>
 
 <!-- ════════ CREDENTIALS MODAL ════════ -->
 <div id="credModal" class="modal-ov hidden">
@@ -251,64 +474,212 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<!-- ════════ PROFILE MODAL ════════ -->
+<div id="profModal" class="modal-ov hidden">
+  <div class="modal" style="max-width:440px">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+      <div class="tl-ava" id="pm-ava" style="width:52px;height:52px;font-size:20px;cursor:default">·</div>
+      <div style="min-width:0">
+        <div id="pm-name" style="font-weight:800;font-size:17px"></div>
+        <div id="pm-mail" style="font-size:12.5px;color:var(--t3);overflow:hidden;text-overflow:ellipsis"></div>
+      </div>
+    </div>
+    <div class="cred-row"><div class="l">Entreprise / Projet</div>
+      <div class="cred-val"><code id="pm-comp">—</code></div></div>
+    <div class="cred-row"><div class="l">Plan actuel</div>
+      <div class="cred-val"><code id="pm-plan">—</code></div></div>
+    <div class="cred-row"><div class="l">Membre depuis</div>
+      <div class="cred-val"><code id="pm-since">—</code></div></div>
+    <div class="cred-row"><div class="l">Client ID</div>
+      <div class="cred-val"><code id="pm-id"></code><button class="copy" onclick="cp('pm-id')">Copier</button></div></div>
+    <div class="pw-sep">Changer le mot de passe <span>— min. 8 caractères</span></div>
+    <div class="pw-form">
+      <input type="password" id="pw-cur" placeholder="Mot de passe actuel" autocomplete="current-password">
+      <input type="password" id="pw-new" placeholder="Nouveau mot de passe" autocomplete="new-password">
+      <button class="btn" id="pwBtn" onclick="changePw()">Mettre à jour le mot de passe</button>
+    </div>
+    <button class="mini" style="width:100%;margin-top:14px;padding:11px" onclick="$('profModal').classList.add('hidden')">Fermer</button>
+  </div>
+</div>
+
 <!-- ════════ DASHBOARD ════════ -->
 <div id="dashView" class="dash hidden">
   <aside class="sidebar">
     <a class="sb-brand" href="/">
-      <i><svg width="16" height="16" viewBox="0 0 24 24" ><path fill="#fff" d="M7 17.5a4 4 0 0 1-.8-7.9A5 5 0 0 1 16 8.2 4.3 4.3 0 0 1 18 17v.5H7z"/></svg></i>
-      StorageHub
+      <img src="/ui/logo.png" alt="StorageHub" style="height:46px;width:auto;display:block;border-radius:8px">
     </a>
+    <div class="sb-label">Menu</div>
     <button class="sb-item on" data-sec="overview" onclick="showSec('overview',this)">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       Vue d'ensemble</button>
+    <button class="sb-item" data-sec="files" onclick="showSec('files',this)">
+      <svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg>
+      Fichiers</button>
     <button class="sb-item" data-sec="keys" onclick="showSec('keys',this)">
       <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg>
       Clés API</button>
-    <button class="sb-item" data-sec="plan" onclick="showSec('plan',this)">
-      <svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9-5.3-3-5.3 3 1.2-5.9L3.4 8.3l6-.7z"/></svg>
-      Abonnement</button>
     <button class="sb-item" data-sec="quickstart" onclick="showSec('quickstart',this)">
       <svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3m8-6 4 3-4 3M13 5l-2 14"/></svg>
       Quickstart</button>
+    <div class="sb-label" style="margin-top:16px">Compte</div>
+    <button class="sb-item" data-sec="plan" onclick="showSec('plan',this)">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9-5.3-3-5.3 3 1.2-5.9L3.4 8.3l6-.7z"/></svg>
+      Abonnement</button>
+    <button class="sb-item" data-sec="webhooks" onclick="showSec('webhooks',this)">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      Webhooks</button>
     <a class="sb-item" href="/ui/docs.html">
       <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
       Documentation</a>
-    <div class="sb-foot">StorageHub v2.0.0<br><span id="sb-email"></span></div>
+    <a class="sb-item" href="/">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 4 5.7 4 9s-1.5 6.4-4 9c-2.5-2.6-4-5.7-4-9s1.5-6.4 4-9z"/></svg>
+      Site web</a>
+    <div class="sb-foot">
+      <div class="ava" id="sb-ava">·</div>
+      <div style="min-width:0">
+        <div class="em" id="sb-email">—</div>
+        <div class="ver">StorageHub v2.0.0</div>
+      </div>
+    </div>
   </aside>
 
   <main class="main">
-    <div class="topbar">
+    <div class="orb orb1"></div><div class="orb orb2"></div>
+
+    <header class="topline">
+      <div class="ws"><i class="ws-dot" id="wsDot"></i><span id="wsName">Espace de travail</span></div>
+      <div class="tl-right">
+        <span class="hlth" id="hlth"><i></i>Système</span>
+        <span class="plan-chip" id="planChip">—</span>
+        <button class="mini" id="refreshBtn" title="Actualiser" onclick="refreshAll()" style="padding:8px 10px">
+          <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 3v6h-6"/></svg>
+        </button>
+        <div class="ava-menu" id="avaMenu">
+          <button class="tl-ava" id="tl-ava" onclick="toggleMenu(event)" aria-label="Menu utilisateur">·</button>
+          <svg class="chev" viewBox="0 0 24 24" onclick="toggleMenu(event)"><path d="M6 9l6 6 6-6"/></svg>
+          <div class="ava-drop">
+            <div class="ad-head">
+              <div class="ad-name" id="ad-name">—</div>
+              <div class="ad-mail" id="ad-mail">—</div>
+            </div>
+            <button class="ad-item" onclick="openProfile()">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>
+              Mon profil</button>
+            <button class="ad-item danger" onclick="logout()">
+              <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+              Déconnexion</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="hero-line">
       <div>
         <h1 id="pageTitle">Vue d'ensemble</h1>
-        <div class="who" id="whoEmail"></div>
+        <p class="hsub"><span id="pageSub">Voici l'état de votre stockage.</span>
+          <span class="hdate" id="whoDate"></span></p>
       </div>
-      <div style="display:flex;gap:10px;align-items:center">
-        <span class="plan-chip" id="planChip">—</span>
-        <button class="mini" onclick="logout()">Déconnexion</button>
-      </div>
+      <button class="cta-pri" id="heroCta" onclick="heroAction()">
+        <span id="heroCtaTxt">Générer une clé API</span>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
     </div>
 
     <!-- OVERVIEW -->
     <div class="sec on" id="sec-overview">
-      <div class="panel">
-        <h2>Utilisation du stockage</h2>
-        <div class="ugrid">
-          <div class="ucard"><div class="k">Stockage utilisé</div>
-            <div class="v" id="u-bytes">—</div></div>
-          <div class="ucard"><div class="k">Fichiers</div>
-            <div class="v" id="u-files">—</div></div>
-          <div class="ucard"><div class="k">Quota plan</div>
-            <div class="v" id="u-quota">—</div></div>
+
+      <div class="alert-banner info hidden" id="alertBanner">
+        <svg viewBox="0 0 24 24" id="alertIco"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+        <span id="alertText"></span>
+        <button class="mini" id="alertBtn" onclick="alertAction()">Voir</button>
+      </div>
+
+      <div class="duo">
+        <div class="panel" style="margin-bottom:0">
+          <div class="usage-top">
+            <div class="ic" style="width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(79,70,229,.09);color:var(--blue2)">
+              <svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+            </div>
+            <span class="dcard-pill" id="u-pill">En ligne</span>
+          </div>
+          <div class="usage-num"><span id="u-bytes">0 B</span> <small id="u-files-sub"></small></div>
+          <div class="usage-sub" id="u-sub">sur votre quota alloué</div>
+          <div class="ubar"><i id="u-bar" style="width:0%"></i></div>
+          <div class="ubar-note"><span id="u-pct"></span><span id="u-plan-name"></span></div>
         </div>
-        <div class="ubar"><i id="u-bar" style="width:0%"></i></div>
-        <div class="ubar-note"><span id="u-pct"></span><span id="u-plan-name"></span></div>
+
+        <div class="panel plan-dark" style="margin-bottom:0">
+          <div class="dk-top">
+            <div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 13.5H11L9.5 22 19 9.5h-6.5z"/></svg></div>
+            <span class="dk-plan" id="dk-plan">Plan</span>
+          </div>
+          <div class="dk-num" id="dk-num">— <small>restants</small></div>
+          <div class="dk-bar"><i id="dk-bar" style="width:0%"></i></div>
+          <div class="dk-note" id="dk-note"></div>
+          <div class="dk-cta"><button class="mini" style="width:100%" onclick="showSec('plan',document.querySelector('[data-sec=plan]'))">Gérer mon abonnement</button></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span>Pour bien démarrer <span class="n" id="startPct"></span></h2>
+        <div class="steps-bar"><i id="stepsFill"></i></div>
+        <div class="steps">
+          <button class="step-chip" id="st-1" onclick="showSec('overview',document.querySelector('[data-sec=overview]'))">
+            <span class="si"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>Compte créé
+            <span class="arr">→</span></button>
+          <button class="step-chip" id="st-2" onclick="showSec('keys',document.querySelector('[data-sec=keys]'))">
+            <span class="si"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>Générer une clé API
+            <span class="arr">→</span></button>
+          <button class="step-chip" id="st-3" onclick="showSec('quickstart',document.querySelector('[data-sec=quickstart]'))">
+            <span class="si"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>Uploader un fichier
+            <span class="arr">→</span></button>
+          <button class="step-chip" id="st-4" onclick="showSec('plan',document.querySelector('[data-sec=plan]'))">
+            <span class="si"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>Choisir son plan
+            <span class="arr">→</span></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>Aperçu du stockage</h2>
+        <div class="ugrid">
+          <div class="ucard">
+            <div class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></div>
+            <div class="k">Stockage utilisé</div>
+            <div class="v" id="u-bytes2"><span class="skel"></span></div></div>
+          <div class="ucard">
+            <div class="ic t"><svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg></div>
+            <div class="k">Fichiers</div>
+            <div class="v" id="u-files"><span class="skel"></span></div></div>
+          <div class="ucard">
+            <div class="ic a"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 7v5l3.5 2"/></svg></div>
+            <div class="k">Quota plan</div>
+            <div class="v" id="u-quota"><span class="skel"></span></div></div>
+        </div>
       </div>
       <div class="panel">
-        <h2>Répartition par catégorie</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Répartition par catégorie</h2>
         <div class="ugrid" id="catGrid">
-          <div class="ucard"><div class="k">Avatars · public</div><div class="v" id="c-avatars">0</div></div>
-          <div class="ucard"><div class="k">KYC · privé</div><div class="v" id="c-kyc">0</div></div>
-          <div class="ucard"><div class="k">Reçus · privé</div><div class="v" id="c-receipts">0</div></div>
+          <div class="ucard">
+            <div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><path d="M16 4.5a3.2 3.2 0 0 1 0 7"/><path d="M17.5 15.5c1.8.7 2.8 2.2 3.1 4.5"/></svg></div>
+            <div class="k">Avatars · public</div><div class="v" id="c-avatars">0</div></div>
+          <div class="ucard">
+            <div class="ic v"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div class="k">KYC · privé</div><div class="v" id="c-kyc">0</div></div>
+          <div class="ucard">
+            <div class="ic t"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></div>
+            <div class="k">Reçus · privé</div><div class="v" id="c-receipts">0</div></div>
+        </div>
+      </div>
+
+      <div class="duo" style="grid-template-columns:1.15fr .85fr">
+        <div class="panel" style="margin-bottom:0">
+          <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 20h18M6 16v-5M11 16V8M16 16v-8M21 16V4"/></svg></span>Uploads — 30 derniers jours</h2>
+          <div class="chart" id="chartBars"></div>
+          <div class="ubar-note"><span id="chartTotal"></span><span>1 jour = 1 barre · <a href="#" onclick="exportStatsCsv();return false" style="color:var(--blue);font-weight:600">Exporter CSV</a></span></div>
+        </div>
+        <div class="panel" style="margin-bottom:0">
+          <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 7v5l3.5 2"/></svg></span>Activité récente</h2>
+          <div class="actlist" id="actList"><div class="kempty"><b>Chargement…</b></div></div>
         </div>
       </div>
     </div>
@@ -316,22 +687,91 @@ button{font-family:inherit;cursor:pointer}
     <!-- KEYS -->
     <div class="sec" id="sec-keys">
       <div class="panel">
-        <h2>Clés API <span class="n" id="keysCount"></span></h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg></span>Clés API <span class="n" id="keysCount"></span></h2>
         <div class="kform">
           <input id="newKeyName" placeholder="Nom de la clé — ex: backend-prod, app-mobile…">
           <button class="mini primary" onclick="createKey()">+ Générer une clé</button>
         </div>
         <table class="ktable">
-          <thead><tr><th>Nom</th><th>API Key</th><th>Plan</th><th>Statut</th><th>Créée</th><th></th></tr></thead>
+          <thead><tr><th>Nom</th><th>API Key</th><th>Plan</th><th>Statut</th><th>Créée</th><th>Dernier usage</th><th></th></tr></thead>
           <tbody id="keysBody"></tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- FILES -->
+    <div class="sec" id="sec-files">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg></span>Mes fichiers <span class="n" id="filesCount"></span></h2>
+
+        <div class="upzone" id="upzone" onclick="$('fileInput').click()">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          Glissez un fichier ici ou <b>parcourez</b> — catégorie :
+          <select id="upCat" onclick="event.stopPropagation()" style="margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--bg2);font-size:12.5px">
+            <option value="files">Fichiers (générique)</option>
+            <option value="avatars">Avatars (public)</option>
+            <option value="kyc">KYC (privé)</option>
+            <option value="receipts">Reçus (privé)</option>
+          </select>
+          <div class="upbar" id="upbar"><i></i></div>
+        </div>
+        <input type="file" id="fileInput" hidden onchange="uploadPicked(this)">
+
+        <div class="ftoolbar">
+          <select id="fCat" onchange="loadFiles(1)">
+            <option value="">Toutes catégories</option>
+            <option value="avatars">Avatars</option>
+            <option value="kyc">KYC</option>
+            <option value="receipts">Reçus</option>
+            <option value="files">Fichiers</option>
+          </select>
+          <input type="text" id="fQ" placeholder="Rechercher un nom…" onkeydown="if(event.key==='Enter')loadFiles(1)">
+          <button class="mini" onclick="loadFiles(1)">Rechercher</button>
+          <button class="mini" onclick="loadFiles(fPage)">Rafraîchir</button>
+          <button class="mini" title="Exporter la liste en CSV" onclick="exportFilesCsv()">Exporter CSV</button>
+        </div>
+
+        <table class="ktable">
+          <thead><tr><th>Fichier</th><th>Catégorie</th><th>Taille</th><th>Accès</th><th>Uploadé</th><th></th></tr></thead>
+          <tbody id="filesBody"><tr><td colspan="6"><div class="kempty"><b>Chargement…</b></div></td></tr></tbody>
+        </table>
+        <div class="pager">
+          <span id="pagerInfo"></span>
+          <div class="bts">
+            <button class="mini" id="pgPrev" onclick="loadFiles(fPage-1)">← Préc.</button>
+            <button class="mini" id="pgNext" onclick="loadFiles(fPage+1)">Suiv. →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEBHOOKS -->
+    <div class="sec" id="sec-webhooks">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Endpoints webhook <span class="n" id="whCount"></span></h2>
+        <div id="whGate" class="hidden" style="display:flex;align-items:center;gap:14px;padding:16px 18px;
+             border-radius:14px;background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.22);margin-bottom:18px">
+          <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:var(--blue2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <div style="font-size:13.5px;color:var(--t2)">Les webhooks sont disponibles à partir du plan <b>Starter</b>.</div>
+          <button class="mini primary" style="margin-left:auto;flex:none" onclick="showSec('plan',document.querySelector('[data-sec=plan]'))">Passer à Starter</button>
+        </div>
+        <div class="wform" id="whFormWrap">
+          <input id="whUrl" placeholder="https://votre-api.com/webhooks/storagehub" spellcheck="false">
+          <div class="evchips">
+            <button class="evchip on" data-ev="file.uploaded" onclick="this.classList.toggle('on')">file.uploaded</button>
+            <button class="evchip on" data-ev="file.deleted" onclick="this.classList.toggle('on')">file.deleted</button>
+          </div>
+          <input id="whSecret" placeholder="Secret HMAC (optionnel — pour vérifier X-StorageHub-Signature)" spellcheck="false">
+          <div><button class="mini primary" id="whBtn" onclick="createWebhook()">+ Enregistrer l'endpoint</button></div>
+        </div>
+        <div id="whList"></div>
       </div>
     </div>
 
     <!-- PLAN -->
     <div class="sec" id="sec-plan">
       <div class="panel">
-        <h2>Plans d'abonnement</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9-5.3-3-5.3 3 1.2-5.9L3.4 8.3l6-.7z"/></svg></span>Plans d'abonnement</h2>
         <div class="plans" id="plansGrid"></div>
       </div>
     </div>
@@ -339,12 +779,19 @@ button{font-family:inherit;cursor:pointer}
     <!-- QUICKSTART -->
     <div class="sec" id="sec-quickstart">
       <div class="panel">
-        <h2>Démarrage rapide</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3m8-6 4 3-4 3M13 5l-2 14"/></svg></span>Démarrage rapide</h2>
         <p style="color:var(--t2);font-size:13.5px;margin-bottom:16px">
           Vos variables d'environnement — le secret complet n'est visible qu'à la création de la clé.</p>
-        <div class="qs" id="qsEnv"></div>
+        <div class="qswrap">
+          <div class="qshead"><i></i><i></i><i></i><span>.env</span>
+            <button class="qcopy" onclick="cpBlock(this)">Copier</button></div>
+          <div class="qs" id="qsEnv"></div>
+        </div>
         <p style="color:var(--t2);font-size:13.5px;margin:20px 0 12px">Upload signé depuis votre backend (Python) :</p>
-        <div class="qs"><span class="c"># pip install requests</span>
+        <div class="qswrap">
+          <div class="qshead"><i></i><i></i><i></i><span>upload.py</span>
+            <button class="qcopy" onclick="cpBlock(this)">Copier</button></div>
+          <div class="qs"><span class="c"># pip install requests</span>
 <span class="b">import</span> hashlib, hmac, time, requests
 
 API_KEY, SECRET = <span class="s">"shk_…"</span>, <span class="s">"…"</span>
@@ -361,6 +808,7 @@ requests.post(BASE + <span class="s">"/v1/files"</span>,
   data={<span class="s">"category"</span>: <span class="s">"kyc"</span>},
   headers={<span class="s">"X-API-Key"</span>: API_KEY, <span class="s">"X-Timestamp"</span>: ts,
            <span class="s">"X-Signature"</span>: sig, <span class="s">"X-User-Id"</span>: <span class="s">"user-42"</span>})</div>
+        </div>
         <p style="margin-top:18px"><a class="mini" href="/ui/docs.html" style="display:inline-flex">Documentation complète →</a></p>
       </div>
     </div>
@@ -380,10 +828,37 @@ function toast(msg, ok=true){
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
 }
 function cp(id){ navigator.clipboard.writeText($(id).textContent); toast('Copié ✓'); }
+function cpBlock(btn){
+  const t = btn.closest('.qswrap').querySelector('.qs').innerText;
+  navigator.clipboard.writeText(t); toast('Code copié ✓');
+}
 function fmtBytes(b){
   if(!b) return '0 B';
   const u=['B','KB','MB','GB']; let i=0;
   while(b>=1024&&i<3){b/=1024;i++} return b.toFixed(i?1:0)+' '+u[i];
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countTo(el, end, fmt){
+  if(reduced || !end){ el.innerHTML = fmt(end); return; }
+  const dur = 950, t0 = performance.now();
+  (function step(t){
+    const p = Math.min(1,(t-t0)/dur), v = end*(1-Math.pow(1-p,3));
+    el.innerHTML = fmt(v);
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+function msgFr(m){
+  const map = {
+    'Invalid email or password':'Email ou mot de passe incorrect',
+    'An account with this email already exists':'Un compte existe déjà avec cet email',
+    'Invalid email address':'Adresse email invalide',
+    'Session expired or invalid':'Session expirée — reconnectez-vous',
+    'Missing or invalid Authorization header':'Session invalide — reconnectez-vous',
+    'Invalid plan. Must be one of: free, starter, pro, business':'Plan invalide',
+    'Billing is not configured on this server':'Le paiement n\u2019est pas encore configuré — contactez le support',
+    'Webhooks require the Starter plan or higher.':'Webhooks disponibles à partir du plan Starter',
+  };
+  return map[m] || m;
 }
 async function api(path, opts={}){
   opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
@@ -391,68 +866,93 @@ async function api(path, opts={}){
   const r = await fetch(API+path, opts);
   const d = await r.json().catch(()=>({}));
   if(!r.ok){
-    const err = new Error(d.detail||d.error||('HTTP '+r.status));
+    const err = new Error(msgFr(d.detail||d.error||('HTTP '+r.status)));
     err.status = r.status;
     throw err;
   }
   return d;
 }
 
-/* ═══ auth ═══ */
-function switchTab(t){
-  $('tabLogin').classList.toggle('on', t==='login');
-  $('tabReg').classList.toggle('on', t==='register');
-  $('loginForm').classList.toggle('hidden', t!=='login');
-  $('regForm').classList.toggle('hidden', t!=='register');
-  $('authErr').classList.add('hidden');
-}
-if(location.hash==='#register') switchTab('register');
-
-function authError(msg){ const e=$('authErr'); e.textContent=msg; e.classList.remove('hidden'); }
-
-async function doLogin(ev){
-  ev.preventDefault();
-  $('loginBtn').disabled = true;
-  try{
-    const d = await api('/v1/accounts/login',{method:'POST',
-      body:JSON.stringify({email:$('l-email').value,password:$('l-pass').value})});
-    localStorage.setItem('sh_token', d.access_token);
-    boot();
-  }catch(e){ authError(e.message); }
-  $('loginBtn').disabled = false;
-  return false;
-}
-
-async function doRegister(ev){
-  ev.preventDefault();
-  $('regBtn').disabled = true;
-  try{
-    const d = await api('/v1/accounts/register',{method:'POST',
-      body:JSON.stringify({email:$('r-email').value,password:$('r-pass').value,
-        company_name:$('r-company').value||null})});
-    localStorage.setItem('sh_token', d.access_token);
-    $('m-key').textContent = d.api_key;
-    $('m-secret').textContent = d.hmac_secret;
-    $('m-base').textContent = location.origin;
-    $('credModal').classList.remove('hidden');
-    boot();
-  }catch(e){ authError(e.message); }
-  $('regBtn').disabled = false;
-  return false;
-}
-
+/* ═══ auth : géré par login.html / register.html ═══ */
 function closeModal(){ $('credModal').classList.add('hidden'); loadMe(); }
-function logout(){ localStorage.removeItem('sh_token'); location.reload(); }
+function logout(){ localStorage.removeItem('sh_token'); location.href='/ui/login.html'; }
+
+/* ═══ menu utilisateur + profil ═══ */
+function toggleMenu(e){
+  e.stopPropagation();
+  $('avaMenu').classList.toggle('open');
+}
+document.addEventListener('click', e=>{
+  const m = $('avaMenu');
+  if(m && !m.contains(e.target)) m.classList.remove('open');
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') $('avaMenu').classList.remove('open');
+});
+function openProfile(){
+  $('avaMenu').classList.remove('open');
+  if(!ME) return;
+  $('pm-ava').textContent = (ME.email[0]||'S').toUpperCase();
+  $('pm-name').textContent = firstName() || ME.email;
+  $('pm-mail').textContent = ME.email;
+  $('pm-comp').textContent = ME.company_name || '—';
+  $('pm-plan').textContent = ME.plan_details.name;
+  $('pm-since').textContent = (ME.created_at||'').slice(0,10) || '—';
+  $('pm-id').textContent = ME.id;
+  $('profModal').classList.remove('hidden');
+}
 
 /* ═══ dashboard ═══ */
-const TITLES = {overview:"Vue d'ensemble",keys:"Clés API",plan:"Abonnement",quickstart:"Quickstart"};
+let CUR_SEC = 'overview', HEALTH_OK = null;
+const SUBS = {
+  overview:'Voici l\u2019état de votre stockage aujourd\u2019hui.',
+  files:'Parcourez, uploadez et gérez vos fichiers.',
+  keys:'Gérez les accès de vos applications.',
+  webhooks:'Notifications HTTP en temps réel sur vos fichiers.',
+  plan:'La capacité qui suit votre croissance.',
+  quickstart:'Intégrez l\u2019API en quelques lignes de code.'
+};
+const CTAS = {
+  overview:['Générer une clé API','keys'],
+  files:['Uploader un fichier','upload'],
+  keys:['Tester l\u2019API','quickstart'],
+  webhooks:['Documentation','docs'],
+  plan:['Documentation','docs'],
+  quickstart:['Documentation','docs']
+};
+function firstName(){
+  if(!ME) return '';
+  if(ME.company_name) return ME.company_name.split(' ')[0];
+  return ME.email.split('@')[0].replace(/[._-]+/g,' ').trim().split(' ')[0]
+    .replace(/^\w/, c=>c.toUpperCase());
+}
+function greetTitle(){
+  if(!ME) return 'Vue d\u2019ensemble';
+  return (new Date().getHours()<18?'Bonjour':'Bonsoir')+', '+firstName();
+}
 function showSec(sec, el){
+  CUR_SEC = sec;
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
   $('sec-'+sec).classList.add('on');
   document.querySelectorAll('.sb-item[data-sec]').forEach(b=>b.classList.remove('on'));
   if(el) el.classList.add('on');
-  $('pageTitle').textContent = TITLES[sec]||sec;
+  const t = $('pageTitle');
+  t.textContent = sec==='overview' ? greetTitle() : (TITLES[sec]||sec);
+  t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
+  $('pageSub').textContent = SUBS[sec]||'';
+  const c = CTAS[sec];
+  $('heroCtaTxt').textContent = c[0];
   if(sec==='plan') loadPlans();
+  if(sec==='files' && !filesLoaded) loadFiles(1);
+  if(sec==='webhooks' && !whLoaded) loadWebhooks();
+}
+const TITLES = {overview:"Vue d'ensemble",files:"Mes fichiers",keys:"Clés API",
+  webhooks:"Webhooks",plan:"Abonnement",quickstart:"Quickstart"};
+function heroAction(){
+  const d = CTAS[CUR_SEC][1];
+  if(d==='docs') location.href='/ui/docs.html';
+  else if(d==='upload') $('fileInput').click();
+  else showSec(d, document.querySelector('[data-sec='+d+']'));
 }
 
 async function loadMe(){
@@ -462,21 +962,67 @@ async function loadMe(){
     else{ toast('Erreur de chargement — '+e.message, false); }
     return;
   }
-  $('whoEmail').textContent = ME.email + (ME.company_name ? ' · '+ME.company_name : '');
   $('sb-email').textContent = ME.email;
+  $('sb-ava').textContent = (ME.email[0]||'S').toUpperCase();
+  $('tl-ava').textContent = (ME.email[0]||'S').toUpperCase();
+  $('ad-name').textContent = firstName() || ME.email;
+  $('ad-mail').textContent = ME.email;
+  $('wsName').textContent = ME.company_name || ME.email.split('@')[0];
   $('planChip').textContent = ME.plan_details.name;
+  if(CUR_SEC==='overview') $('pageTitle').textContent = greetTitle();
   const u = ME.usage;
-  $('u-bytes').innerHTML = fmtBytes(u.total_bytes);
-  $('u-files').innerHTML = u.total_files+' <small>fichiers</small>';
-  $('u-quota').innerHTML = fmtBytes(u.storage_limit_bytes);
-  $('u-bar').style.width = Math.min(u.storage_used_percent,100)+'%';
+  countTo($('u-bytes'), u.total_bytes, v=>fmtBytes(Math.round(v)));
+  countTo($('u-bytes2'), u.total_bytes, v=>fmtBytes(Math.round(v)));
+  countTo($('u-files'), u.total_files, v=>Math.round(v).toLocaleString('fr-FR')+' <small>fichiers</small>');
+  countTo($('u-quota'), u.storage_limit_bytes, v=>fmtBytes(Math.round(v)));
+  $('u-files-sub').textContent = '· '+u.total_files+' fichier'+(u.total_files>1?'s':'');
+  $('u-sub').textContent = 'sur '+fmtBytes(u.storage_limit_bytes)+' alloués';
+  const pct = Math.min(u.storage_used_percent,100);
+  $('u-bar').style.width = pct+'%';
+  $('u-bar').classList.toggle('warn', pct>=70&&pct<90);
+  $('u-bar').classList.toggle('crit', pct>=90);
+  const pill = $('u-pill');
+  pill.textContent = pct>=90?'Critique':pct>=70?'Élevé':'Sain';
+  pill.className = 'dcard-pill '+(pct>=70?'warn':'on');
   $('u-pct').textContent = u.storage_used_percent+'% utilisé';
   $('u-plan-name').textContent = 'Plan '+ME.plan_details.name;
+
+  /* — carte plan sombre — */
+  $('dk-plan').textContent = 'Plan '+ME.plan_details.name;
+  const rest = Math.max(0, u.storage_limit_bytes - u.total_bytes);
+  countTo($('dk-num'), rest, v=>fmtBytes(Math.round(v))+' <small>restants</small>');
+  $('dk-bar').style.width = pct+'%';
+  $('dk-note').textContent = u.storage_used_percent+'% utilisés · quota '+fmtBytes(u.storage_limit_bytes);
+
+  /* — bandeau contextuel — */
+  const ab = $('alertBanner'), keys = ME.api_keys||[];
+  if(HEALTH_OK === false){
+    ab.className = 'alert-banner warn';
+    $('alertText').textContent = 'Le service signale un disque presque plein — vos uploads peuvent échouer.';
+    $('alertBtn').textContent = 'Détails';
+  }else if(pct >= 90){
+    ab.className = 'alert-banner warn';
+    $('alertText').textContent = 'Votre quota de stockage est presque atteint ('+u.storage_used_percent+'%).';
+    $('alertBtn').textContent = 'Passer au plan supérieur';
+  }else if(!keys.some(k=>!k.revoked)){
+    ab.className = 'alert-banner info';
+    $('alertText').textContent = 'Générez votre première clé API pour connecter vos applications.';
+    $('alertBtn').textContent = 'Générer une clé';
+  }else{ ab.classList.add('hidden'); }
+
+  /* — checklist de démarrage — */
+  const steps = [true, keys.some(k=>!k.revoked), u.total_files>0, ME.plan!=='free'];
+  steps.forEach((d,i)=>$('st-'+(i+1)).classList.toggle('done',d));
+  const done = steps.filter(Boolean).length;
+  $('stepsFill').style.width = (done/4*100)+'%';
+  $('startPct').textContent = done+'/4 étapes';
+
   ['avatars','kyc','receipts'].forEach(c=>{
     const cat = u.by_category[c];
-    $('c-'+c).innerHTML = cat ? cat.files+' <small>· '+fmtBytes(cat.bytes)+'</small>' : '0';
+    countTo($('c-'+c), cat?cat.files:0,
+      v=>Math.round(v).toLocaleString('fr-FR')+(cat?' <small>· '+fmtBytes(cat.bytes)+'</small>':''));
   });
-  renderKeys(ME.api_keys||[]);
+  renderKeys(keys);
   const firstKey = (ME.api_keys||[]).find(k=>!k.revoked);
   const keyVal = firstKey && !firstKey.api_key.includes('…')
     ? firstKey.api_key
@@ -495,8 +1041,11 @@ function renderKeys(keys){
     <td>${esc(k.plan)}</td>
     <td><span class="st ${k.revoked?'off':'on'}">${k.revoked?'Révoquée':'Active'}</span></td>
     <td><span class="kdate">${(k.created_at||'').slice(0,10)}</span></td>
+    <td><span class="kdate">${k.last_used_at?(k.last_used_at||'').replace('T',' ').slice(0,16):'Jamais'}</span></td>
     <td>${k.revoked?'':`<button class="mini danger" onclick="revokeKey('${k.id}')">Révoquer</button>`}</td>
-  </tr>`).join('') || '<tr><td colspan="6" style="color:var(--t3)">Aucune clé</td></tr>';
+  </tr>`).join('') || `<tr><td colspan="7"><div class="kempty">
+    <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg>
+    <b>Aucune clé API</b><span>Générez votre première clé pour connecter vos applications.</span></div></td></tr>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
@@ -537,18 +1086,347 @@ async function loadPlans(){
 }
 async function setPlan(id){
   try{
-    await api('/v1/accounts/plan',{method:'POST',body:JSON.stringify({plan:id})});
-    toast('Plan mis à jour ✓');
-    await loadMe(); loadPlans();
+    if(id==='free'){
+      await api('/v1/accounts/plan',{method:'POST',body:JSON.stringify({plan:id})});
+      toast('Plan mis à jour ✓');
+      await loadMe(); loadPlans();
+    }else{
+      const d = await api('/v1/billing/checkout',{method:'POST',body:JSON.stringify({plan:id})});
+      location.href = d.checkout_url;
+    }
   }catch(e){ toast(e.message,false); }
+}
+
+/* ═══ fichiers ═══ */
+let fPage=1, fPages=1, filesLoaded=false;
+const FICONS = {
+  image:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-9 9"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/><path d="M9 14h6M9 17h4"/></svg>',
+  file:'<svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg>'
+};
+function fIcon(f){
+  if((f.mime_type||'').startsWith('image/')) return FICONS.image;
+  if(f.mime_type==='application/pdf') return FICONS.pdf;
+  return FICONS.file;
+}
+async function loadFiles(p){
+  const params = new URLSearchParams({page:Math.max(1,p), limit:10});
+  if($('fCat').value) params.set('category',$('fCat').value);
+  if($('fQ').value.trim()) params.set('q',$('fQ').value.trim());
+  try{
+    const d = await api('/v1/files?'+params);
+    filesLoaded=true; fPage=d.page; fPages=d.pages;
+    $('filesCount').textContent = '— '+d.total+' fichier'+(d.total>1?'s':'');
+    $('pagerInfo').textContent = 'Page '+d.page+' / '+d.pages+' · '+d.total+' élément(s)';
+    $('pgPrev').disabled = d.page<=1; $('pgNext').disabled = d.page>=d.pages;
+    $('filesBody').innerHTML = d.items.map(f=>`<tr>
+      <td><div class="fcell">
+        <div class="fico" id="fi-${f.file_id}">${fIcon(f)}</div>
+        <div style="min-width:0"><div class="fname" title="${esc(f.original_filename||f.file_id)}">${esc(f.original_filename||'Sans nom')}</div>
+        <div class="fmime">${esc(f.mime_type)}${f.folder?' · '+esc(f.folder):''}</div></div>
+      </div></td>
+      <td><span class="catb ${f.is_public?'pub':'priv'}">${esc(f.category)}</span></td>
+      <td>${fmtBytes(f.size_bytes)}</td>
+      <td><span class="catb ${f.is_public?'pub':'priv'}">${f.is_public?'Public':'Privé'}</span></td>
+      <td><span class="kdate">${(f.created_at||'').slice(0,10)}</span></td>
+      <td style="white-space:nowrap">
+        <button class="mini" title="Lien de partage permanent" onclick="shareFile('${f.file_id}')">Partager</button>
+        <button class="mini" title="Copier un lien signé" onclick="signFile('${f.file_id}')">Lien</button>
+        <button class="mini" title="Télécharger" onclick="dlFile('${f.file_id}','${esc(f.original_filename||'fichier')}')">↓</button>
+        <button class="mini danger" title="Supprimer" onclick="delFile('${f.file_id}')">Suppr.</button>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="6"><div class="kempty">
+      <svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg>
+      <b>Aucun fichier</b><span>Uploadez votre premier fichier ci-dessus ou via l'API.</span></div></td></tr>`;
+    // Miniatures pour les images
+    d.items.filter(f=>(f.mime_type||'').startsWith('image/')).forEach(f=>loadThumb(f.file_id));
+  }catch(e){ toast(e.message,false); }
+}
+async function loadThumb(fileId){
+  try{
+    const r = await fetch('/v1/files/'+fileId+'/thumbnail',{headers:{Authorization:'Bearer '+TOKEN()}});
+    if(!r.ok) return;
+    const b = await r.blob();
+    const el = document.getElementById('fi-'+fileId);
+    if(el) el.innerHTML = '<img src="'+URL.createObjectURL(b)+'" alt="">';
+  }catch(e){}
+}
+async function uploadPicked(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  await uploadFile(f, $('upCat').value);
+  inp.value='';
+}
+async function uploadFile(f, cat){
+  const fd = new FormData();
+  fd.append('file', f); fd.append('category', cat);
+  const bar=$('upbar'), fill=bar.firstElementChild;
+  bar.style.display='block'; fill.style.width='35%';
+  try{
+    const r = await fetch('/v1/files',{method:'POST',
+      headers:{Authorization:'Bearer '+TOKEN()}, body:fd});
+    const d = await r.json().catch(()=>({}));
+    fill.style.width='100%';
+    if(!r.ok) throw new Error(d.detail||d.error||('HTTP '+r.status));
+    toast('Fichier uploadé ✓');
+    setTimeout(()=>{bar.style.display='none';fill.style.width='0'},900);
+    loadFiles(1); loadMe();
+  }catch(e){
+    toast(e.message,false);
+    bar.style.display='none'; fill.style.width='0';
+  }
+}
+async function signFile(id){
+  try{
+    const d = await api('/v1/files/'+id+'/signed');
+    const url = d.signed_url.startsWith('http') ? d.signed_url : location.origin+d.signed_url;
+    navigator.clipboard.writeText(url);
+    toast('Lien signé copié — valide '+d.ttl_seconds+' s');
+  }catch(e){ toast(e.message,false); }
+}
+async function shareFile(id){
+  try{
+    const d = await api('/v1/files/'+id+'/share',{method:'POST',body:'{}'});
+    navigator.clipboard.writeText(location.origin+'/share/'+d.token);
+    toast('Lien de partage copié — permanent');
+  }catch(e){ toast(e.message,false); }
+}
+
+/* ═══ export CSV ═══ */
+function csvCell(v){
+  const s = v==null ? '' : String(v);
+  return /[",;\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function downloadCsv(name, rows){
+  const csv = '﻿'+rows.map(r=>r.map(csvCell).join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download = name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+async function exportFilesCsv(){
+  try{
+    toast('Export en cours…');
+    const all=[]; let page=1;
+    while(true){
+      const d = await api('/v1/files?page='+page+'&per_page=50');
+      all.push(...(d.items||[]));
+      if(!d.pages || page>=d.pages) break;
+      page++;
+    }
+    const rows=[['id','nom','catégorie','taille_octets','mime','accès','dossier','créé_le']];
+    all.forEach(f=>rows.push([f.file_id,f.original_filename||'',f.category,f.size_bytes,
+      f.mime_type,f.is_public?'public':'privé',f.folder||'',(f.created_at||'').replace('T',' ').slice(0,19)]));
+    downloadCsv('storagehub-fichiers.csv', rows);
+    toast(all.length+' fichier(s) exporté(s) ✓');
+  }catch(e){ toast(e.message,false); }
+}
+async function exportStatsCsv(){
+  try{
+    const d = await api('/v1/accounts/stats');
+    const rows=[['date','uploads']];
+    (d.uploads_by_day||[]).forEach(x=>rows.push([x.date,x.count]));
+    rows.push([]);rows.push(['métrique','valeur']);
+    rows.push(['fichiers_actifs',d.active_files]);
+    rows.push(['fichiers_supprimés',d.deleted_files]);
+    rows.push(['taille_totale_octets',d.total_size_bytes]);
+    downloadCsv('storagehub-stats.csv', rows);
+    toast('Statistiques exportées ✓');
+  }catch(e){ toast(e.message,false); }
+}
+async function dlFile(id, name){
+  try{
+    const r = await fetch('/v1/files/'+id,{headers:{Authorization:'Bearer '+TOKEN()}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const b = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = name||'fichier'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  }catch(e){ toast(e.message,false); }
+}
+async function delFile(id){
+  if(!confirm('Supprimer définitivement ce fichier ?')) return;
+  try{
+    await api('/v1/files/'+id,{method:'DELETE'});
+    toast('Fichier supprimé');
+    loadFiles(fPage); loadMe();
+  }catch(e){ toast(e.message,false); }
+}
+
+/* ═══ webhooks ═══ */
+let whLoaded=false;
+async function loadWebhooks(){
+  const allowed = ME && ME.plan_details && ME.plan_details.webhooks !== false;
+  $('whGate').classList.toggle('hidden', allowed);
+  $('whFormWrap').style.display = allowed ? '' : 'none';
+  if(!allowed){ $('whCount').textContent=''; $('whList').innerHTML=''; whLoaded=true; return; }
+  try{
+    const list = await api('/v1/webhooks');
+    whLoaded=true;
+    $('whCount').textContent = '— '+list.length+' endpoint'+(list.length>1?'s':'');
+    $('whList').innerHTML = list.map(w=>`
+      <div class="whcard">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="wh-url" title="${esc(w.url)}">${esc(w.url)}</div>
+          <span class="st ${w.is_active?'on':'off'}" style="margin-left:auto">${w.is_active?'Actif':'Inactif'}</span>
+        </div>
+        <div class="wh-meta">
+          ${(w.events||'*').split(',').map(e=>`<span class="wh-ev">${esc(e.trim())}</span>`).join('')}
+          <span class="kdate">${(w.created_at||'').slice(0,10)}</span>
+          <span style="margin-left:auto;display:flex;gap:8px">
+            <button class="mini" onclick="toggleDeliv('${w.id}')">Livraisons</button>
+            <button class="mini danger" onclick="delWebhook('${w.id}')">Supprimer</button>
+          </span>
+        </div>
+        <div class="wh-deliv hidden" id="dv-${w.id}"></div>
+      </div>`).join('') || `<div class="kempty">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <b>Aucun endpoint</b><span>Enregistrez une URL pour recevoir les événements file.uploaded / file.deleted.</span></div>`;
+  }catch(e){ toast(e.message,false); }
+}
+async function createWebhook(){
+  const url = $('whUrl').value.trim();
+  if(!url){ toast('Indiquez une URL',false); return; }
+  const evs = [...document.querySelectorAll('.evchip.on')].map(c=>c.dataset.ev);
+  const btn = $('whBtn'); btn.disabled=true;
+  try{
+    await api('/v1/webhooks',{method:'POST',body:JSON.stringify({
+      url, events: evs.length?evs.join(','):'*',
+      secret: $('whSecret').value.trim()||null})});
+    toast('Endpoint enregistré ✓');
+    $('whUrl').value=''; $('whSecret').value='';
+    loadWebhooks();
+  }catch(e){ toast(e.message,false); }
+  btn.disabled=false;
+}
+async function delWebhook(id){
+  if(!confirm('Supprimer cet endpoint webhook ?')) return;
+  try{
+    await api('/v1/webhooks/'+id,{method:'DELETE'});
+    toast('Endpoint supprimé'); loadWebhooks();
+  }catch(e){ toast(e.message,false); }
+}
+async function toggleDeliv(id){
+  const box = $('dv-'+id);
+  if(!box.classList.contains('hidden')){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<span style="color:var(--t3)">Chargement…</span>';
+  try{
+    const list = await api('/v1/webhooks/'+id+'/deliveries');
+    box.innerHTML = list.map(d=>`<div class="drow">
+      <span class="${d.success?'dok':'dko'}">${d.success?'✓':'✗'}</span>
+      <span class="wh-ev">${esc(d.event)}</span>
+      <span>${d.response_status||'—'}</span>
+      ${d.error?`<span style="color:var(--red);font-size:11px">${esc(d.error).slice(0,60)}</span>`:''}
+      <span class="dts">${(d.attempted_at||'').replace('T',' ').slice(0,19)}</span>
+    </div>`).join('') || '<span style="color:var(--t3)">Aucune livraison pour l\u2019instant.</span>';
+  }catch(e){ box.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'; }
+}
+
+/* ═══ refresh global ═══ */
+async function refreshAll(){
+  const b = $('refreshBtn'); b.classList.add('spin');
+  try{
+    await loadMe();
+    if(CUR_SEC==='files') await loadFiles(fPage);
+    if(CUR_SEC==='webhooks') await loadWebhooks();
+    if(CUR_SEC==='plan') await loadPlans();
+    loadStats(); loadLogs();
+  }finally{ setTimeout(()=>b.classList.remove('spin'),700); }
+}
+
+/* ═══ stats + activité ═══ */
+async function loadStats(){
+  try{
+    const d = await api('/v1/accounts/stats');
+    const days = [...d.uploads_by_day].reverse();
+    const max = Math.max(...days.map(x=>x.count),1);
+    $('chartBars').innerHTML = days.map(x=>
+      `<div class="bar${x.count?'':' zero'}" style="height:${Math.max(5,x.count/max*100)}%"
+        title="${x.date} — ${x.count} upload(s)"></div>`).join('');
+    $('chartTotal').textContent = d.active_files+' actifs · '+d.deleted_files+' supprimés · '
+      + fmtBytes(d.total_size_bytes);
+  }catch(e){}
+}
+const ACT_LBL={download:'Téléchargement',download_signed:'Lien signé utilisé',view:'Consultation',
+  upload:'Upload',upload_signed:'Upload',delete:'Suppression',access_denied:'Accès refusé',
+  signed_url:'URL signée générée',list:'Listage',replace:'Remplacement',thumbnail:'Miniature'};
+const ACT_ICON={
+  upload:'<path d="M12 17V5m0 0l-4 4m4-4l4 4"/>',
+  download:'<path d="M12 5v12m0 0l-4-4m4 4l4-4"/>',
+  download_signed:'<path d="M12 5v12m0 0l-4-4m4 4l4-4"/>',
+  delete:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0l1 13h8l1-13"/>',
+  access_denied:'<path d="M12 9v4m0 4h.01"/><circle cx="12" cy="12" r="9"/>'};
+async function loadLogs(){
+  try{
+    const list = await api('/v1/accounts/logs?limit=15');
+    $('actList').innerHTML = list.map(l=>{
+      const ic = ACT_ICON[l.action]||'<path d="M5 12h14M13 6l6 6-6 6"/>';
+      const cls = l.success?'':(l.action==='access_denied'?'ko':'ko');
+      return `<div class="arow">
+        <div class="ai ${l.success?'ok':'ko'}"><svg viewBox="0 0 24 24">${ic}</svg></div>
+        <div class="at"><b>${ACT_LBL[l.action]||esc(l.action)}</b>
+          <span>${esc(l.file)} · ${esc(l.user)}</span></div>
+        <span class="dt">${(l.timestamp||'').replace('T',' ').slice(5,16)}</span></div>`;
+    }).join('') || '<div class="kempty"><b>Aucune activité</b><span>Les accès à vos fichiers apparaîtront ici.</span></div>';
+  }catch(e){ $('actList').innerHTML=''; }
+}
+
+/* ═══ changement de mot de passe ═══ */
+async function changePw(){
+  const btn=$('pwBtn'); btn.disabled=true;
+  try{
+    await api('/v1/accounts/password',{method:'POST',body:JSON.stringify({
+      current_password:$('pw-cur').value, new_password:$('pw-new').value})});
+    toast('Mot de passe mis à jour ✓');
+    $('pw-cur').value=''; $('pw-new').value='';
+  }catch(e){ toast(e.message,false); }
+  btn.disabled=false;
+}
+
+/* ═══ santé du service ═══ */
+async function checkHealth(){
+  const h = $('hlth');
+  try{
+    const r = await fetch('/health'); const d = await r.json();
+    HEALTH_OK = (d.status||'').toLowerCase()==='ok';
+    h.classList.toggle('bad', !HEALTH_OK);
+    $('wsDot').classList.toggle('bad', !HEALTH_OK);
+    h.innerHTML = '<i></i>'+(HEALTH_OK?'Opérationnel':'Dégradé');
+  }catch(e){ HEALTH_OK=false; h.classList.add('bad'); h.innerHTML='<i></i>Injoignable'; }
+}
+function alertAction(){
+  const t = $('alertBtn').textContent;
+  if(t==='Générer une clé') showSec('keys',document.querySelector('[data-sec=keys]'));
+  else if(t.includes('plan')) showSec('plan',document.querySelector('[data-sec=plan]'));
+  else $('hlth').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 /* ═══ boot ═══ */
 async function boot(){
-  if(!TOKEN()){ $('authView').classList.remove('hidden'); return; }
-  $('authView').classList.add('hidden');
+  if(!TOKEN()){ location.href='/ui/login.html'; return; }
+  $('whoDate').textContent = new Date().toLocaleDateString('fr-FR',
+    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('dashView').classList.remove('hidden');
-  await loadMe(); loadPlans();
+
+  // Retour Stripe Checkout
+  const bp = new URLSearchParams(location.search).get('billing');
+  if(bp==='success') toast('Paiement confirmé — votre plan se met à jour ✓');
+  else if(bp==='cancel') toast('Paiement annulé', false);
+  if(bp) history.replaceState(null,'',location.pathname);
+
+  // Drag & drop sur la zone d'upload
+  const uz = $('upzone');
+  ['dragover','dragleave','drop'].forEach(ev=>uz.addEventListener(ev, e=>{
+    e.preventDefault();
+    uz.classList.toggle('over', ev==='dragover');
+    if(ev==='drop' && e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0], $('upCat').value);
+  }));
+
+  await checkHealth();
+  await loadMe(); loadPlans(); loadStats(); loadLogs();
+
+  // Auto-refresh silencieux des stats (90 s)
+  setInterval(()=>{ loadMe().catch(()=>{}); loadStats(); loadLogs(); }, 90000);
 }
 boot();
 </script>

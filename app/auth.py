@@ -9,6 +9,7 @@ import hashlib
 import hmac
 import time
 from datetime import datetime
+from app.utils.time import utcnow
 from typing import Optional
 
 from fastapi import Depends, Header, HTTPException, Request, status
@@ -18,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.database import get_db
 from app import models
-from app.utils.security import decode_session_token
+from app.utils.security import decode_session_token, hash_api_key
 
 
 class AuthContext:
@@ -39,8 +40,26 @@ class AuthContext:
         self.plan = plan
 
     @property
+    def is_master(self) -> bool:
+        """Clé maître interne (depuis l'env) — pas une clé client."""
+        return self.plan == "internal"
+
+    @property
     def is_admin(self) -> bool:
-        return self.role in ("admin", "kyc_agent")
+        """
+        Privilège global : réservé à la clé maître interne.
+        X-User-Role est auto-déclaré par l'appelant — une clé client ne doit
+        pas pouvoir s'élever en administrateur global via un simple header.
+        """
+        return self.is_master and self.role in ("admin", "kyc_agent")
+
+    @property
+    def is_tenant_admin(self) -> bool:
+        """
+        Admin déclaré au sein d'un tenant : peut voir les fichiers de son
+        propre client_id, sans jamais franchir la frontière du tenant.
+        """
+        return self.client_id is not None and self.role in ("admin", "kyc_agent")
 
     def can_access_file(self, file_owner_id: str, file_client_id: Optional[str] = None) -> bool:
         """Check if this caller may access a file."""
@@ -97,10 +116,10 @@ async def _resolve_api_key(
     if hmac.compare_digest(api_key, settings.api_key):
         return settings.hmac_secret, None, "internal"
 
-    # Client key in DB
+    # Client key in DB — la colonne stocke l'empreinte SHA-256, pas la clé.
     result = await db.execute(
         select(models.ApiKey).where(
-            models.ApiKey.api_key == api_key,
+            models.ApiKey.api_key == hash_api_key(api_key),
             models.ApiKey.revoked == False,
         )
     )
@@ -116,8 +135,12 @@ async def _resolve_api_key(
     if not client or not client.is_active:
         return None, None, ""
 
-    key_row.last_used_at = datetime.utcnow()
-    await db.commit()
+    # last_used_at : écriture throttlée (1×/60 s par clé) — sinon chaque
+    # requête authentifiée coûte un UPDATE en base.
+    now = utcnow()
+    if key_row.last_used_at is None or (now - key_row.last_used_at).total_seconds() > 60:
+        key_row.last_used_at = now
+        await db.commit()
     return key_row.hmac_secret, key_row.client_id, client.plan
 
 
@@ -128,17 +151,35 @@ async def get_auth_context(
     x_signature: Optional[str] = Header(None, alias="X-Signature"),
     x_user_id: Optional[str] = Header(None, alias="X-User-Id"),
     x_user_role: Optional[str] = Header(None, alias="X-User-Role"),
+    authorization: Optional[str] = Header(None, alias="Authorization"),
     db: AsyncSession = Depends(get_db),
 ) -> AuthContext:
     """
     FastAPI dependency that validates auth and returns an AuthContext.
 
-    Two modes:
+    Three modes:
     1. Full service-to-service: X-API-Key + X-Timestamp + X-Signature
        The backend passes the end-user identity via X-User-Id / X-User-Role.
+       Le rôle "admin"/"kyc_agent" n'est honoré au niveau global que pour la
+       clé maître interne ; pour une clé client, il est confiné au tenant.
     2. Simple API key (dev/test only): X-API-Key alone.
+    3. Dashboard session: Authorization Bearer JWT — le titulaire du compte
+       est tenant-admin de son propre client_id.
     """
     if not x_api_key:
+        # Mode dashboard : session JWT du titulaire du compte.
+        if authorization and authorization.startswith("Bearer "):
+            client_id = decode_session_token(authorization[7:])
+            if client_id:
+                result = await db.execute(
+                    select(models.Client).where(models.Client.id == client_id)
+                )
+                client = result.scalar_one_or_none()
+                if client and client.is_active:
+                    return AuthContext(
+                        user_id=client.email, role="admin",
+                        is_service=False, client_id=client.id, plan=client.plan,
+                    )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing X-API-Key header",
@@ -177,8 +218,10 @@ async def get_auth_context(
             )
         is_service = False
 
-    user_id = x_user_id or "anonymous"
-    role = x_user_role or "user"
+    # Borner la longueur — les colonnes DB sont String(255)/String(50),
+    # un header plus long provoquerait une erreur 500 à l'INSERT.
+    user_id = (x_user_id or "anonymous")[:255]
+    role = (x_user_role or "user")[:50]
 
     return AuthContext(
         user_id=user_id, role=role, is_service=is_service,
@@ -216,14 +259,18 @@ async def get_current_client(
 
 
 async def get_client_from_api_key(
+    request: Request,
     x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+    x_timestamp: Optional[str] = Header(None, alias="X-Timestamp"),
+    x_signature: Optional[str] = Header(None, alias="X-Signature"),
     authorization: Optional[str] = Header(None, alias="Authorization"),
     db: AsyncSession = Depends(get_db),
 ) -> models.Client:
     """
     Résolution flexible du client :
-    - Depuis l'API key (X-API-Key) — pour les intégrateurs externes
     - Depuis le JWT Bearer (Authorization) — pour le dashboard
+    - Depuis l'API key (X-API-Key) — pour les intégrateurs externes ;
+      en production la signature HMAC est exigée comme partout ailleurs.
     """
     # Essai 1 : JWT Bearer
     if authorization and authorization.startswith("Bearer "):
@@ -242,12 +289,32 @@ async def get_client_from_api_key(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="MASTER_KEY_NO_CLIENT",
             )
-        _, client_id, _ = await _resolve_api_key(db, x_api_key)
-        if client_id:
-            r = await db.execute(select(models.Client).where(models.Client.id == client_id))
-            c = r.scalar_one_or_none()
-            if c and c.is_active:
-                return c
+        hmac_secret, client_id, _ = await _resolve_api_key(db, x_api_key)
+        if not client_id:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="INVALID_CLIENT_KEY",
+            )
+        # En production, la clé seule ne suffit pas — vérifier la signature
+        # HMAC (corps vide pour les requêtes GET de stats/usage).
+        if settings.is_production:
+            if not (x_timestamp and x_signature):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="HMAC signature required in production",
+                )
+            body = await request.body()
+            if not _verify_hmac_signature(
+                x_api_key, x_timestamp, x_signature, body, hmac_secret
+            ):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="Invalid or expired HMAC signature",
+                )
+        r = await db.execute(select(models.Client).where(models.Client.id == client_id))
+        c = r.scalar_one_or_none()
+        if c and c.is_active:
+            return c
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="INVALID_CLIENT_KEY",

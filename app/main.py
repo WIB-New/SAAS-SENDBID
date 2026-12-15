@@ -16,7 +16,7 @@ from starlette.exceptions import HTTPException
 
 from app.config import settings
 from app.database import init_db
-from app.routers import accounts, files, health, public, webhooks, integration, admin
+from app.routers import accounts, billing, files, health, public, webhooks, integration, admin
 from app.schemas import ApiError, ErrorCode
 
 _start_time = time.time()
@@ -102,15 +102,24 @@ async def lifespan(app: FastAPI):
     global _scheduler
 
     # Créer les dossiers de stockage
-    for cat in ["avatars", "kyc", "receipts", "thumbnails"]:
+    for cat in ["avatars", "kyc", "receipts", "files", "thumbnails"]:
         (settings.upload_path / cat).mkdir(parents=True, exist_ok=True)
 
     # Initialiser la base de données
     await init_db()
 
     # Démarrer le planificateur de tâches (purge quotidienne)
-    from app.tasks.purge import start_scheduler
+    from app.tasks.purge import start_scheduler, purge_legacy_plaintext_thumbnails
     _scheduler = start_scheduler()
+
+    # Nettoyage unique : miniatures de fichiers sensibles laissées en clair
+    # par les anciennes versions du service.
+    try:
+        cleaned = await purge_legacy_plaintext_thumbnails()
+        if cleaned:
+            print(f"[STORAGEHUB] Removed {cleaned} legacy plaintext thumbnails")
+    except Exception as e:
+        print(f"[STORAGEHUB] Thumbnail cleanup skipped: {e}")
 
     print(f"[STORAGEHUB] v2.0 started — env={settings.app_env} | backend={settings.storage_backend}")
     print(f"[STORAGEHUB] Upload root: {settings.upload_path.resolve()}")
@@ -185,7 +194,9 @@ else:
 # ── Auth admin (master key) ────────────────────────────────────────────────────
 from fastapi import Header, HTTPException as _HTE
 async def _master_key_dep(x_api_key: str = Header(..., alias="X-API-Key")):
-    if x_api_key != settings.api_key:
+    import hmac as _hmac
+    # Comparaison à temps constant — éviter l'oracle de timing sur la clé maître.
+    if not _hmac.compare_digest(x_api_key, settings.api_key):
         raise _HTE(status_code=403, detail="Admin access requires the master API key")
 
 # ── Routers ────────────────────────────────────────────────────────────────────
@@ -194,6 +205,7 @@ app.include_router(accounts.router)
 app.include_router(webhooks.router)
 app.include_router(integration.router)
 app.include_router(admin.router, dependencies=[Depends(_master_key_dep)])
+app.include_router(billing.router)
 app.include_router(health.router)
 app.include_router(public.router)
 
@@ -217,6 +229,11 @@ async def add_integration_headers(request: Request, call_next):
     response.headers["X-Service-Version"] = "2.0.0"
     response.headers["X-Response-Time"]   = f"{elapsed_ms}ms"
 
+    # Headers de sécurité globaux (API + UI)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"]        = "SAMEORIGIN"
+    response.headers["Referrer-Policy"]        = "no-referrer"
+
     if not settings.is_production and request.url.path.startswith("/ui"):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"]        = "no-cache"
@@ -236,6 +253,10 @@ async def root():
 
 @app.get("/test", include_in_schema=False)
 async def test_ui():
+    # La console de test n'est servie qu'en développement — en production
+    # elle exposerait un client API complet à tout visiteur.
+    if settings.is_production:
+        return JSONResponse(status_code=404, content={"error": "not found"})
     test_page = os.path.join(ui_path, "test.html")
     if os.path.exists(test_page):
         return FileResponse(test_page)
@@ -248,6 +269,14 @@ async def integration_ui():
     if os.path.exists(page):
         return FileResponse(page)
     return JSONResponse(status_code=404, content={"error": "integration.html not found"})
+
+
+@app.get("/share/{token}", include_in_schema=False)
+async def share_ui(token: str):
+    page = os.path.join(ui_path, "share.html")
+    if os.path.exists(page):
+        return FileResponse(page)
+    return JSONResponse(status_code=404, content={"error": "share.html not found"})
 
 
 @app.get("/v1/ping", tags=["monitoring"], summary="Liveness probe")

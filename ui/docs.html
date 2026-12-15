@@ -4,15 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Documentation — StorageHub API</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M10 21a4.5 4.5 0 0 1-.9-8.9 5.5 5.5 0 0 1 10.7-1.3A4.7 4.7 0 0 1 22 20.4V21H10z' fill='white'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="icon" type="image/png" href="/ui/logo.png"/>
+<link rel="apple-touch-icon" href="/ui/logo.png"/>
 <style>
 :root{
   --bg:#f7f8fc; --bg2:#ffffff; --card:#ffffff; --card2:#f1f4fa;
   --line:#e4e9f2; --line2:#cfd8e8;
-  --blue:#4f46e5; --blue2:#4f46e5; --cyan:#0e7490; --green:#059669;
+  --blue:#3867af; --blue2:#3867af; --cyan:#7d5ba6; --green:#059669;
   --amber:#b45309; --red:#dc2626;
   --text:#0f172a; --t2:#475569; --t3:#8296b0;
   --mono:'JetBrains Mono',monospace; --r:16px;
@@ -62,7 +60,7 @@ ul{margin:10px 0 10px 22px}
 pre{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px 20px;
   font-family:var(--mono);font-size:12.6px;line-height:1.8;overflow-x:auto;margin:16px 0;
   color:#e2e8f0}
-pre .c{color:#64748b}pre .s{color:#fbbf24}pre .b{color:#818cf8}
+pre .c{color:#64748b}pre .s{color:#fbbf24}pre .b{color:#86abdd}
 pre .g{color:#34d399}pre .k{color:#f472b6}
 
 table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px}
@@ -77,19 +75,29 @@ td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--blue2)}
 .post{background:rgba(59,130,246,.15);color:var(--blue2)}
 .del{background:rgba(248,113,113,.12);color:var(--red)}
 .step{display:flex;gap:16px;margin:20px 0}
-.step .n{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#3730a3);color:#fff;
+.step .n{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#254680);color:#fff;
   display:grid;place-items:center;font-weight:800;font-size:13px;flex-shrink:0}
 .step .sc{flex:1}
 .step .sc b{display:block;margin-bottom:4px}
 footer{border-top:1px solid var(--line);padding:36px 0;color:var(--t3);font-size:13px;text-align:center}
+
+.side a{transition:color .2s,background .2s,border-color .2s}
+pre{transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
+pre:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,23,42,.16)}
+.badge-m{letter-spacing:.04em}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/ui/assets/base.css"/>
+<script src="/ui/assets/ui.js" defer></script>
 </head>
 <body>
 
 <nav><div class="wrap nv">
   <a class="brand" href="/">
-    <i><svg width="16" height="16" viewBox="0 0 24 24" ><path fill="#fff" d="M7 17.5a4 4 0 0 1-.8-7.9A5 5 0 0 1 16 8.2 4.3 4.3 0 0 1 18 17v.5H7z"/></svg></i>
-    StorageHub <span style="color:var(--t3);font-weight:500;font-size:13px">/ Docs</span>
+    <img src="/ui/logo.png" alt="StorageHub" style="height:42px;width:auto;display:block">
+    <span style="color:var(--t3);font-weight:500;font-size:13px">/ Docs</span>
   </a>
   <div class="nv-r">
     <a class="btn" href="/v1/ping">Statut API</a>
@@ -114,34 +122,34 @@ footer{border-top:1px solid var(--line);padding:36px 0;color:var(--t3);font-size
   </aside>
 
   <main class="doc">
-    <h1>Documentation StorageHub</h1>
-    <p class="lead">Intégrez le stockage sécurisé de fichiers dans n'importe quelle
+    <h1 class="sh-fade-up">Documentation StorageHub</h1>
+    <p class="lead sh-fade-up" style="--d:.08s">Intégrez le stockage sécurisé de fichiers dans n'importe quelle
     application — site web, app mobile ou backend — en quelques minutes.</p>
 
-    <div class="note">Base URL : <b>https://storagehub.aiforge.world</b> ·
+    <div class="note sh-fade-up" style="--d:.16s">Base URL : <b>https://storagehub.aiforge.world</b> ·
     Toutes les requêtes passent en HTTPS — TLS 1.3 obligatoire.</div>
 
     <!-- ═══ QUICKSTART ═══ -->
-    <h2 id="start">Quickstart — 3 étapes</h2>
-    <div class="step"><div class="n">1</div><div class="sc">
+    <h2 class="reveal" id="start">Quickstart — 3 étapes</h2>
+    <div class="step reveal"><div class="n">1</div><div class="sc">
       <b>Créez votre compte</b>
-      <p>Rendez-vous sur le <a href="/ui/dashboard.html#register" style="color:var(--blue2)">dashboard</a> ou appelez
+      <p>Rendez-vous sur le <a href="/ui/register.html" style="color:var(--blue2)">dashboard</a> ou appelez
       <code>POST /v1/accounts/register</code>. Vous recevez instantanément
       <code>api_key</code> + <code>hmac_secret</code> — à conserver en lieu sûr.</p>
     </div></div>
-    <div class="step"><div class="n">2</div><div class="sc">
+    <div class="step reveal"><div class="n">2</div><div class="sc">
       <b>Configurez vos variables</b>
-<pre>STORAGE_BASE_URL=<span class="s">https://storagehub.aiforge.world</span>
+<pre class="reveal">STORAGE_BASE_URL=<span class="s">https://storagehub.aiforge.world</span>
 STORAGE_API_KEY=<span class="s">shk_…</span>
 STORAGE_HMAC_SECRET=<span class="s">…</span></pre>
     </div></div>
-    <div class="step"><div class="n">3</div><div class="sc">
+    <div class="step reveal"><div class="n">3</div><div class="sc">
       <b>Uploadez votre premier fichier</b>
       <p>Choisissez votre plateforme ci-dessous — chaque exemple inclut la signature HMAC complète.</p>
     </div></div>
 
     <!-- ═══ AUTH ═══ -->
-    <h2 id="auth">Authentification — signature HMAC-SHA256</h2>
+    <h2 class="reveal" id="auth">Authentification — signature HMAC-SHA256</h2>
     <p>Toutes les requêtes <code>/v1/</code> exigent ces headers. En production,
     la signature est <b>obligatoire</b>.</p>
     <table>
@@ -159,11 +167,11 @@ STORAGE_HMAC_SECRET=<span class="s">…</span></pre>
     la route publique avatars en lecture seule.</div>
 
     <!-- ═══ WEB ═══ -->
-    <h2 id="web">Site web / JavaScript</h2>
+    <h2 class="reveal" id="web">Site web / JavaScript</h2>
     <p>Le front-end ne doit <b>jamais</b> connaître votre <code>hmac_secret</code>.
     Pattern recommandé : votre backend génère les headers signés, le navigateur uploade.</p>
     <h3>Option A — via votre backend (recommandé)</h3>
-<pre><span class="c">// 1) Votre backend appelle l'API avec HMAC et retourne l'URL publique</span>
+<pre class="reveal"><span class="c">// 1) Votre backend appelle l'API avec HMAC et retourne l'URL publique</span>
 <span class="c">// 2) Le navigateur n'a besoin d'aucun secret</span>
 
 <span class="b">const</span> form = <span class="b">new</span> FormData();
@@ -174,16 +182,16 @@ form.append(<span class="s">"avatar"</span>, fileInput.files[0]);
 <span class="b">const</span> { url } = <span class="k">await</span> res.json();
 img.src = url; <span class="c">// https://storagehub.aiforge.world/v1/public/avatars/…</span></pre>
     <h3>Option B — lire les avatars publics (aucun secret requis)</h3>
-<pre><span class="c">// Les avatars sont publics — pas d'auth nécessaire</span>
+<pre class="reveal"><span class="c">// Les avatars sont publics — pas d'auth nécessaire</span>
 <span class="b">&lt;img</span> src=<span class="s">"https://storagehub.aiforge.world/v1/public/avatars/{file_id}"</span>
      alt=<span class="s">"avatar"</span> <span class="b">/&gt;</span></pre>
 
     <!-- ═══ MOBILE ═══ -->
-    <h2 id="mobile">Application mobile</h2>
+    <h2 class="reveal" id="mobile">Application mobile</h2>
     <p>Même règle : le secret HMAC vit sur <b>votre serveur</b>, pas dans l'APK.
     L'app appelle votre backend, qui relaie vers StorageHub.</p>
     <h3>React Native — upload via votre backend</h3>
-<pre><span class="k">const</span> data = <span class="b">new</span> FormData();
+<pre class="reveal"><span class="k">const</span> data = <span class="b">new</span> FormData();
 data.append(<span class="s">"file"</span>, {
   uri: photo.uri, <span class="c">// camera roll / camera</span>
   name: <span class="s">"avatar.jpg"</span>,
@@ -196,7 +204,7 @@ data.append(<span class="s">"category"</span>, <span class="s">"avatars"</span>)
   headers: { <span class="s">"Content-Type"</span>: <span class="s">"multipart/form-data"</span> },
 });</pre>
     <h3>Flutter (Dart)</h3>
-<pre><span class="b">final</span> req = http.MultipartRequest(
+<pre class="reveal"><span class="b">final</span> req = http.MultipartRequest(
   <span class="s">'POST'</span>, Uri.parse(<span class="s">'https://api.votreapp.com/storage/upload'</span>));
 req.files.add(<span class="k">await</span> http.MultipartFile.fromPath(<span class="s">'file'</span>, path));
 req.fields[<span class="s">'category'</span>] = <span class="s">'avatars'</span>;
@@ -206,9 +214,9 @@ req.fields[<span class="s">'category'</span>] = <span class="s">'avatars'</span>
     directement le lien — il expire automatiquement.</div>
 
     <!-- ═══ SERVER ═══ -->
-    <h2 id="server">Backend serveur</h2>
+    <h2 class="reveal" id="server">Backend serveur</h2>
     <h3>Python — signature + upload complet</h3>
-<pre><span class="b">import</span> hashlib, hmac, time, requests
+<pre class="reveal"><span class="b">import</span> hashlib, hmac, time, requests
 
 BASE   = <span class="s">"https://storagehub.aiforge.world"</span>
 API_KEY    = <span class="s">"shk_…"</span>
@@ -234,7 +242,7 @@ r = requests.get(BASE + <span class="s">f"/v1/files/{file_id}/signed"</span>,
 signed_url = r.json()[<span class="s">"signed_url"</span>]  <span class="c"># expire selon le plan</span></pre>
 
     <h3>Node.js</h3>
-<pre><span class="b">const</span> crypto = <span class="b">require</span>(<span class="s">"crypto"</span>);
+<pre class="reveal"><span class="b">const</span> crypto = <span class="b">require</span>(<span class="s">"crypto"</span>);
 <span class="b">const</span> BASE = <span class="s">"https://storagehub.aiforge.world"</span>;
 
 <span class="b">function</span> <span class="g">headers</span>(userId, role = <span class="s">"user"</span>, body = Buffer.alloc(0)) {
@@ -248,17 +256,17 @@ signed_url = r.json()[<span class="s">"signed_url"</span>]  <span class="c"># ex
 }</pre>
 
     <h3>cURL — test rapide</h3>
-<pre><span class="c"># calculez sig = HMAC(secret, "KEY:TS:sha256(body)")</span>
+<pre class="reveal"><span class="c"># calculez sig = HMAC(secret, "KEY:TS:sha256(body)")</span>
 curl -X POST https://storagehub.aiforge.world/v1/files \
   -H <span class="s">"X-API-Key: shk_…"</span> -H <span class="s">"X-Timestamp: $TS"</span> \
   -H <span class="s">"X-Signature: $SIG"</span> -H <span class="s">"X-User-Id: user-1"</span> \
   -F <span class="s">"file=@avatar.png"</span> -F <span class="s">"category=avatars"</span></pre>
 
     <!-- ═══ DJANGO ═══ -->
-    <h2 id="django">SDK Django clé-en-main</h2>
+    <h2 class="reveal" id="django">SDK Django clé-en-main</h2>
     <p>Le module <code>django_integration/storage_client.py</code> gère la signature
     automatiquement :</p>
-<pre><span class="b">from</span> django_integration.storage_client <span class="b">import</span> StorageClient
+<pre class="reveal"><span class="b">from</span> django_integration.storage_client <span class="b">import</span> StorageClient
 
 client = <span class="g">StorageClient</span>(
     base_url=<span class="s">"https://storagehub.aiforge.world"</span>,
@@ -275,7 +283,7 @@ profile.avatar_url = res[<span class="s">"url"</span>]
 url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.user.id), ttl=<span class="g">60</span>)</pre>
 
     <!-- ═══ ERRORS ═══ -->
-    <h2 id="errors">Codes d'erreur</h2>
+    <h2 class="reveal" id="errors">Codes d'erreur</h2>
     <table>
       <tr><th>HTTP</th><th>Cas</th><th>Solution</th></tr>
       <tr><td>400</td><td>Fichier vide, MIME non autorisé, exécutable, catégorie invalide</td><td>Vérifiez format et catégorie</td></tr>
@@ -287,7 +295,7 @@ url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.us
     </table>
 
     <!-- ═══ ENDPOINTS ═══ -->
-    <h2 id="endpoints">Référence des endpoints</h2>
+    <h2 class="reveal" id="endpoints">Référence des endpoints</h2>
     <table>
       <tr><th>Méthode</th><th>Route</th><th>Description</th></tr>
       <tr><td><span class="badge-m post">POST</span></td><td>/v1/accounts/register</td><td>Créer un compte → credentials API</td></tr>
@@ -295,27 +303,40 @@ url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.us
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/accounts/me</td><td>Profil + usage + clés</td></tr>
       <tr><td><span class="badge-m post">POST</span></td><td>/v1/accounts/keys</td><td>Nouvelle clé API</td></tr>
       <tr><td><span class="badge-m del">DELETE</span></td><td>/v1/accounts/keys/{id}</td><td>Révoquer une clé</td></tr>
-      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files</td><td>Upload (multipart: file, category, owner_user_id?)</td></tr>
-      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files</td><td>Lister les fichiers</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files</td><td>Upload (multipart: file, category, owner_user_id?, folder?, tags?)</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/bulk</td><td>Upload multiple (plan Pro+)</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/from-url</td><td>Importer depuis une URL (anti-SSRF)</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/multipart/init</td><td>Session multipart (gros fichiers, reprise)</td></tr>
+      <tr><td><span class="badge-m put">PUT</span></td><td>/v1/files/multipart/{id}/parts/{n}</td><td>Pousser une part (corps brut, re-jouable)</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/multipart/{id}/complete</td><td>Assembler → fichier final</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/multipart/{id}</td><td>État session (reprise)</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files</td><td>Liste paginée (?category, ?folder, ?q)</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/folders</td><td>Arborescence des dossiers</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}</td><td>Stream authentifié</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/meta</td><td>Métadonnées JSON</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/thumbnail</td><td>Miniature JPEG 256×256</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/signed</td><td>Générer une URL signée</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/download</td><td>Download via URL signée</td></tr>
-      <tr><td><span class="badge-m del">DELETE</span></td><td>/v1/files/{id}</td><td>Suppression logique</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/versions</td><td>Historique des versions</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/{id}/replace</td><td>Nouvelle version</td></tr>
+      <tr><td><span class="badge-m del">DELETE</span></td><td>/v1/files/{id}</td><td>Suppression logique (toute la chaîne)</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/public/avatars/{id}</td><td>Avatar public (sans auth)</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/webhooks</td><td>Webhook (plan Starter+, retries 0/2/10/30s)</td></tr>
+      <tr><td><span class="badge-m post">POST</span></td><td>/v1/billing/checkout</td><td>Upgrade de plan (JWT, Stripe)</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/health · /v1/metrics</td><td>Monitoring</td></tr>
     </table>
 
     <!-- ═══ LIMITS ═══ -->
-    <h2 id="limits">Limites par plan</h2>
+    <h2 class="reveal" id="limits">Limites par plan</h2>
     <table>
-      <tr><th>Plan</th><th>Stockage</th><th>Clés API</th><th>TTL URL signée max</th></tr>
-      <tr><td>Gratuit</td><td>500 MB</td><td>1</td><td>60 s</td></tr>
-      <tr><td>Pro — 19€/mois</td><td>50 GB</td><td>3</td><td>5 min</td></tr>
-      <tr><td>Business — 79€/mois</td><td>500 GB</td><td>10</td><td>1 h</td></tr>
+      <tr><th>Plan</th><th>Stockage</th><th>Clés API</th><th>Fichier max</th><th>TTL signé</th><th>Extras</th></tr>
+      <tr><td>Gratuit</td><td>500 MB</td><td>1</td><td>5 MB</td><td>60 s</td><td>20 uploads/min</td></tr>
+      <tr><td>Starter — 5€/mois</td><td>2 GB</td><td>2</td><td>10 MB</td><td>2 min</td><td>Webhooks, 40/min</td></tr>
+      <tr><td>Pro — 19€/mois</td><td>50 GB</td><td>5</td><td>25 MB</td><td>5 min</td><td>Bulk upload, 60/min</td></tr>
+      <tr><td>Business — 79€/mois</td><td>500 GB</td><td>20</td><td>100 MB</td><td>1 h</td><td>300/min, SLA</td></tr>
     </table>
-    <div class="note">Quotas appliqués côté serveur à chaque upload. Changez de plan
-    via <code>POST /v1/accounts/plan</code> ou le dashboard.</div>
+    <div class="note">Quotas appliqués côté serveur à chaque upload. Upgrade via
+    <code>POST /v1/billing/checkout</code> (Stripe) — l'auto-upgrade direct n'existe pas.</div>
   </main>
 </div>
 

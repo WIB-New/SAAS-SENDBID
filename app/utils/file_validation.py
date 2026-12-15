@@ -35,8 +35,8 @@ DANGEROUS_SIGNATURES = [
     b"PK\x03\x04",   # ZIP (could be JAR, DOCX with macro, etc.) — warn
 ]
 
-# Allowed categories
-VALID_CATEGORIES = {"avatars", "kyc", "receipts"}
+# Allowed categories — "files" = catégorie générique (tout type non-exécutable)
+VALID_CATEGORIES = {"avatars", "kyc", "receipts", "files"}
 
 
 def detect_mime_from_magic(data: bytes) -> Optional[str]:
@@ -80,40 +80,62 @@ async def validate_upload(
     """
     validate_category(category)
 
-    # Read file into memory for validation
-    content = await file.read()
-
-    # 1. Size check
+    # Lecture par chunks avec abort précoce : un body géant est rejeté dès que
+    # la limite est franchie au lieu d'être entièrement bufferisé en RAM.
     max_bytes = settings.max_sizes_bytes[category]
+    chunks = []
+    total = 0
+    while chunk := await file.read(65536):
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=(
+                    f"File too large: exceeds {max_bytes / 1024 / 1024} MB "
+                    f"max for '{category}'"
+                ),
+            )
+        chunks.append(chunk)
+    content = b"".join(chunks)
+
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Empty file not allowed")
-    if len(content) > max_bytes:
-        raise HTTPException(
-            status_code=413,
-            detail=(
-                f"File too large: {len(content) / 1024 / 1024:.2f} MB. "
-                f"Max for '{category}': {max_bytes / 1024 / 1024} MB"
-            ),
-        )
 
-    # 2. Dangerous executable check
-    if is_dangerous_file(content):
+    return content, validate_content(content, category)
+
+
+def validate_content(content: bytes, category: str) -> str:
+    """
+    Valide des bytes déjà lus (upload multipart, from-url) et retourne
+    le MIME détecté. Mêmes règles que la fin de validate_upload :
+    exécutables interdits hors 'files', détection par magic bytes,
+    whitelist MIME de la catégorie.
+    """
+    allowed = settings.allowed_mimes.get(category, [])
+
+    # Dangerous executable check — sauf catégorie 'files' où l'antivirus
+    # (scan_content) couvre les vrais exécutables ; is_dangerous_file bloque
+    # aussi les conteneurs ZIP/DOCX, acceptables dans une catégorie générique.
+    if category != "files" and is_dangerous_file(content):
         raise HTTPException(
             status_code=400,
             detail="Executable or script files are not allowed",
         )
 
-    # 3. Real MIME detection via magic bytes
+    # Real MIME detection via magic bytes — 'files' accepte tout type,
+    # y compris sans signature connue (application/octet-stream)
     detected_mime = detect_mime_from_magic(content)
     if detected_mime is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Cannot determine file type from content. File may be corrupted or unsupported.",
-        )
+        if "*" in allowed:
+            detected_mime = "application/octet-stream"
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Cannot determine file type from content. File may be corrupted or unsupported.",
+            )
 
-    # 4. MIME whitelist check
-    allowed = settings.allowed_mimes.get(category, [])
-    if detected_mime not in allowed:
+    # MIME whitelist check
+    if "*" not in allowed and detected_mime not in allowed:
         raise HTTPException(
             status_code=400,
             detail=(
@@ -122,7 +144,7 @@ async def validate_upload(
             ),
         )
 
-    return content, detected_mime
+    return detected_mime
 
 
 def safe_filename(category: str) -> str:
@@ -131,9 +153,9 @@ def safe_filename(category: str) -> str:
     Never use client-supplied filenames.
     """
     import uuid
-    from datetime import datetime
+    from app.utils.time import utcnow
 
-    now = datetime.utcnow()
+    now = utcnow()
     year_month = now.strftime("%Y/%m")
     uid = str(uuid.uuid4()).replace("-", "")
     return f"{year_month}/{uid}"
@@ -148,3 +170,16 @@ def prevent_path_traversal(path: str) -> str:
     # Remove relative path indicators
     cleaned = re.sub(r"\.\.", "", cleaned)
     return cleaned
+
+
+def sanitize_folder(path: str) -> str:
+    """
+    Normalise un chemin de dossier fourni par le client (upload de dossier).
+    Conservé comme métadonnée (tags) uniquement — jamais utilisé comme
+    chemin disque. Supprime '..', séparateurs redondants, NUL.
+    """
+    parts = [
+        p for p in re.split(r"[/\\]+", path.replace("\x00", ""))
+        if p not in ("", ".", "..")
+    ]
+    return "/".join(parts)[:512]

@@ -6,7 +6,7 @@ GET /v1/metrics    — métriques format Prometheus
 GET /v1/info       — informations de service pour intégration
 """
 import time
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,8 +37,10 @@ async def health_check(db: AsyncSession = Depends(get_db)):
         checks["database"] = {"status": "ok", "latency_ms": None}
         db_status = "ok"
     except Exception as e:
-        checks["database"] = {"status": "error", "detail": str(e)}
-        db_status = f"error: {e}"
+        # Le détail interne (DSN, stack) n'est exposé qu'en développement.
+        detail = str(e) if not settings.is_production else "unavailable"
+        checks["database"] = {"status": "error", "detail": detail}
+        db_status = f"error: {detail}"
 
     # ── Check disk
     disk_data = get_disk_usage_by_category()
@@ -50,7 +52,7 @@ async def health_check(db: AsyncSession = Depends(get_db)):
 
     # ── Check storage dirs
     upload_root = settings.upload_path
-    for cat in ["avatars", "kyc", "receipts"]:
+    for cat in ["avatars", "kyc", "receipts", "files"]:
         cat_path = upload_root / cat
         checks[f"dir_{cat}"] = {"status": "ok" if cat_path.exists() else "missing"}
 
@@ -62,7 +64,7 @@ async def health_check(db: AsyncSession = Depends(get_db)):
 
     return HealthResponse(
         status=overall,
-        version="1.0.0",
+        version="2.0.0",
         env=settings.app_env,
         uptime_seconds=round(time.time() - _start_time, 1),
         db=db_status,
@@ -78,8 +80,16 @@ async def health_check(db: AsyncSession = Depends(get_db)):
     summary="Métriques format Prometheus",
     tags=["monitoring"],
 )
-async def metrics():
+async def metrics(request: Request):
     """Métriques compatibles Prometheus/Grafana."""
+    # En production, les métriques internes (disque, volumétrie par
+    # catégorie) ne sont pas publiques : master key requise.
+    if settings.is_production:
+        import hmac as _hmac
+        key = request.headers.get("x-api-key", "")
+        if not _hmac.compare_digest(key, settings.api_key):
+            raise HTTPException(status_code=403, detail="Metrics require the master API key")
+
     disk_data = get_disk_usage_by_category()
     disk_info = disk_data.pop("_disk", {})
 
@@ -117,7 +127,7 @@ async def service_info():
     """
     return {
         "service":  "storagehub",
-        "version":  "1.0.0",
+        "version":  "2.0.0",
         "env":      settings.app_env,
         "categories": {
             cat: {
@@ -125,7 +135,7 @@ async def service_info():
                 "max_size_mb":  settings.max_sizes_bytes[cat] // (1024 * 1024),
                 "allowed_mimes": settings.allowed_mimes[cat],
             }
-            for cat in ["avatars", "kyc", "receipts"]
+            for cat in ["avatars", "kyc", "receipts", "files"]
         },
         "signed_url_default_ttl_seconds": settings.signed_url_ttl,
         "cdn_base_url": settings.cdn_base_url,

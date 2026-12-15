@@ -3,7 +3,7 @@ StorageHub — Pydantic schemas (request/response)
 """
 from datetime import datetime
 from typing import Optional, Any
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from app.models import FileCategory
 
 
@@ -82,6 +82,8 @@ class FileMetaResponse(BaseModel):
     file_id:          str
     owner_user_id:    str
     category:         str
+    original_filename: Optional[str] = None
+    folder:           Optional[str] = None
     mime_type:        str
     size_bytes:       int
     checksum_sha256:  str
@@ -95,8 +97,7 @@ class FileMetaResponse(BaseModel):
     parent_id:        Optional[str]  = None
     is_encrypted:     bool = False
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PaginatedFiles(BaseModel):
@@ -105,6 +106,54 @@ class PaginatedFiles(BaseModel):
     page:   int
     limit:  int
     pages:  int
+
+
+class FolderInfo(BaseModel):
+    """Un dossier logique (champ folder des uploads) avec ses stats."""
+    folder:      str
+    file_count:  int
+    total_bytes: int
+
+
+# ── Upload multipart ────────────────────────────────────────────────────────────
+class MultipartInitRequest(BaseModel):
+    """Corps JSON de POST /v1/files/multipart/init."""
+    filename:   str           = Field(min_length=1, max_length=512)
+    category:   str
+    folder:     Optional[str] = Field(default=None, max_length=512)
+    tags:       Optional[dict] = None
+    mime_hint:  Optional[str] = Field(default=None, max_length=128)
+    total_size: Optional[int] = Field(default=None, ge=1)   # pour check quota anticipé
+    part_size:  Optional[int] = Field(default=None, ge=1024 * 1024)
+
+
+class MultipartInitResponse(BaseModel):
+    upload_id:    str
+    part_size:    int
+    max_parts:    int
+    expires_at:   datetime
+    put_part_url: str     # template : .../parts/{part_number}
+    complete_url: str
+
+
+class MultipartPartInfo(BaseModel):
+    part_number:     int
+    size_bytes:      int
+    etag:            str           # sha256 de la part — vérifié au complete
+    uploaded_at:     Optional[datetime] = None
+
+
+class MultipartStatusResponse(BaseModel):
+    upload_id:      str
+    status:         str
+    filename:       Optional[str]
+    category:       str
+    folder:         Optional[str]
+    part_size:      int
+    parts_received: int
+    total_bytes:    int
+    parts:          list[MultipartPartInfo]
+    expires_at:     datetime
 
 
 # ── URL signée ─────────────────────────────────────────────────────────────────
@@ -147,8 +196,7 @@ class AuditLogEntry(BaseModel):
     success:           bool
     details:           Optional[str]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Ping ───────────────────────────────────────────────────────────────────────
@@ -172,8 +220,7 @@ class WebhookResponse(BaseModel):
     is_active:  bool
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class WebhookDeliveryResponse(BaseModel):
@@ -185,8 +232,7 @@ class WebhookDeliveryResponse(BaseModel):
     error:           Optional[str]
     attempted_at:    datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # ── Stats analytiques ──────────────────────────────────────────────────────────

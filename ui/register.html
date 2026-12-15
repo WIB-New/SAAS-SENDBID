@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Créer un compte — StorageHub</title>
+<meta name="description" content="Créez votre compte StorageHub et obtenez vos credentials API instantanément."/>
+<link rel="icon" type="image/png" href="/ui/logo.png"/>
+<link rel="apple-touch-icon" href="/ui/logo.png"/>
+<meta name="theme-color" content="#3867af"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/ui/assets/base.css"/>
+<link rel="stylesheet" href="/ui/assets/auth.css"/>
+<script src="/ui/assets/ui.js" defer></script>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-bg"><div class="ag ag1"></div><div class="ag ag2"></div></div>
+
+  <div class="auth-shell sh-pop">
+    <div class="auth-side" style="background-image:url('/ui/assets/auth-register.jpg')">
+      <a class="as-brand" href="/"><img src="/ui/logo.png" alt="StorageHub"></a>
+      <div class="as-copy">
+        <h2>Lancez votre stockage en quelques minutes</h2>
+        <p>Un compte gratuit, vos credentials API générés instantanément, 500 MB de stockage pour démarrer.</p>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <h1 class="auth-title">Créer un compte</h1>
+      <p class="auth-sub">Gratuit — aucune carte bancaire requise.</p>
+
+      <div id="authErr" class="err hidden"></div>
+
+      <form id="regForm" onsubmit="return doRegister(event)">
+        <div class="field"><label>Email</label>
+          <input type="email" id="r-email" required placeholder="vous@entreprise.com" autocomplete="email"></div>
+        <div class="field"><label>Entreprise / Projet <small style="color:var(--t3)">(optionnel)</small></label>
+          <input type="text" id="r-company" placeholder="Ma super app"></div>
+        <div class="field"><label>Mot de passe <small style="color:var(--t3)">(8+ caractères)</small></label>
+          <input type="password" id="r-pass" required minlength="8" placeholder="••••••••" autocomplete="new-password"></div>
+        <button class="btn" id="regBtn" type="submit">Créer mon compte — gratuit</button>
+      </form>
+
+      <div class="auth-foot">
+        Déjà un compte ? <a href="/ui/login.html">Se connecter</a><br>
+        <a href="/">← Retour au site</a> · <a href="/ui/docs.html">Documentation</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ CREDENTIALS MODAL ════════ -->
+<div id="credModal" class="modal-ov hidden">
+  <div class="modal">
+    <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-4px;margin-right:8px"><path d="M21 2l-2 2m-7.6 7.6a5.5 5.5 0 11-7.8 7.8 5.5 5.5 0 017.8-7.8zm0 0L15 8m0 0l3 3 4-4-3-3-4 4z"/></svg>Vos identifiants API</h3>
+    <div class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:7px"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>Copiez et conservez ces valeurs maintenant — le <b>hmac_secret</b> ne sera plus jamais affiché.</div>
+    <div class="cred-row"><div class="l">API Key</div>
+      <div class="cred-val"><code id="m-key"></code><button class="copy" onclick="cp('m-key')">Copier</button></div></div>
+    <div class="cred-row"><div class="l">HMAC Secret</div>
+      <div class="cred-val"><code id="m-secret"></code><button class="copy" onclick="cp('m-secret')">Copier</button></div></div>
+    <div class="cred-row"><div class="l">Base URL</div>
+      <div class="cred-val"><code id="m-base"></code><button class="copy" onclick="cp('m-base')">Copier</button></div></div>
+    <button class="btn" style="margin-top:18px" onclick="closeModal()">J'ai sauvegardé mes credentials</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function toast(msg, ok=true){
+  const t = document.createElement('div');
+  t.className = 'toast ' + (ok?'ok':'bad'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
+}
+function cp(id){ navigator.clipboard.writeText($(id).textContent); toast('Copié ✓'); }
+function msgFr(m){
+  const map = {
+    'Invalid email or password':'Email ou mot de passe incorrect',
+    'An account with this email already exists':'Un compte existe déjà avec cet email',
+    'Invalid email address':'Adresse email invalide',
+  };
+  return map[m] || m;
+}
+function authError(msg){ const e=$('authErr'); e.textContent=msgFr(msg); e.classList.remove('hidden'); }
+
+async function doRegister(ev){
+  ev.preventDefault();
+  const btn = $('regBtn');
+  btn.disabled = true; btn.textContent = 'Création…';
+  try{
+    const r = await fetch('/v1/accounts/register', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:$('r-email').value, password:$('r-pass').value,
+        company_name:$('r-company').value||null})});
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||d.error||('HTTP '+r.status));
+    localStorage.setItem('sh_token', d.access_token);
+    $('m-key').textContent = d.api_key;
+    $('m-secret').textContent = d.hmac_secret;
+    $('m-base').textContent = location.origin;
+    $('credModal').classList.remove('hidden');
+  }catch(e){
+    authError(e.message);
+    btn.disabled = false; btn.textContent = 'Créer mon compte — gratuit';
+  }
+  return false;
+}
+
+function closeModal(){ location.href = '/ui/dashboard.html'; }
+
+if(localStorage.getItem('sh_token')) location.href = '/ui/dashboard.html';
+</script>
+</body>
+</html>

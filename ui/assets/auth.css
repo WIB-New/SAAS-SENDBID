@@ -1,0 +1,112 @@
+/* ══════════════════════════════════════════════════════════════════
+   StorageHub — pages d'authentification (login / register)
+   Layout split-screen : illustration + panneau formulaire.
+   ══════════════════════════════════════════════════════════════════ */
+
+:root{
+  --bg:#f7f8fc; --bg2:#ffffff; --card:#ffffff; --card2:#f1f4fa;
+  --line:#e4e9f2; --line2:#cfd8e8;
+  --text:#0f172a; --t2:#475569; --t3:#8296b0;
+  --blue:#3867af; --blue2:#3867af; --cyan:#7d5ba6; --green:#059669;
+  --amber:#b45309; --red:#dc2626;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);min-height:100vh;
+  -webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit;text-decoration:none}
+input,button{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ── Fond : grille + orbes animées ────────────────────────────────── */
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative}
+.auth-bg{position:fixed;inset:0;z-index:-1}
+.auth-bg::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(79,70,229,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(79,70,229,.05) 1px,transparent 1px);background-size:60px 60px}
+.ag{position:absolute;border-radius:50%;filter:blur(120px);animation:sh-drift 17s ease-in-out infinite}
+.ag1{width:480px;height:480px;background:#3867af;opacity:.14;top:-160px;left:-120px}
+.ag2{width:400px;height:400px;background:#9f84bb;opacity:.12;bottom:-140px;right:-100px;
+  animation-duration:22s;animation-direction:reverse}
+
+/* ── Coquille split-screen ────────────────────────────────────────── */
+.auth-shell{width:100%;max-width:960px;display:grid;grid-template-columns:1.05fr .95fr;
+  border-radius:24px;overflow:hidden;border:1px solid var(--line2);
+  background:var(--card);box-shadow:0 40px 110px rgba(15,23,42,.22)}
+
+/* ── Panneau illustration ─────────────────────────────────────────── */
+.auth-side{position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  padding:34px 36px;min-height:600px;color:#fff;
+  background-position:center;background-size:cover;overflow:hidden}
+.auth-side::before{content:'';position:absolute;inset:0;
+  background:linear-gradient(200deg,rgba(30,58,107,.32),rgba(15,23,42,.5) 55%,rgba(15,23,42,.88))}
+.auth-side>*{position:relative}
+.as-brand{display:inline-flex;width:max-content;transition:transform .25s;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+.as-brand:hover{transform:scale(1.04)}
+.as-brand img{height:44px;display:block}
+.as-copy h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.22;margin-bottom:12px}
+.as-copy p{font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.65;max-width:330px}
+
+/* ── Panneau formulaire ───────────────────────────────────────────── */
+.auth-card{width:100%;background:var(--card);padding:46px 42px;
+  display:flex;flex-direction:column;justify-content:center}
+.auth-title{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.auth-sub{color:var(--t2);font-size:14px;margin-bottom:28px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--t2);margin-bottom:7px}
+.field input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--text);font-size:14px;transition:.2s;outline:none}
+.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
+.err{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.3);color:var(--red);
+  padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;
+  animation:sh-pop .35s cubic-bezier(.16,1,.3,1) both}
+.btn{width:100%;padding:13px;border-radius:11px;border:0;font-weight:700;font-size:14.5px;
+  background:linear-gradient(135deg,var(--blue),#254680);color:#fff;transition:.2s;
+  box-shadow:0 4px 22px rgba(79,70,229,.3);position:relative;overflow:hidden}
+.btn::after{content:'';position:absolute;top:0;left:-90%;width:55%;height:100%;
+  transform:skewX(-20deg);pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+  transition:left .55s cubic-bezier(.16,1,.3,1)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(79,70,229,.4)}
+.btn:hover::after{left:140%}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.auth-foot{text-align:center;margin-top:24px;font-size:13px;color:var(--t3);line-height:2}
+.auth-foot a{color:var(--blue2);font-weight:600;transition:color .2s}
+.auth-foot a:hover{color:var(--blue)}
+
+/* ── Modale credentials (register) ────────────────────────────────── */
+.modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);
+  display:grid;place-items:center;z-index:200;padding:20px}
+.modal-ov:not(.hidden){animation:sh-fade-in .3s ease both}
+.modal-ov:not(.hidden) .modal{animation:sh-pop .45s cubic-bezier(.16,1,.3,1) both}
+.modal{max-width:520px;width:100%;background:var(--card);border:1px solid var(--line2);
+  border-radius:20px;padding:34px;box-shadow:0 40px 100px rgba(15,23,42,.25)}
+.modal h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.modal .warn{background:rgba(180,83,9,.09);border:1px solid rgba(180,83,9,.3);
+  color:var(--amber);padding:11px 14px;border-radius:10px;font-size:12.5px;margin:16px 0}
+.cred-row{margin:12px 0}
+.cred-row .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--t3);font-weight:700;margin-bottom:6px}
+.cred-val{display:flex;gap:8px;align-items:center}
+.cred-val code{flex:1;background:var(--bg2);border:1px solid var(--line);border-radius:9px;
+  padding:11px 13px;font-size:12.5px;word-break:break-all;color:var(--cyan)}
+.copy{padding:9px 13px;border-radius:9px;border:1px solid var(--line2);background:var(--card2);
+  color:var(--t2);font-size:12px;font-weight:600;transition:.2s;white-space:nowrap}
+.copy:hover{color:var(--text);border-color:var(--blue)}
+
+/* ── Toast ────────────────────────────────────────────────────────── */
+.toast{position:fixed;bottom:26px;right:26px;background:var(--card2);
+  border:1px solid var(--line2);border-radius:12px;padding:12px 18px;
+  font-size:13px;font-weight:600;box-shadow:0 12px 40px rgba(15,23,42,.18);z-index:300}
+.toast.ok{border-color:rgba(5,150,105,.4);color:var(--green)}
+.toast.bad{border-color:rgba(220,38,38,.4);color:var(--red)}
+
+/* ── Mobile ───────────────────────────────────────────────────────── */
+@media(max-width:880px){
+  .auth-shell{grid-template-columns:1fr;max-width:440px}
+  .auth-side{min-height:0;padding:20px 24px}
+  .as-copy{display:none}
+  .auth-card{padding:32px 24px}
+  .modal{padding:24px 20px}
+}

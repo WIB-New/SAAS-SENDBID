@@ -273,14 +273,16 @@ storagehub_category_file_count{category="avatars"} 45
 
 ```json
 // REQUEST
-{ "plan": "pro" }
+{ "plan": "free" }
 
 // RESPONSE 200
-{
-  "plan": "pro",
-  "plan_details": { "name": "Pro", "price_monthly": 19, "storage_mb": 51200, "max_keys": 3, "signed_url_max_ttl": 300, "support": "Email 24h" }
-}
+{ "plan": "free", "plan_details": { ... } }
 ```
+
+> ⚠️ **Rétrogradation uniquement.** Les upgrades vers un plan payant
+> passent par `POST /v1/billing/checkout` (Stripe) ou sont provisionnés
+> par l'opérateur via `POST /v1/admin/clients/{id}/plan`. Un upgrade
+> direct retourne `403`.
 
 ### `GET /v1/accounts/usage` — Quota temps réel
 
@@ -321,7 +323,7 @@ storagehub_category_file_count{category="avatars"} 45
     "next_plan":   "Pro",
     "next_price":  "19€/mois",
     "next_quota":  "50.00 GB",
-    "upgrade_url": "POST /v1/accounts/plan"
+    "upgrade_url": "POST /v1/billing/checkout"
   }
 }
 ```
@@ -365,10 +367,22 @@ storagehub_category_file_count{category="avatars"} 45
 | Champ | Type | Requis | Description |
 |-------|------|--------|-------------|
 | `file` | binary | ✅ | Fichier à uploader |
-| `category` | string | ✅ | `avatars` \| `kyc` \| `receipts` |
+| `category` | string | ✅ | `avatars` \| `kyc` \| `receipts` \| `files` |
 | `owner_user_id` | string | ❌ | Surcharge X-User-Id |
-| `tags` | JSON string | ❌ | `{"user_id":"123","app":"myapp"}` |
-| `replaces_file_id` | UUID | ❌ | Crée une nouvelle version |
+| `tags` | JSON string | ❌ | `{"user_id":"123","app":"myapp"}` — objet JSON, max 4 KB sérialisé |
+| `folder` | string | ❌ | Chemin de dossier logique (ex: `docs/2024`) — assaini côté serveur, jamais utilisé comme chemin disque |
+| `replaces_file_id` | UUID | ❌ | Crée une nouvelle version — **uniquement sur la dernière version** de la chaîne (`409` sinon) |
+
+**Catégories :**
+
+| Catégorie | Types acceptés | Taille max | Accès |
+|-----------|---------------|-----------|-------|
+| `avatars` | JPEG, PNG, WebP | 5 MB | **Public** (URL directe, cache CDN) |
+| `kyc` | JPEG, PNG, PDF | 10 MB | Privé, **chiffré AES-256-GCM**, audité |
+| `receipts` | JPEG, PNG, PDF | 10 MB | Privé, **chiffré AES-256-GCM**, audité |
+| `files` | **Tous types** (sauf exécutables) | 100 MB | Privé, téléchargement auth ou URL signée |
+
+> Le plan du client peut imposer une limite plus basse (`max_file_size_mb` : 5/10/25/100 MB selon plan). Les exécutables (PE/ELF/Mach-O/scripts) sont **toujours rejetés**, y compris en catégorie `files`.
 
 ```json
 // RESPONSE 201
@@ -392,9 +406,12 @@ storagehub_category_file_count{category="avatars"} 45
 
 | Champ | Type | Description |
 |-------|------|-------------|
-| `files` | binary[] | Plusieurs fichiers |
-| `category` | string | `avatars` \| `kyc` \| `receipts` |
+| `files` | binary[] | Plusieurs fichiers — **max 200 par requête** |
+| `category` | string | `avatars` \| `kyc` \| `receipts` \| `files` |
 | `tags` | JSON string | Optionnel |
+| `folder` | string | Dossier logique commun à tous les fichiers |
+
+> **Plan Pro ou supérieur requis** — `403` sinon.
 
 ```json
 // RESPONSE 201
@@ -425,16 +442,95 @@ storagehub_category_file_count{category="avatars"} 45
 {
   "url":      "https://example.com/photo.jpg",
   "category": "avatars",
-  "tags":     { "source": "external_import" }   // optionnel
+  "tags":     { "source": "external_import" },   // optionnel
+  "folder":   "imports"                          // optionnel
 }
 
 // RESPONSE 201 — identique à POST /v1/files
+//
+// Sécurité SSRF : les URLs vers des adresses privées, loopback,
+// link-local ou réservées sont refusées ; les redirections sont
+// re-validées et la connexion est épinglée sur l'IP vérifiée.
 ```
+
+### Upload multipart — gros fichiers, reprise possible
+
+Cycle en 3 temps : `init` → `PUT parts` → `complete`. Chaque part est une
+requête indépendante et re-jouable — idéal pour vidéos, archives, réseaux
+mobiles instables. La session expire après `MULTIPART_SESSION_HOURS` (24 h) ;
+les mêmes limites (catégorie, plan, antivirus, chiffrement) s'appliquent au
+fichier assemblé. Quota : la session compte dans le rate-limit d'upload du plan.
+
+#### `POST /v1/files/multipart/init`
+
+```json
+// REQUEST
+{
+  "filename":   "video.mp4",
+  "category":   "files",
+  "folder":     "videos/2024",           // optionnel
+  "tags":       { "post_id": "42" },     // optionnel
+  "mime_hint":  "video/mp4",             // optionnel (le vrai MIME est détecté au complete)
+  "total_size": 83886080,                // optionnel — check quota anticipé
+  "part_size":  8388608                  // optionnel — défaut 8 Mo, min 1 Mo
+}
+
+// RESPONSE 201
+{
+  "upload_id":    "uuid",
+  "part_size":    8388608,
+  "max_parts":    1000,
+  "expires_at":   "2026-10-16T10:00:00",
+  "put_part_url": "/v1/files/multipart/uuid/parts/{part_number}",
+  "complete_url": "/v1/files/multipart/uuid/complete"
+}
+```
+
+#### `PUT /v1/files/multipart/{upload_id}/parts/{part_number}`
+
+Corps brut (`Content-Type: application/octet-stream`), `part_number` de 1 à
+`max_parts`, taille ≤ `part_size`. Une part peut être re-poussée (remplace la
+précédente). La signature HMAC signe le corps de la part comme d'habitude.
+
+```json
+// RESPONSE 200
+{ "part_number": 1, "size_bytes": 8388608, "etag": "sha256-de-la-part" }
+```
+
+#### `GET /v1/files/multipart/{upload_id}` — État (reprise)
+
+```json
+// RESPONSE 200
+{
+  "upload_id": "uuid", "status": "active",
+  "filename": "video.mp4", "category": "files", "folder": "videos/2024",
+  "part_size": 8388608, "parts_received": 3, "total_bytes": 25165824,
+  "parts": [ {"part_number": 1, "size_bytes": 8388608, "etag": "…", "uploaded_at": "…"} ],
+  "expires_at": "…"
+}
+```
+
+#### `POST /v1/files/multipart/{upload_id}/complete`
+
+Assemble les parts **contiguës 1..N** (checksum SHA-256 de chaque part
+vérifié — une part corrompue doit être re-poussée), applique le pipeline
+complet (antivirus, MIME, EXIF, chiffrement par catégorie) et retourne la
+réponse standard de `POST /v1/files` (201). Les parts sont ensuite purgées.
+
+Erreurs : `400` parts manquantes (`missing: […]`) ou checksum invalide ·
+`410` session expirée · `413` fichier assemblé trop volumineux.
+
+#### `DELETE /v1/files/multipart/{upload_id}` — Abandon
+
+Supprime les parts du stockage et marque la session `aborted`.
 
 ### `GET /v1/files` — Liste paginée
 
-**Params :** `?page=1&limit=20&sort=created_at:desc&category=avatars`
-**Sort :** `created_at` \| `size_bytes` \| `mime_type` \| `category` (+ `:asc` ou `:desc`)
+**Params :** `?page=1&limit=20&sort=created_at:desc&category=avatars&folder=docs/2024&q=rapport`
+**Sort :** `created_at` \| `size_bytes` \| `original_filename` \| `mime_type` \| `category` \| `version` (+ `:asc` ou `:desc` ; champ inconnu → tri par `created_at:desc`)
+
+> La liste ne retourne que la **dernière version** de chaque fichier — l'historique complet est dans `GET /v1/files/{id}/versions`.
+**Filtres :** `category` (exact) · `folder` (dossier exact, `folder=` vide = fichiers sans dossier) · `q` (recherche sur le nom de fichier)
 
 ```json
 // RESPONSE 200
@@ -444,6 +540,8 @@ storagehub_category_file_count{category="avatars"} 45
       "file_id":         "uuid",
       "owner_user_id":   "user-123",
       "category":        "avatars",
+      "original_filename": "photo.jpg",
+      "folder":          "docs/2024",
       "mime_type":       "image/jpeg",
       "size_bytes":      86381,
       "checksum_sha256": "sha256hex...",
@@ -463,6 +561,20 @@ storagehub_category_file_count{category="avatars"} 45
   "limit": 20,
   "pages": 3
 }
+```
+
+### `GET /v1/files/folders` — Arborescence des dossiers
+
+Liste les dossiers logiques (champ `folder` des uploads) avec leurs stats.
+Même scoping d'accès que `GET /v1/files`.
+
+```json
+// RESPONSE 200
+[
+  { "folder": "docs/2024",     "file_count": 12, "total_bytes": 8388608 },
+  { "folder": "imports",       "file_count": 3,  "total_bytes": 1048576 },
+  { "folder": "photos/profil", "file_count": 45, "total_bytes": 41943040 }
+]
 ```
 
 ### `GET /v1/files/{file_id}` — Télécharger (auth requise)
@@ -509,6 +621,8 @@ storagehub_category_file_count{category="avatars"} 45
 
 **Content-Type :** `multipart/form-data` · **Field :** `file`
 
+> Seule la **dernière version** d'une chaîne peut être remplacée → `409` si une version plus récente existe déjà.
+
 ```json
 // RESPONSE 201 — FileUploadResponse avec version=2
 ```
@@ -530,6 +644,9 @@ storagehub_category_file_count{category="avatars"} 45
 { "file_id": "uuid", "deleted": true, "message": "File marked for deletion" }
 ```
 
+> Supprime aussi **toute la chaîne de versions** du fichier (soft-delete),
+> puis purge physique après 30 jours (tâche nocturne).
+
 ### `GET /v1/public/avatars/{file_id}` — Avatar public (sans auth)
 
 **Response :** stream `image/jpeg` · **Headers :** `Cache-Control: public, max-age=31536000, immutable`
@@ -537,6 +654,8 @@ storagehub_category_file_count{category="avatars"} 45
 ---
 
 ## Webhooks
+
+> **Auth** : `X-API-Key` (intégrations, signée HMAC en prod) ou `Authorization: Bearer <jwt>` (dashboard) — les deux fonctionnent sur toutes les routes `/v1/webhooks`.
 
 ### `POST /v1/webhooks` — Enregistrer un webhook
 
@@ -583,12 +702,17 @@ storagehub_category_file_count{category="avatars"} 45
     "webhook_id":      "uuid",
     "event":           "file.uploaded",
     "response_status": 200,
+    "attempts":        1,
     "success":         true,
     "error":           null,
     "attempted_at":    "2026-10-15T10:00:00"
   }
 ]
 ```
+
+> **Retries** : la livraison se fait en tâche de fond avec backoff
+> 0 s → 2 s → 10 s → 30 s (4 tentatives max). Le champ `attempts`
+> indique le nombre d'essais réellement effectués.
 
 ### Payload envoyé à votre endpoint webhook
 
@@ -645,7 +769,7 @@ def verify_webhook(payload: bytes, signature: str, secret: str) -> bool:
     "pro":      { "name": "Pro",      "price_monthly_eur": 19, "storage_mb": 51200,  "storage_label": "50 GB" },
     "business": { "name": "Business", "price_monthly_eur": 79, "storage_mb": 512000, "storage_label": "500 GB" }
   },
-  "categories": ["avatars", "kyc", "receipts"],
+  "categories": ["avatars", "kyc", "receipts", "files"],
   "docs_url":   "http://localhost:8080/docs"
 }
 ```
@@ -922,7 +1046,48 @@ def verify_webhook(payload: bytes, signature: str, secret: str) -> bool:
 | `GET /ui` | Landing page |
 | `GET /ui/dashboard.html` | Dashboard client (login JWT) |
 | `GET /integration` | Dashboard intégrateur |
-| `GET /test` | Suite de tests API |
+| `GET /test` | Suite de tests API (dev uniquement — 404 en prod) |
+| `GET /docs` | Swagger UI |
+| `GET /redoc` | ReDoc |
+
+---
+
+## Billing (Stripe — si configuré)
+
+### `POST /v1/billing/checkout` — Créer une session de paiement
+
+**Auth :** `Authorization: Bearer <jwt>` · `503` si le billing n'est pas configuré
+
+```json
+// REQUEST
+{ "plan": "pro" }
+
+// RESPONSE 200
+{
+  "checkout_url": "https://checkout.stripe.com/c/pay/...",
+  "session_id":   "cs_test_...",
+  "plan":         "pro"
+}
+```
+
+### `POST /v1/billing/webhook` — Réception Stripe (interne)
+
+Endpoint appelé par Stripe — signature `Stripe-Signature` vérifiée.
+Événements traités : `checkout.session.completed` (provisionne le plan payé)
+et `customer.subscription.deleted` (rétrogradation automatique en `free`).
+Non destiné aux clients API.
+
+---
+
+## Pages HTML
+
+| Route | Description |
+|-------|-------------|
+| `GET /` | Landing page |
+| `GET /ui` | Landing page |
+| `GET /ui/dashboard.html` | Dashboard client (login JWT) |
+| `GET /integration` | Dashboard intégrateur |
+| `GET /test` | Suite de tests API (dev uniquement — 404 en prod) |
 | `GET /docs` | Swagger UI |
 | `GET /redoc` | ReDoc |
 
@@ -933,14 +1098,18 @@ def verify_webhook(payload: bytes, signature: str, secret: str) -> bool:
 | Fonctionnalité | Free (0€) | Starter (5€) | Pro (19€) | Business (79€) |
 |----------------|-----------|-------------|-----------|----------------|
 | Stockage | 500 MB | 2 GB | 50 GB | 500 GB |
-| Clés API max | 1 | 2 | 3 | 10 |
+| Clés API max | 1 | 2 | 5 | 20 |
+| Taille max par fichier | 5 MB | 10 MB | 25 MB | 100 MB |
 | TTL URL signée max | 60s | 120s | 300s | 3600s |
-| Chiffrement AES-256 | ❌ | ✅ | ✅ | ✅ |
+| Chiffrement AES-256-GCM | ✅ | ✅ | ✅ | ✅ |
 | Webhooks | ❌ | ✅ | ✅ | ✅ |
 | Upload bulk | ❌ | ❌ | ✅ | ✅ |
-| Rate limit uploads | 60/min | 60/min | 100/min | 200/min |
+| Rate limit uploads | 20/min | 40/min | 60/min | 300/min |
 | Support | Community | Email | Email 24h | Prioritaire + SLA |
+
+> Le chiffrement est toujours actif sur `kyc`/`receipts` — c'est une
+> mesure de sécurité, pas une option payante.
 
 ---
 
-*Généré automatiquement — StorageHub v2.0 · WIB Company · octobre 2026*
+*StorageHub v2.0 · WIB Company · octobre 2026*

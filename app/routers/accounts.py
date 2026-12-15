@@ -13,18 +13,22 @@ import re
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.auth import get_current_client, get_client_from_api_key
 from app.config import PLANS, get_plan
 from app.database import get_db
+from app.ratelimit import RateLimit
 from app.utils.security import (
+    api_key_hint,
     create_session_token,
     generate_api_credentials,
+    hash_api_key,
     hash_password,
     verify_password,
 )
@@ -45,6 +49,11 @@ class RegisterIn(BaseModel):
 class LoginIn(BaseModel):
     email: str
     password: str
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str
+    new_password: str = Field(..., min_length=8, max_length=128)
 
 
 class KeyCreateIn(BaseModel):
@@ -79,11 +88,13 @@ async def _usage(db: AsyncSession, client_id: str) -> dict:
     }
 
 
-def _key_out(k: models.ApiKey, reveal: bool = False) -> dict:
+def _key_out(k: models.ApiKey, reveal: bool = False, plain_key: Optional[str] = None) -> dict:
     return {
         "id": k.id,
         "name": k.name,
-        "api_key": k.api_key if reveal else k.api_key[:10] + "…" + k.api_key[-4:],
+        # La colonne api_key contient l'empreinte SHA-256 — la clé en clair
+        # n'existe qu'au moment de la création (reveal=True, plain_key).
+        "api_key": plain_key if reveal else (k.key_hint or "••••••••"),
         "hmac_secret": k.hmac_secret if reveal else "••••••••",
         "plan": k.plan,
         "revoked": k.revoked,
@@ -132,6 +143,7 @@ async def list_plans():
     "/v1/accounts/register",
     status_code=201,
     summary="Créer un compte — retourne les credentials API (affichés une seule fois)",
+    dependencies=[Depends(RateLimit("register", max_calls=20, period=60))],
 )
 async def register(body: RegisterIn, db: AsyncSession = Depends(get_db)):
     email = body.email.strip().lower()
@@ -144,7 +156,9 @@ async def register(body: RegisterIn, db: AsyncSession = Depends(get_db)):
     if result.scalar_one_or_none():
         raise HTTPException(status_code=409, detail="An account with this email already exists")
 
-    plan_id = body.plan if body.plan in PLANS else "free"
+    # Les comptes démarrent toujours en plan gratuit — les plans payants sont
+    # assignés par l'API admin (master key) après facturation effective.
+    plan_id = "free"
     client = models.Client(
         id=str(uuid.uuid4()),
         email=email,
@@ -159,12 +173,20 @@ async def register(body: RegisterIn, db: AsyncSession = Depends(get_db)):
         id=str(uuid.uuid4()),
         client_id=client.id,
         name="Clé principale",
-        api_key=api_key,
+        api_key=hash_api_key(api_key),   # empreinte, jamais la clé en clair
+        key_hint=api_key_hint(api_key),
         hmac_secret=hmac_secret,
         plan=plan_id,
     )
     db.add(key)
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Race condition : deux inscriptions simultanées du même email —
+        # le SELECT ci-dessus peut laisser passer un doublon avant le
+        # verrou d'unicité. On renvoie 409, pas 500.
+        await db.rollback()
+        raise HTTPException(status_code=409, detail="An account with this email already exists")
 
     token = create_session_token(client.id)
     return {
@@ -182,7 +204,13 @@ async def register(body: RegisterIn, db: AsyncSession = Depends(get_db)):
 
 
 # ── Login ──
-@router.post("/v1/accounts/login", summary="Connexion dashboard — retourne un JWT")
+# Hash pré-calculé pour égaliser le temps de réponse quand l'email n'existe
+# pas (évite l'énumération des comptes par timing).
+_DUMMY_HASH = hash_password("dummy-password")
+
+
+@router.post("/v1/accounts/login", summary="Connexion dashboard — retourne un JWT",
+             dependencies=[Depends(RateLimit("login", max_calls=10, period=60))])
 async def login(body: LoginIn, db: AsyncSession = Depends(get_db)):
     result = await db.execute(
         select(models.Client).where(
@@ -190,7 +218,10 @@ async def login(body: LoginIn, db: AsyncSession = Depends(get_db)):
         )
     )
     client = result.scalar_one_or_none()
-    if not client or not verify_password(body.password, client.password_hash):
+    if not client:
+        verify_password(body.password, _DUMMY_HASH)  # constant-time
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    if not verify_password(body.password, client.password_hash):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     if not client.is_active:
         raise HTTPException(status_code=403, detail="Account disabled")
@@ -219,6 +250,17 @@ async def me(
 
 
 # ── API keys management ──
+@router.get("/v1/accounts/keys", summary="Lister ses clés API (masquées)")
+async def list_keys(
+    client: models.Client = Depends(get_current_client),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(models.ApiKey).where(models.ApiKey.client_id == client.id)
+    )
+    return [_key_out(k) for k in result.scalars().all()]
+
+
 @router.post("/v1/accounts/keys", status_code=201, summary="Générer une nouvelle clé API")
 async def create_key(
     body: KeyCreateIn,
@@ -244,14 +286,15 @@ async def create_key(
         id=str(uuid.uuid4()),
         client_id=client.id,
         name=body.name.strip() or "API key",
-        api_key=api_key,
+        api_key=hash_api_key(api_key),
+        key_hint=api_key_hint(api_key),
         hmac_secret=hmac_secret,
         plan=client.plan,
     )
     db.add(key)
     await db.commit()
     return {
-        **_key_out(key, reveal=True),
+        **_key_out(key, reveal=True, plain_key=api_key),
         "warning": "Le hmac_secret n'est affiché qu'une seule fois.",
     }
 
@@ -276,7 +319,7 @@ async def revoke_key(
     return {"id": key_id, "revoked": True}
 
 
-# ── Plan change (self-serve, no payment gateway) ──
+# ── Plan change (rétrogradation self-serve uniquement — pas de passerelle de paiement) ──
 @router.post("/v1/accounts/plan", summary="Changer de plan d'abonnement")
 async def change_plan(
     body: PlanIn,
@@ -288,9 +331,45 @@ async def change_plan(
             status_code=400,
             detail=f"Invalid plan. Must be one of: {', '.join(PLANS)}",
         )
+    # Sans passerelle de paiement, un client ne peut pas s'offrir un plan
+    # payant lui-même — seul l'admin (master key) peut attribuer un upgrade.
+    if body.plan != "free":
+        raise HTTPException(
+            status_code=403,
+            detail=(
+                "Plan upgrades require a paid subscription. "
+                "Contact sales — or provision via POST /v1/admin/clients/{client_id}/plan (master key)."
+            ),
+        )
     client.plan = body.plan
+
+    # Resynchroniser le snapshot plan des clés actives — sinon une rétro-
+    # gradation laisserait les clés avec les privilèges de l'ancien plan.
+    keys_r = await db.execute(
+        select(models.ApiKey).where(
+            models.ApiKey.client_id == client.id,
+            models.ApiKey.revoked == False,
+        )
+    )
+    for k in keys_r.scalars().all():
+        k.plan = body.plan
+
     await db.commit()
     return {"plan": client.plan, "plan_details": get_plan(client.plan)}
+
+
+# ── Changement de mot de passe (session dashboard) ────────────────────────────
+@router.post("/v1/accounts/password", summary="Changer son mot de passe")
+async def change_password(
+    body: PasswordChangeIn,
+    client: models.Client = Depends(get_current_client),
+    db: AsyncSession = Depends(get_db),
+):
+    if not verify_password(body.current_password, client.password_hash):
+        raise HTTPException(status_code=403, detail="Mot de passe actuel incorrect")
+    client.password_hash = hash_password(body.new_password)
+    await db.commit()
+    return {"success": True}
 
 
 # ── Stats analytiques ──────────────────────────────────────────────────────────
@@ -304,13 +383,20 @@ async def get_stats(
     """
     Retourne des statistiques détaillées : total fichiers, taille, uploads par jour,
     répartition par catégorie, fichiers chiffrés, thumbnails générés.
+    `date_from`/`date_to` (ISO YYYY-MM-DD) bornent la période — sans elles,
+    tout l'historique est agrégé.
     """
-    from sqlalchemy import cast, Date, and_
-    from datetime import date
+    from datetime import date as _date
 
-    base_q = select(models.StoredFile).where(
-        models.StoredFile.client_id == client.id,
-    )
+    # Filtre de période optionnel — paramètres déclarés et réellement appliqués
+    period = []
+    try:
+        if date_from:
+            period.append(func.date(models.StoredFile.created_at) >= _date.fromisoformat(date_from))
+        if date_to:
+            period.append(func.date(models.StoredFile.created_at) <= _date.fromisoformat(date_to))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="date_from/date_to must be ISO dates (YYYY-MM-DD)")
 
     # Fichiers actifs
     active_result = await db.execute(
@@ -322,6 +408,7 @@ async def get_stats(
         .where(
             models.StoredFile.client_id == client.id,
             models.StoredFile.is_deleted == False,
+            *period,
         )
         .group_by(models.StoredFile.category)
     )
@@ -338,6 +425,7 @@ async def get_stats(
         select(func.count(models.StoredFile.id)).where(
             models.StoredFile.client_id == client.id,
             models.StoredFile.is_deleted == True,
+            *period,
         )
     )
     total_deleted = del_result.scalar() or 0
@@ -348,6 +436,7 @@ async def get_stats(
             models.StoredFile.client_id == client.id,
             models.StoredFile.is_encrypted == True,
             models.StoredFile.is_deleted == False,
+            *period,
         )
     )
     encrypted_count = enc_result.scalar() or 0
@@ -358,20 +447,26 @@ async def get_stats(
             models.StoredFile.client_id == client.id,
             models.StoredFile.thumbnail_path.isnot(None),
             models.StoredFile.is_deleted == False,
+            *period,
         )
     )
     thumb_count = thumb_result.scalar() or 0
 
-    # Uploads par jour (30 derniers jours)
-    from sqlalchemy import text as sa_text
+    # Uploads par jour (30 derniers jours) — ORM, compatible SQLite et PostgreSQL
     daily_result = await db.execute(
-        sa_text(
-            "SELECT date(created_at) as day, COUNT(*) as cnt, COALESCE(SUM(size_bytes),0) as sz "
-            "FROM stored_files "
-            "WHERE client_id = :cid AND is_deleted = 0 "
-            "GROUP BY day ORDER BY day DESC LIMIT 30"
-        ),
-        {"cid": client.id},
+        select(
+            func.date(models.StoredFile.created_at),
+            func.count(models.StoredFile.id),
+            func.coalesce(func.sum(models.StoredFile.size_bytes), 0),
+        )
+        .where(
+            models.StoredFile.client_id == client.id,
+            models.StoredFile.is_deleted == False,
+            *period,
+        )
+        .group_by(func.date(models.StoredFile.created_at))
+        .order_by(func.date(models.StoredFile.created_at).desc())
+        .limit(30)
     )
     uploads_by_day = [
         {"date": str(r[0]), "count": r[1], "size_bytes": r[2]}
@@ -390,6 +485,30 @@ async def get_stats(
         "plan":             client.plan,
         "plan_details":     get_plan(client.plan),
     }
+
+
+# ── Journal d'activité du compte ──────────────────────────────────────────────
+@router.get("/v1/accounts/logs", summary="Activité récente sur vos fichiers")
+async def account_logs(
+    limit: int = Query(20, ge=1, le=100),
+    client: models.Client = Depends(get_client_from_api_key),
+    db: AsyncSession = Depends(get_db),
+):
+    """Derniers événements d'audit rattachés aux fichiers du tenant."""
+    result = await db.execute(
+        select(models.AuditLog, models.StoredFile.original_filename)
+        .join(models.StoredFile, models.AuditLog.file_id == models.StoredFile.id)
+        .where(models.StoredFile.client_id == client.id)
+        .order_by(models.AuditLog.timestamp.desc())
+        .limit(limit)
+    )
+    return [{
+        "action":    l.action,
+        "file":      name or l.file_id,
+        "user":      l.requester_user_id,
+        "timestamp": l.timestamp,
+        "success":   l.success,
+    } for l, name in result.all()]
 
 
 # ── Usage temps réel (quota) ──────────────────────────────────────────────────
