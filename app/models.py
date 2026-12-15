@@ -130,6 +130,27 @@ class AuditLog(Base):
         return f"<AuditLog file={self.file_id} action={self.action} by={self.requester_user_id}>"
 
 
+# ── Liens de partage ────────────────────────────────────────────────────────────
+class ShareLink(Base):
+    """Lien public révocable vers un fichier — /share/{token}."""
+    __tablename__ = "share_links"
+
+    id:            Mapped[str]            = mapped_column(String(36),   primary_key=True, default=gen_uuid)
+    token:         Mapped[str]            = mapped_column(String(64),   nullable=False, unique=True, index=True)
+    file_id:       Mapped[str]            = mapped_column(String(36),   ForeignKey("stored_files.id"), nullable=False, index=True)
+    client_id:     Mapped[str|None]       = mapped_column(String(36),   ForeignKey("clients.id"), nullable=True, index=True)
+    owner_user_id: Mapped[str]            = mapped_column(String(255),  nullable=False)
+    expires_at:    Mapped[datetime|None]  = mapped_column(DateTime,     nullable=True)
+    is_active:     Mapped[bool]           = mapped_column(Boolean,      default=True, nullable=False)
+    downloads:     Mapped[int]            = mapped_column(Integer,      default=0, nullable=False)
+    created_at:    Mapped[datetime]       = mapped_column(DateTime,     server_default=func.now(), nullable=False)
+
+    file: Mapped["StoredFile"] = relationship("StoredFile", lazy="select")
+
+    def __repr__(self) -> str:
+        return f"<ShareLink {self.token[:14]}… file={self.file_id}>"
+
+
 # ── Webhooks ────────────────────────────────────────────────────────────────────
 class Webhook(Base):
     """Endpoint de notification HTTP pour les événements fichiers."""

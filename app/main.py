@@ -271,6 +271,14 @@ async def integration_ui():
     return JSONResponse(status_code=404, content={"error": "integration.html not found"})
 
 
+@app.get("/share/{token}", include_in_schema=False)
+async def share_ui(token: str):
+    page = os.path.join(ui_path, "share.html")
+    if os.path.exists(page):
+        return FileResponse(page)
+    return JSONResponse(status_code=404, content={"error": "share.html not found"})
+
+
 @app.get("/v1/ping", tags=["monitoring"], summary="Liveness probe")
 async def ping():
     return {"pong": True, "version": "2.0.0", "service": "storagehub"}

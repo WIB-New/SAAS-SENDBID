@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fichier partagé — StorageHub</title>
+<link rel="icon" type="image/png" href="/ui/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--blue:#4f46e5;--blue2:#6366f1;--teal:#14b8a6;
+  --ease:cubic-bezier(.2,.7,.2,1);--card:#ffffff;--bg:#f6f7fb}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px;animation:pageIn .45s var(--ease)}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes shimmer{to{background-position:200% 0}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.16;pointer-events:none;z-index:0}
+.orb.o1{width:420px;height:420px;background:var(--blue2);top:-140px;left:-100px;animation:float 14s ease-in-out infinite}
+.orb.o2{width:360px;height:360px;background:var(--teal);bottom:-120px;right:-80px;animation:float 17s ease-in-out infinite reverse}
+
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:34px;animation:fadeUp .6s var(--ease) both}
+.brand img{height:42px;width:auto}
+.brand b{font-size:1.12rem;font-weight:800;letter-spacing:-.02em}
+
+.card{position:relative;z-index:1;width:100%;max-width:520px;background:var(--card);
+  border:1px solid var(--line);border-radius:24px;padding:38px 36px;text-align:center;
+  box-shadow:0 24px 60px -24px rgba(15,23,42,.14);animation:fadeUp .65s .08s var(--ease) both}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;border-radius:24px 24px 0 0;
+  background:linear-gradient(90deg,var(--blue),var(--teal))}
+
+.ficon{width:76px;height:76px;margin:0 auto 20px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#eef2ff,#f0fdfa);color:var(--blue);animation:fadeUp .6s .16s var(--ease) both}
+.ficon svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+h1{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;word-break:break-word;
+  animation:fadeUp .6s .22s var(--ease) both}
+.meta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:var(--mut);
+  font-size:.84rem;margin-bottom:26px;animation:fadeUp .6s .28s var(--ease) both}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:99px;
+  font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  background:#eef2ff;color:var(--blue)}
+.badge.t{background:#f0fdfa;color:#0d9488}
+
+.preview{margin:0 auto 26px;border-radius:16px;overflow:hidden;max-height:260px;border:1px solid var(--line);
+  animation:fadeUp .6s .3s var(--ease) both;display:none}
+.preview img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+.preview:hover img{transform:scale(1.03)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;
+  padding:15px 28px;border:none;border-radius:14px;cursor:pointer;text-decoration:none;
+  font:700 .95rem 'Plus Jakarta Sans',sans-serif;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--blue),var(--blue2));box-shadow:0 10px 26px -10px rgba(79,70,229,.5);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease);animation:fadeUp .6s .36s var(--ease) both}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px -12px rgba(79,70,229,.55)}
+.btn:active{transform:scale(.98)}
+.btn::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:skewX(-20deg);transition:left .55s var(--ease)}
+.btn:hover::after{left:140%}
+.btn svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.note{margin-top:20px;font-size:.78rem;color:var(--mut);display:flex;align-items:center;justify-content:center;
+  gap:6px;animation:fadeUp .6s .42s var(--ease) both}
+.note svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* états erreur / chargement */
+.state{padding:24px 0}
+.spin{width:42px;height:42px;margin:0 auto 18px;border-radius:50%;border:3px solid var(--line);
+  border-top-color:var(--blue);animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.err-ic{width:70px;height:70px;margin:0 auto 18px;border-radius:20px;display:flex;align-items:center;
+  justify-content:center;background:#fef2f2;color:#dc2626}
+.err-ic svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.err h1{font-size:1.2rem}
+.err p{color:var(--mut);font-size:.87rem;margin-top:8px;line-height:1.55}
+.err .btn{margin-top:24px}
+
+footer{margin-top:30px;font-size:.76rem;color:var(--mut);display:flex;align-items:center;gap:7px;
+  animation:fadeUp .7s .5s var(--ease) both}
+footer img{height:20px;opacity:.75}
+footer a{color:var(--blue);text-decoration:none;font-weight:600}
+
+.skel{background:linear-gradient(90deg,var(--line) 25%,#f1f5f9 50%,var(--line) 75%);
+  background-size:200% 100%;animation:shimmer 1.3s linear infinite;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div>
+
+<div class="brand"><img src="/ui/logo.png" alt="StorageHub"><b>StorageHub</b></div>
+
+<div class="card" id="card">
+  <div class="state" id="loading"><div class="spin"></div>
+    <div class="skel" style="height:22px;width:60%;margin:0 auto 14px"></div>
+    <div class="skel" style="height:14px;width:40%;margin:0 auto"></div>
+  </div>
+
+  <div id="content" style="display:none">
+    <div class="ficon" id="fIcon"></div>
+    <h1 id="fName"></h1>
+    <div class="meta" id="fMeta"></div>
+    <div class="preview" id="preview"><img id="previewImg" alt=""></div>
+    <a class="btn" id="dlBtn" download>
+      <svg viewBox="0 0 24 24"><path d="M12 3v13m0 0l-4.5-4.5M12 16l4.5-4.5M4 20h16"/></svg>
+      Télécharger le fichier
+    </a>
+    <div class="note" id="fNote"></div>
+  </div>
+
+  <div class="state err" id="error" style="display:none">
+    <div class="err-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3.5h.01"/></svg></div>
+    <h1 id="errTitle">Lien introuvable</h1>
+    <p id="errText">Ce lien de partage n'existe pas ou a été révoqué.</p>
+    <a class="btn" href="/">Retour à StorageHub</a>
+  </div>
+</div>
+
+<footer><img src="/ui/logo.png" alt="">Partagé via <a href="/">StorageHub</a> — stockage de fichiers sécurisé</footer>
+
+<script>
+const token = location.pathname.split('/share/')[1]?.replace(/\/+$/,'') || '';
+const $ = id => document.getElementById(id);
+
+const ICONS = {
+  image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',
+  video:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z"/>',
+  audio:'<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  pdf:'<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/>',
+  archive:'<path d="M4 8h16v12H4z"/><path d="M8 8V4h8v4"/><path d="M12 11v5"/>',
+  file:'<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/>',
+};
+const CAT = {avatars:'Avatar',kyc:'KYC',receipts:'Reçu',files:'Fichier',generic:'Fichier'};
+
+function fmtBytes(b){
+  if(b==null)return'';
+  const u=['o','KB','MB','GB'];let i=0;while(b>=1024&&i<3){b/=1024;i++}
+  return (i?b.toFixed(1):b)+' '+u[i];
+}
+function fmtDate(d){
+  if(!d)return null;
+  return new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+}
+function pickIcon(mime,name){
+  if(mime?.startsWith('image/'))return'image';
+  if(mime?.startsWith('video/'))return'video';
+  if(mime?.startsWith('audio/'))return'audio';
+  if(mime==='application/pdf'||/\.pdf$/i.test(name))return'pdf';
+  if(/\.(zip|rar|7z|tar|gz)$/i.test(name||''))return'archive';
+  return'file';
+}
+
+async function boot(){
+  if(!token) return showError('Lien invalide','L\'URL de partage est mal formée.');
+  try{
+    const r = await fetch('/v1/public/share/'+encodeURIComponent(token));
+    if(r.status===404) return showError('Lien introuvable','Ce lien de partage n\'existe pas ou a été révoqué par son propriétaire.');
+    if(r.status===410) return showError('Lien expiré','Ce lien de partage a expiré ou le fichier a été supprimé.');
+    if(!r.ok) return showError('Erreur','Impossible de charger ce partage pour le moment.');
+    const d = await r.json();
+    render(d);
+  }catch(e){
+    showError('Erreur réseau','Vérifiez votre connexion puis réessayez.');
+  }
+}
+
+function render(d){
+  $('loading').style.display='none';
+  $('content').style.display='block';
+  $('fIcon').innerHTML = '<svg viewBox="0 0 24 24">'+(ICONS[pickIcon(d.mime_type,d.filename)]||ICONS.file)+'</svg>';
+  $('fName').textContent = d.filename;
+  document.title = d.filename+' — StorageHub';
+  $('fMeta').innerHTML =
+    '<span class="badge">'+(CAT[d.category]||'Fichier')+'</span>'+
+    '<span class="badge t">'+d.mime_type+'</span>'+
+    '<span>'+fmtBytes(d.size_bytes)+'</span>';
+  const dl = '/v1/public/share/'+encodeURIComponent(token)+'/download';
+  $('dlBtn').href = dl;
+  if(d.mime_type?.startsWith('image/')){
+    $('preview').style.display='block';
+    $('previewImg').src = dl;
+  }
+  const notes=[];
+  if(d.expires_at) notes.push('<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Expire le '+fmtDate(d.expires_at));
+  else notes.push('<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg> Lien permanent');
+  if(d.downloads) notes.push(d.downloads+' téléchargement'+(d.downloads>1?'s':''));
+  $('fNote').innerHTML = notes.join(' · ');
+}
+
+function showError(t,m){
+  $('loading').style.display='none';
+  $('content').style.display='none';
+  $('error').style.display='block';
+  $('errTitle').textContent=t; $('errText').textContent=m;
+}
+
+boot();
+</script>
+</body>
+</html>
