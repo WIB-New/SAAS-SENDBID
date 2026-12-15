@@ -30,7 +30,7 @@ pytest-httpx==0.30.0
 
 # Optionnel — décommenter selon les features utilisées :
 #   redis>=5.0          # rate limiting distribué (REDIS_URL)
-#   stripe>=8.0         # billing (STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET)
+stripe==17.1.0          # billing (STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET)
 
 # Retirés (code mort — non importés) : python-magic(-bin), slowapi,
 # schedule, structlog, prometheus-client, click

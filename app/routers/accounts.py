@@ -51,6 +51,11 @@ class LoginIn(BaseModel):
     password: str
 
 
+class PasswordChangeIn(BaseModel):
+    current_password: str
+    new_password: str = Field(..., min_length=8, max_length=128)
+
+
 class KeyCreateIn(BaseModel):
     name: str = Field("API key", max_length=120)
 
@@ -351,6 +356,20 @@ async def change_plan(
 
     await db.commit()
     return {"plan": client.plan, "plan_details": get_plan(client.plan)}
+
+
+# ── Changement de mot de passe (session dashboard) ────────────────────────────
+@router.post("/v1/accounts/password", summary="Changer son mot de passe")
+async def change_password(
+    body: PasswordChangeIn,
+    client: models.Client = Depends(get_current_client),
+    db: AsyncSession = Depends(get_db),
+):
+    if not verify_password(body.current_password, client.password_hash):
+        raise HTTPException(status_code=403, detail="Mot de passe actuel incorrect")
+    client.password_hash = hash_password(body.new_password)
+    await db.commit()
+    return {"success": True}
 
 
 # ── Stats analytiques ──────────────────────────────────────────────────────────
