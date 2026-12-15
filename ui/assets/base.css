@@ -1,0 +1,112 @@
+/* ══════════════════════════════════════════════════════════════════
+   StorageHub — Design System partagé
+   Police : Plus Jakarta Sans · Mono : JetBrains Mono
+   Animations, polish global et utilitaires communs à toutes les pages.
+   ══════════════════════════════════════════════════════════════════ */
+
+:root{
+  --font-sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono','Cascadia Code','Fira Code',Consolas,monospace;
+  --mono:var(--font-mono);
+  --brand:#4f46e5;
+  --brand2:#6366f1;
+  --accent:#0d9488;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --grad:linear-gradient(120deg,#4f46e5,#6366f1 45%,#0d9488);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+body{font-family:var(--font-sans)}
+code,pre,.mono,.kmono,.badge-m{font-family:var(--font-mono)}
+input,select,textarea,button{font-family:inherit}
+html{scroll-behavior:smooth}
+::selection{background:rgba(99,102,241,.22)}
+
+:focus-visible{outline:2px solid var(--brand2);outline-offset:2px;border-radius:6px}
+
+/* ── Scrollbar ────────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#94a3b888;border-radius:99px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#64748b;border:3px solid transparent;background-clip:content-box}
+
+/* ── Keyframes ────────────────────────────────────────────────────── */
+@keyframes sh-fade-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sh-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes sh-pop{0%{opacity:0;transform:scale(.92) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes sh-nav{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sh-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+@keyframes sh-grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes sh-pulse-dot{0%{box-shadow:0 0 0 0 rgba(5,150,105,.55)}70%{box-shadow:0 0 0 9px rgba(5,150,105,0)}100%{box-shadow:0 0 0 0 rgba(5,150,105,0)}}
+@keyframes sh-shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes sh-spin{to{transform:rotate(360deg)}}
+@keyframes sh-drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(26px,-18px) scale(1.06)}66%{transform:translate(-16px,14px) scale(.97)}}
+
+/* ── Entrées (utilitaires à poser sur les éléments) ───────────────── */
+.sh-fade-up{animation:sh-fade-up .8s var(--ease) both;animation-delay:var(--d,0s)}
+.sh-fade{animation:sh-fade-in .7s ease both;animation-delay:var(--d,0s)}
+.sh-pop{animation:sh-pop .55s var(--ease) both;animation-delay:var(--d,0s)}
+.sh-float{animation:sh-float 6.5s ease-in-out infinite}
+.sh-drift{animation:sh-drift 14s ease-in-out infinite}
+.sh-shimmer{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:200% 100%;animation:sh-shimmer 2.6s linear infinite}
+
+nav{animation:sh-nav .6s var(--ease) both}
+
+/* ── Reveal au scroll (complète le système .rv existant) ─────────── */
+.rv,.reveal{transition:opacity .75s var(--ease),transform .75s var(--ease);transition-delay:var(--d,0s);will-change:opacity,transform}
+.reveal{opacity:0;transform:translateY(26px)}
+.reveal.sh-in{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(26px) scale(.99)}
+.rv.in{opacity:1;transform:none}
+
+/* ── Micro-interactions boutons ───────────────────────────────────── */
+.btn,.b-pri,.b-gho,.b-teal,.mini{transition:transform .22s var(--ease),box-shadow .28s,background .25s,border-color .25s,color .25s;will-change:transform}
+.mini:hover{transform:translateY(-1px)}
+.mini:active{transform:scale(.97)}
+.b-pri{background-size:170% 170%;position:relative;overflow:hidden}
+.b-pri:hover{transform:translateY(-2px);animation:sh-grad 3s ease infinite;box-shadow:0 10px 32px rgba(79,70,229,.38)}
+.b-gho:hover{transform:translateY(-2px)}
+.b-teal:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(13,148,136,.35)}
+.btn:active,.b-pri:active,.b-gho:active,.b-teal:active{transform:translateY(0) scale(.97)}
+
+/* ── Cartes : élévation au survol ─────────────────────────────────── */
+.fcard,.dcard,.cat,.pcard,.card,.scard,.step,.tile,.ucard,.status-card,.panel{
+  transition:transform .32s var(--ease),box-shadow .32s,border-color .32s}
+.fcard:hover,.dcard:hover,.cat:hover,.pcard:hover,.card:hover,.scard:hover,.step:hover,.tile:hover,.ucard:hover,.status-card:hover{
+  transform:translateY(-5px)}
+
+/* ── Liens de nav : souligné animé ────────────────────────────────── */
+.nlinks a{position:relative;transition:color .22s}
+.nlinks a::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:2px;
+  background:var(--grad);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease)}
+.nlinks a:hover::after{transform:scaleX(1)}
+
+/* ── Nav : état scrollé ───────────────────────────────────────────── */
+nav.scrolled{box-shadow:0 8px 30px rgba(15,23,42,.09)}
+
+/* ── Inputs ───────────────────────────────────────────────────────── */
+input,select,textarea{transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--brand2)!important;box-shadow:0 0 0 3.5px rgba(99,102,241,.16);outline:none}
+
+/* ── Lignes de tableau ────────────────────────────────────────────── */
+tbody tr{transition:background .18s}
+tbody tr:hover{background:rgba(99,102,241,.05)}
+
+/* ── Tags / badges ────────────────────────────────────────────────── */
+.tag{transition:transform .22s var(--ease)}
+.tag:hover{transform:translateY(-1px)}
+
+/* ── Pastille de statut vivante ───────────────────────────────────── */
+.ok,.dot,.status-dot{animation:sh-pulse-dot 2.4s ease-out infinite}
+
+/* ── Images ───────────────────────────────────────────────────────── */
+img{transition:opacity .4s}
+.cat-img img,.hero-img img,.sec-img img{transition:transform .6s var(--ease)}
+.cat:hover .cat-img img{transform:scale(1.05)}
+.hero-img:hover img{transform:scale(1.03)}
+
+/* ── Accessibilité mouvement ──────────────────────────────────────── */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .rv,.reveal{opacity:1!important;transform:none!important}
+}

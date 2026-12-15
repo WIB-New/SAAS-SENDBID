@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SAAS SENDBID — Integration Test Suite</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>StorageHub — Suite de tests d'intégration</title>
+  <link rel="icon" type="image/png" href="/ui/logo.png"/>
+  <link rel="apple-touch-icon" href="/ui/logo.png"/>
   <style>
     :root {
       --bg:         #0b0d14;
@@ -267,41 +266,52 @@
     .mt1{margin-top:6px}.mt2{margin-top:12px}.mt3{margin-top:20px}
     .muted{color:var(--text3)}.sm{font-size:12px}.fw6{font-weight:600}
     .flex{display:flex;align-items:center}.gap2{gap:8px}
+  
+    .ni svg,.card-ico svg,.ai svg,.hdr-link svg,.fchip-ico svg{display:block}
+    .dz-ico{color:var(--text3)}
+    .dropzone:hover .dz-ico,.dropzone.over .dz-ico{color:var(--purple)}
+    .section.act{animation:sh-fade-up .45s cubic-bezier(.16,1,.3,1) both}
+    header{animation:sh-nav .55s cubic-bezier(.16,1,.3,1) both}
   </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/ui/assets/base.css"/>
+<script src="/ui/assets/ui.js" defer></script>
 </head>
 <body>
 
 <div id="toasts"></div>
 
 <header>
-  <div class="logo">SB</div>
+  <img class="logo" src="/ui/logo.png" alt="StorageHub" style="object-fit:contain;background:none;box-shadow:none;width:auto;height:44px">
   <div class="brand">
-    <h1>SAAS SENDBID</h1>
-    <p>Storage Service — API Integration Suite</p>
+    <h1>StorageHub</h1>
+    <p>API de stockage — Suite de tests d'intégration</p>
   </div>
   <div class="hdr-spacer"></div>
   <div id="spill" class="hdr-pill" onclick="checkHealth()">
     <div class="dot"></div>
     <span id="slbl">Vérification…</span>
   </div>
-  <a href="/docs" target="_blank" class="hdr-link">📖 Swagger</a>
-  <a href="/redoc" target="_blank" class="hdr-link">📋 ReDoc</a>
+  <a href="/docs" target="_blank" class="hdr-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg> Swagger</a>
+  <a href="/redoc" target="_blank" class="hdr-link"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9l-6-6z"/><path d="M14 3v6h6"/></svg> ReDoc</a>
 </header>
 
 <div class="layout">
   <nav>
     <div class="nav-label">Fichiers</div>
-    <a href="#" class="act" onclick="show('upload',this)"><span class="ni">📤</span>Upload</a>
-    <a href="#" onclick="show('files',this)"><span class="ni">📁</span>Mes fichiers</a>
+    <a href="#" class="act" onclick="show('upload',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 20h16"/></svg></span>Upload</a>
+    <a href="#" onclick="show('files',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></span>Mes fichiers</a>
 
     <div class="nav-label">Tests</div>
-    <a href="#" onclick="show('integration',this)"><span class="ni">🧪</span>Intégration</a>
-    <a href="#" onclick="show('access',this)"><span class="ni">🔐</span>Contrôle accès</a>
-    <a href="#" onclick="show('signed',this)"><span class="ni">🔗</span>URLs signées</a>
+    <a href="#" onclick="show('integration',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L5.6 17a2 2 0 001.8 3h9.2a2 2 0 001.8-3L14 8.5V3"/><path d="M8 15h8"/></svg></span>Intégration</a>
+    <a href="#" onclick="show('access',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span>Contrôle accès</a>
+    <a href="#" onclick="show('signed',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a5 5 0 007.07 0l2.12-2.12a5 5 0 00-7.07-7.07l-1.2 1.2"/><path d="M14 10.5a5 5 0 00-7.07 0l-2.12 2.12a5 5 0 007.07 7.07l1.2-1.2"/></svg></span>URLs signées</a>
 
     <div class="nav-label">Système</div>
-    <a href="#" onclick="show('health',this)"><span class="ni">📊</span>Santé</a>
-    <a href="#" onclick="show('config',this)"><span class="ni">⚙️</span>Configuration</a>
+    <a href="#" onclick="show('health',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16"/><path d="M7 15v-4m5 4V7m5 8v-6"/></svg></span>Santé</a>
+    <a href="#" onclick="show('config',this)"><span class="ni"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.09a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg></span>Configuration</a>
   </nav>
 
   <main>
@@ -311,7 +321,7 @@
       <div class="ptitle"><h2>Upload de fichier</h2><p>Testez l'envoi de fichiers vers le service de stockage</p></div>
 
       <div class="card">
-        <div class="card-hdr"><div class="card-ico">📤</div><div><h3>Nouveau fichier</h3><p>Validation magic bytes, EXIF strip, UUID côté serveur</p></div></div>
+        <div class="card-hdr"><div class="card-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 20h16"/></svg></div><div><h3>Nouveau fichier</h3><p>Validation magic bytes, EXIF strip, UUID côté serveur</p></div></div>
 
         <div class="field mt2"><label>Catégorie</label>
           <div class="cat-pills">
@@ -327,7 +337,7 @@
           ondragover="event.preventDefault();this.classList.add('over')"
           ondragleave="this.classList.remove('over')"
           ondrop="onDrop(event)">
-          <div class="dz-ico">🗂️</div>
+          <div class="dz-ico"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 012-2h4l2 2h8a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/><path d="M12 11v6m-3-3h6"/></svg></div>
           <h4>Glissez votre fichier ici</h4>
           <p id="dzHint">Avatar : <strong>JPEG / PNG / WebP</strong> — max 5 MB</p>
           <p class="mt1 muted sm">ou cliquez pour sélectionner</p>
@@ -335,32 +345,32 @@
         <input type="file" id="fi" onchange="onFilePick()" />
 
         <div id="fchip" style="display:none" class="fchip">
-          <div id="fchipIco" class="fchip-ico">🖼️</div>
+          <div id="fchipIco" class="fchip-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-4 4 3 3-2 4 3"/></svg></div>
           <div class="fchip-info"><div id="fchipName" class="fchip-name"></div><div id="fchipSize" class="fchip-size"></div></div>
           <button class="btn btn-ghost btn-sm" onclick="clearFile()">✕</button>
         </div>
         <div id="pWrap" style="display:none"><div class="prog-wrap"><div id="pBar" class="prog-bar"></div></div></div>
 
         <div class="btns">
-          <button class="btn btn-primary" id="upBtn" onclick="doUpload()" disabled>📤 Envoyer</button>
-          <button class="btn btn-ghost" id="mpBtn" onclick="doMultipart()" disabled>🧩 Multipart</button>
-          <button class="btn btn-ghost" onclick="document.getElementById('fdir').click()">📁 Dossier…</button>
-          <button class="btn btn-ghost" onclick="genFile()">🔧 Générer fichier test</button>
+          <button class="btn btn-primary" id="upBtn" onclick="doUpload()" disabled>↑ Envoyer</button>
+          <button class="btn btn-ghost" id="mpBtn" onclick="doMultipart()" disabled>⧉ Multipart</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('fdir').click()">▸ Dossier…</button>
+          <button class="btn btn-ghost" onclick="genFile()">⚙ Générer fichier test</button>
         </div>
         <input type="file" id="fdir" webkitdirectory multiple style="display:none" onchange="onFolderPick()" />
         <div id="upResp" class="resp" style="display:none"></div>
       </div>
 
       <div class="card">
-        <div class="card-hdr"><div class="card-ico" style="background:var(--red-g);border-color:rgba(240,96,104,.18)">🧪</div><div><h3>Tests de rejet</h3><p>Fichiers dangereux ou invalides — doivent être bloqués</p></div></div>
-        <div class="alert alert-warn"><span class="ai">⚠️</span><span>Un statut <strong>400 ou 413</strong> = protection active. Un statut <strong>201</strong> sur ces tests = faille de sécurité.</span></div>
+        <div class="card-hdr"><div class="card-ico" style="background:var(--red-g);border-color:rgba(240,96,104,.18)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v5.5L5.6 17a2 2 0 001.8 3h9.2a2 2 0 001.8-3L14 8.5V3"/><path d="M8 15h8"/></svg></div><div><h3>Tests de rejet</h3><p>Fichiers dangereux ou invalides — doivent être bloqués</p></div></div>
+        <div class="alert alert-warn"><span class="ai"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></span><span>Un statut <strong>400 ou 413</strong> = protection active. Un statut <strong>201</strong> sur ces tests = faille de sécurité.</span></div>
         <div style="display:flex;gap:9px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" onclick="badUpload('exe')">⚠️ Exécutable MZ</button>
-          <button class="btn btn-ghost btn-sm" onclick="badUpload('elf')">🐧 ELF Linux</button>
-          <button class="btn btn-ghost btn-sm" onclick="badUpload('sh')">🐛 Script shell</button>
-          <button class="btn btn-ghost btn-sm" onclick="badUpload('empty')">🚫 Fichier vide</button>
-          <button class="btn btn-ghost btn-sm" onclick="badUpload('big')">💥 > 5 MB</button>
-          <button class="btn btn-ghost btn-sm" onclick="badUpload('badcat')">🔀 Catégorie invalide</button>
+          <button class="btn btn-ghost btn-sm" onclick="badUpload('exe')">⚠ Exécutable MZ</button>
+          <button class="btn btn-ghost btn-sm" onclick="badUpload('elf')">▪ ELF Linux</button>
+          <button class="btn btn-ghost btn-sm" onclick="badUpload('sh')">▪ Script shell</button>
+          <button class="btn btn-ghost btn-sm" onclick="badUpload('empty')">✗ Fichier vide</button>
+          <button class="btn btn-ghost btn-sm" onclick="badUpload('big')">✱ > 5 MB</button>
+          <button class="btn btn-ghost btn-sm" onclick="badUpload('badcat')">≠ Catégorie invalide</button>
         </div>
         <div id="badResp" class="resp" style="display:none"></div>
       </div>
@@ -376,11 +386,11 @@
           <div class="field"><label>Catégorie</label><select id="lCat"><option value="">Toutes</option><option>avatars</option><option>kyc</option><option>receipts</option><option>files</option></select></div>
         </div>
         <div class="g2" style="margin-top:10px">
-          <div class="field"><label>🔎 Recherche (nom de fichier)</label><input id="lQ" placeholder="ex : rapport, photo…" onkeydown="if(event.key==='Enter')loadFiles()" /></div>
+          <div class="field"><label>› Recherche (nom de fichier)</label><input id="lQ" placeholder="ex : rapport, photo…" onkeydown="if(event.key==='Enter')loadFiles()" /></div>
           <div class="field"><label>Dossier sélectionné</label><input id="lFolder" placeholder="(tous)" readonly style="font-family:'Courier New',monospace" /></div>
         </div>
         <div id="foldersBar" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"></div>
-        <div class="btns"><button class="btn btn-primary" onclick="loadFiles();loadFolders()">🔄 Charger</button></div>
+        <div class="btns"><button class="btn btn-primary" onclick="loadFiles();loadFolders()">↻ Charger</button></div>
         <hr class="divider" />
         <div id="filesOut"><p class="muted sm" style="text-align:center;padding:20px 0">Cliquez sur "Charger" pour afficher les fichiers.</p></div>
       </div>
@@ -397,14 +407,14 @@
         <div class="test-runner-header">
           <div>
             <div class="flex gap2">
-              <button class="btn btn-primary" id="runAllBtn" onclick="runAllTests()">🚀 Lancer tous les tests</button>
+              <button class="btn btn-primary" id="runAllBtn" onclick="runAllTests()">» Lancer tous les tests</button>
               <button class="btn btn-ghost" onclick="resetTests()">↺ Réinitialiser</button>
             </div>
           </div>
           <div class="test-summary" id="testSummary" style="display:none">
-            <div class="ts-pill pass" id="tsPass">✅ 0 passés</div>
-            <div class="ts-pill fail" id="tsFail">❌ 0 échoués</div>
-            <div class="ts-pill skip" id="tsSkip">⏭ 0 ignorés</div>
+            <div class="ts-pill pass" id="tsPass">✓ 0 passés</div>
+            <div class="ts-pill fail" id="tsFail">✗ 0 échoués</div>
+            <div class="ts-pill skip" id="tsSkip">» 0 ignorés</div>
           </div>
         </div>
         <div class="run-progress"><div id="runPbar" class="run-progress-bar"></div></div>
@@ -416,8 +426,8 @@
     <div class="section" id="s-access">
       <div class="ptitle"><h2>Contrôle d'accès</h2><p>Qui peut accéder à quoi selon son identité et son rôle</p></div>
       <div class="card">
-        <div class="card-hdr"><div class="card-ico">🔐</div><div><h3>Simuler une tentative d'accès</h3><p>Propriétaire, autre user, admin, sans auth…</p></div></div>
-        <div class="alert alert-info"><span class="ai">ℹ️</span><span>Obtenez un File ID depuis "Mes fichiers" (bouton 🔍) puis testez ici.</span></div>
+        <div class="card-hdr"><div class="card-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><div><h3>Simuler une tentative d'accès</h3><p>Propriétaire, autre user, admin, sans auth…</p></div></div>
+        <div class="alert alert-info"><span class="ai"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M12 8h.01M12 11v5"/></svg></span><span>Obtenez un File ID depuis "Mes fichiers" (bouton ›) puis testez ici.</span></div>
         <div class="g2">
           <div class="field"><label>File ID cible</label><input id="acId" placeholder="uuid…" /></div>
           <div class="field"><label>User ID demandeur</label><input id="acUid" value="user-002" /></div>
@@ -425,8 +435,8 @@
           <div class="field"><label>Action</label><select id="acAct"><option value="meta">Métadonnées</option><option value="stream">Télécharger</option><option value="delete">Supprimer</option></select></div>
         </div>
         <div class="btns">
-          <button class="btn btn-primary" onclick="testAccess()">🔍 Tester l'accès</button>
-          <button class="btn btn-ghost" onclick="testNoAuth()">🔒 Sans auth (→ 401)</button>
+          <button class="btn btn-primary" onclick="testAccess()">› Tester l'accès</button>
+          <button class="btn btn-ghost" onclick="testNoAuth()">◆ Sans auth (→ 401)</button>
         </div>
         <div id="acResp" class="resp" style="display:none"></div>
       </div>
@@ -436,21 +446,21 @@
     <div class="section" id="s-signed">
       <div class="ptitle"><h2>URLs signées</h2><p>Accès temporaire HMAC-SHA256 sans exposer vos credentials</p></div>
       <div class="card">
-        <div class="card-hdr"><div class="card-ico">🔗</div><div><h3>Générer une URL signée</h3><p>TTL configurable, utilisable sans X-API-Key</p></div></div>
+        <div class="card-hdr"><div class="card-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a5 5 0 007.07 0l2.12-2.12a5 5 0 00-7.07-7.07l-1.2 1.2"/><path d="M14 10.5a5 5 0 00-7.07 0l-2.12 2.12a5 5 0 007.07 7.07l1.2-1.2"/></svg></div><div><h3>Générer une URL signée</h3><p>TTL configurable, utilisable sans X-API-Key</p></div></div>
         <div class="g3">
           <div class="field"><label>File ID</label><input id="sgId" placeholder="uuid…" /></div>
           <div class="field"><label>User ID</label><input id="sgUid" value="user-001" /></div>
           <div class="field"><label>TTL (secondes)</label><input type="number" id="sgTtl" value="60" min="5" max="3600" /></div>
         </div>
-        <div class="btns"><button class="btn btn-primary" onclick="getSignedUrl()">🔗 Générer</button></div>
+        <div class="btns"><button class="btn btn-primary" onclick="getSignedUrl()">∞ Générer</button></div>
         <div id="sgGenResp" class="resp" style="display:none"></div>
         <div id="sgBox" class="signed-url-box"></div>
         <hr class="divider" />
-        <div class="card-hdr" style="margin-bottom:12px"><div class="card-ico" style="background:var(--teal-g);border-color:rgba(78,205,196,.18)">▶️</div><div><h3>Tester l'URL</h3><p>Valide ou falsifiée</p></div></div>
+        <div class="card-hdr" style="margin-bottom:12px"><div class="card-ico" style="background:var(--teal-g);border-color:rgba(78,205,196,.18)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4.5l14 7.5-14 7.5v-15z"/></svg></div><div><h3>Tester l'URL</h3><p>Valide ou falsifiée</p></div></div>
         <div class="field"><label>URL signée</label><input id="sgUrl" placeholder="http://…/download?expires=…&sig=…" /></div>
         <div class="btns">
-          <button class="btn btn-teal" onclick="testSigned()">▶️ Accéder</button>
-          <button class="btn btn-ghost" onclick="testTampered()">👾 URL falsifiée</button>
+          <button class="btn btn-teal" onclick="testSigned()">▸ Accéder</button>
+          <button class="btn btn-ghost" onclick="testTampered()">◆ URL falsifiée</button>
         </div>
         <div id="sgTestResp" class="resp" style="display:none"></div>
       </div>
@@ -459,7 +469,7 @@
     <!-- ═══════ HEALTH ═══════ -->
     <div class="section" id="s-health">
       <div class="ptitle"><h2>Santé & métriques</h2><p>État en temps réel — DB, disque, uptime</p></div>
-      <div class="btns" style="margin-top:0;margin-bottom:20px"><button class="btn btn-primary" onclick="loadHealth()">🔄 Rafraîchir</button></div>
+      <div class="btns" style="margin-top:0;margin-bottom:20px"><button class="btn btn-primary" onclick="loadHealth()">↻ Rafraîchir</button></div>
       <div id="healthOut"><p class="muted sm" style="text-align:center;padding:30px 0">Chargement…</p></div>
     </div>
 
@@ -467,7 +477,7 @@
     <div class="section" id="s-config">
       <div class="ptitle"><h2>Configuration</h2><p>Paramètres de connexion — persistés localStorage</p></div>
       <div class="card">
-        <div class="card-hdr"><div class="card-ico">⚙️</div><div><h3>Paramètres API</h3></div></div>
+        <div class="card-hdr"><div class="card-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.34 1.87l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.7 1.7 0 00-1.87-.34 1.7 1.7 0 00-1 1.55V21a2 2 0 11-4 0v-.09a1.7 1.7 0 00-1-1.55 1.7 1.7 0 00-1.87.34l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.7 1.7 0 00.34-1.87 1.7 1.7 0 00-1.55-1H3a2 2 0 110-4h.09a1.7 1.7 0 001.55-1 1.7 1.7 0 00-.34-1.87l-.06-.06a2 2 0 112.83-2.83l.06.06a1.7 1.7 0 001.87.34h.09a1.7 1.7 0 001-1.55V3a2 2 0 114 0v.09a1.7 1.7 0 001 1.55 1.7 1.7 0 001.87-.34l.06-.06a2 2 0 112.83 2.83l-.06.06a1.7 1.7 0 00-.34 1.87v.09a1.7 1.7 0 001.55 1H21a2 2 0 110 4h-.09a1.7 1.7 0 00-1.55 1z"/></svg></div><div><h3>Paramètres API</h3></div></div>
         <div class="g2">
           <div class="field"><label>Base URL</label><input id="cfUrl" value="http://localhost:8080" /></div>
           <div class="field"><label>API Key</label><input id="cfKey" value="dev-api-key-change-in-production" /></div>
@@ -475,16 +485,16 @@
           <div class="field"><label>Rôle par défaut</label><select id="cfRole"><option value="user">user</option><option value="admin">admin</option><option value="kyc_agent">kyc_agent</option></select></div>
         </div>
         <div class="btns">
-          <button class="btn btn-primary" onclick="saveCfg()">💾 Sauvegarder</button>
-          <button class="btn btn-teal" onclick="checkHealth()">🔗 Tester</button>
+          <button class="btn btn-primary" onclick="saveCfg()">◈ Sauvegarder</button>
+          <button class="btn btn-teal" onclick="checkHealth()">∞ Tester</button>
         </div>
-        <div id="cfMsg" class="alert alert-ok mt2" style="display:none"><span class="ai">✅</span>Configuration sauvegardée.</div>
+        <div id="cfMsg" class="alert alert-ok mt2" style="display:none"><span class="ai"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Configuration sauvegardée.</div>
       </div>
       <div class="card">
-        <div class="card-hdr"><div class="card-ico">🏗️</div><div><h3>Architecture</h3></div></div>
+        <div class="card-hdr"><div class="card-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-5h6v5"/></svg></div><div><h3>Architecture</h3></div></div>
         <div class="arch">
 <span class="p">┌─────────────────────────────────────────────────────────┐
-│           SAAS SENDBID — Storage Service                │
+│              STORAGEHUB — Storage Service               │
 │  Django REST ─►  FastAPI :8080  ◄─  React Native       │
 └───────────────────────────┬─────────────────────────────┘</span>
                             │ HTTPS · X-API-Key · HMAC · X-User-Id
@@ -497,9 +507,9 @@
                          │
           <span class="o">┌──────────────┴──────────────────────┐</span>
 <span class="g">┌────────────▼────────┐</span>       <span class="t">┌────────────────────────────────────┐</span>
-<span class="g">│  PostgreSQL         │</span>       <span class="t">│  /uploads/avatars/  ─► Nginx  ✅   │</span>
-<span class="g">│  stored_files       │</span>       <span class="r">│  /uploads/kyc/      ─► BLOQUÉ 🔒   │</span>
-<span class="g">│  audit_logs         │</span>       <span class="r">│  /uploads/receipts/ ─► BLOQUÉ 🔒   │</span>
+<span class="g">│  PostgreSQL         │</span>       <span class="t">│  /uploads/avatars/  ─► Nginx  ✓   │</span>
+<span class="g">│  stored_files       │</span>       <span class="r">│  /uploads/kyc/      ─► BLOQUÉ ◆   │</span>
+<span class="g">│  audit_logs         │</span>       <span class="r">│  /uploads/receipts/ ─► BLOQUÉ ◆   │</span>
 <span class="g">└─────────────────────┘</span>       <span class="t">└────────────────────────────────────┘</span>
         </div>
       </div>
@@ -518,7 +528,7 @@ const HINTS = {
   avatars:  'Avatar : <strong>JPEG / PNG / WebP</strong> — max 5 MB — URL publique CDN',
   kyc:      'KYC / CNI : <strong>JPEG / PNG / PDF</strong> — max 10 MB — <strong style="color:var(--red)">Aucune URL publique</strong>',
   receipts: 'Reçu : <strong>JPEG / PNG / PDF</strong> — max 10 MB — <strong style="color:var(--red)">Aucune URL publique</strong>',
-  files:    'Fichier : <strong>tous types</strong> (zip, docx, mp4…) — max 100 MB — <strong style="color:var(--red)">Privé</strong> — ou bouton 📁 pour un dossier',
+  files:    'Fichier : <strong>tous types</strong> (zip, docx, mp4…) — max 100 MB — <strong style="color:var(--red)">Privé</strong> — ou bouton ▸ pour un dossier',
 };
 function h(uid, role){ return {'X-API-Key':C.key,'X-User-Id':uid||C.uid,'X-User-Role':role||C.role} }
 
@@ -570,8 +580,8 @@ function setCat(c, el){
 function onFilePick(){ const f=document.getElementById('fi').files[0]; if(f){selFile=f;showChip(f);} }
 function onDrop(e){ e.preventDefault(); document.getElementById('dz').classList.remove('over'); const f=e.dataTransfer.files[0]; if(f){selFile=f;showChip(f);} }
 function showChip(f){
-  const m={'image/jpeg':'🖼️','image/png':'🖼️','image/webp':'🖼️','application/pdf':'📄'};
-  document.getElementById('fchipIco').textContent=m[f.type]||'📎';
+  const m={'image/jpeg':'▣','image/png':'▣','image/webp':'▣','application/pdf':'·'};
+  document.getElementById('fchipIco').textContent=m[f.type]||'↗';
   document.getElementById('fchipName').textContent=f.name;
   document.getElementById('fchipSize').textContent=`${(f.size/1024).toFixed(1)} KB — ${f.type||'?'}`;
   document.getElementById('fchip').style.display='flex';
@@ -596,7 +606,7 @@ async function doUpload(){
     showR('upResp',r.status,d);
     toast(r.ok?`Fichier uploadé — ${d.file_id?.substring(0,8)}…`:`Erreur ${r.status}`,r.ok?'ok':'err');
   }catch(e){ clearInterval(iv); showR('upResp',0,{error:e.message},'err'); toast('Connexion impossible','err'); }
-  finally{ setTimeout(()=>{pw.style.display='none';pb.style.width='0'},900); btn.disabled=false; btn.innerHTML='📤 Envoyer'; }
+  finally{ setTimeout(()=>{pw.style.display='none';pb.style.width='0'},900); btn.disabled=false; btn.innerHTML='↑ Envoyer'; }
 }
 
 // Upload multipart : découpe le fichier en parts de 8 Mo (init → PUT parts →
@@ -606,7 +616,7 @@ async function doMultipart(){
   const btn=document.getElementById('mpBtn');
   const pw=document.getElementById('pWrap'), pb=document.getElementById('pBar');
   const uid=document.getElementById('upUid').value||C.uid;
-  btn.disabled=true; btn.innerHTML='🧩 Parts…'; pw.style.display='block';
+  btn.disabled=true; btn.innerHTML='⧉ Parts…'; pw.style.display='block';
   const PART=8*1024*1024, total=selFile.size;
   try{
     // 1. Session
@@ -625,7 +635,7 @@ async function doMultipart(){
       const pd=await pr.json();
       if(!pr.ok){ showR('upResp',pr.status,{part:n,...pd}); toast(`Part ${n} : erreur ${pr.status}`,'err'); return; }
       pb.style.width=Math.round(n/nParts*92)+'%';
-      btn.innerHTML=`🧩 ${n}/${nParts}`;
+      btn.innerHTML=`⧉ ${n}/${nParts}`;
     }
     // 3. Assemblage
     const cr=await fetch(`${C.url}/v1/files/multipart/${uidp}/complete`,{method:'POST',headers:h(uid)});
@@ -634,7 +644,7 @@ async function doMultipart(){
     showR('upResp',cr.status,{...cd,multipart:{session:uidp,parts:nParts}});
     toast(cr.ok?`Multipart OK — ${nParts} part(s) assemblée(s)`:`Complete : erreur ${cr.status}`,cr.ok?'ok':'err');
   }catch(e){ showR('upResp',0,{error:e.message},'err'); toast('Connexion impossible','err'); }
-  finally{ setTimeout(()=>{pw.style.display='none';pb.style.width='0'},900); btn.disabled=false; btn.innerHTML='🧩 Multipart'; }
+  finally{ setTimeout(()=>{pw.style.display='none';pb.style.width='0'},900); btn.disabled=false; btn.innerHTML='⧉ Multipart'; }
 }
 
 // Upload de dossier : chaque fichier part sur /v1/files avec son chemin relatif
@@ -666,7 +676,7 @@ async function genFile(){
   const g=ctx.createLinearGradient(0,0,120,120);
   g.addColorStop(0,`hsl(${Math.random()*360},70%,55%)`); g.addColorStop(1,`hsl(${Math.random()*360},65%,40%)`);
   ctx.fillStyle=g; ctx.fillRect(0,0,120,120);
-  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.font='bold 13px Poppins,sans-serif'; ctx.textAlign='center'; ctx.fillText('SENDBID',60,65);
+  ctx.fillStyle='rgba(255,255,255,.9)'; ctx.font='bold 11px "Plus Jakarta Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('StorageHub',60,62);
   c.toBlob(b=>{ selFile=new File([b],`test-${selCat}.jpg`,{type:'image/jpeg'}); showChip(selFile); },'image/jpeg',.9);
   toast('Fichier test généré','inf');
 }
@@ -684,7 +694,7 @@ async function badUpload(type){
     const r=await fetch(`${C.url}/v1/files`,{method:'POST',headers:h(C.uid),body:fd});
     const d=await r.json();
     const good=[400,413,422].includes(r.status);
-    showR('badResp',r.status,{test:label,status:r.status,résultat:good?`✅ REJETÉ (${r.status}) — protection active`:`❌ ACCEPTÉ (${r.status}) — vérifier !`,detail:d},good?'ok':'err');
+    showR('badResp',r.status,{test:label,status:r.status,résultat:good?`✓ REJETÉ (${r.status}) — protection active`:`✗ ACCEPTÉ (${r.status}) — vérifier !`,detail:d},good?'ok':'err');
     toast(good?`Rejeté ${r.status}`:`Accepté ! ${r.status}`,good?'ok':'err');
   }catch(e){ showR('badResp',0,{error:e.message},'err'); }
 }
@@ -702,10 +712,10 @@ async function loadFolders(){
     const r=await fetch(`${C.url}/v1/files/folders`,{headers:h(uid,role)});
     const folders=await r.json();
     if(!r.ok||!Array.isArray(folders)){ bar.innerHTML=''; return; }
-    let chips=`<button class="btn ${curFolder===null?'btn-primary':'btn-ghost'} btn-xs" onclick="pickFolder(null)">📂 Tous</button>`;
+    let chips=`<button class="btn ${curFolder===null?'btn-primary':'btn-ghost'} btn-xs" onclick="pickFolder(null)">▸ Tous</button>`;
     for(const f of folders){
       const on=curFolder===f.folder;
-      chips+=`<button class="btn ${on?'btn-primary':'btn-ghost'} btn-xs" onclick="pickFolder('${f.folder.replace(/'/g,"\\'")}')" title="${(f.total_bytes/1024).toFixed(0)} KB">📁 ${f.folder} <span class="muted">(${f.file_count})</span></button>`;
+      chips+=`<button class="btn ${on?'btn-primary':'btn-ghost'} btn-xs" onclick="pickFolder('${f.folder.replace(/'/g,"\\'")}')" title="${(f.total_bytes/1024).toFixed(0)} KB">▸ ${f.folder} <span class="muted">(${f.file_count})</span></button>`;
     }
     bar.innerHTML=chips;
   }catch(e){ bar.innerHTML=''; }
@@ -739,14 +749,14 @@ async function loadFiles(){
   try{
     const r=await fetch(`${C.url}/v1/files?${params}`,{headers:h(uid,role)});
     const data=await r.json();
-    if(!r.ok){ document.getElementById('filesOut').innerHTML=`<div class="alert alert-err"><span class="ai">❌</span>${data.detail||JSON.stringify(data)}</div>`; return; }
+    if(!r.ok){ document.getElementById('filesOut').innerHTML=`<div class="alert alert-err"><span class="ai"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>${data.detail||JSON.stringify(data)}</div>`; return; }
     const files=data.items||[];
     if(!files.length){ document.getElementById('filesOut').innerHTML='<p class="muted sm" style="padding:20px 0;text-align:center">Aucun fichier trouvé.</p>'; return; }
     let rows='';
     for(const f of files){
       const id=f.file_id;
       const name=f.original_filename||'(sans nom)';
-      const folder=f.folder?`<span class="muted sm">📁 ${f.folder}</span>`:'<span class="muted sm">—</span>';
+      const folder=f.folder?`<span class="muted sm">▸ ${f.folder}</span>`:'<span class="muted sm">—</span>';
       rows+=`<tr>
         <td><div style="font-size:12px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${name}">${name}</div>
             <span class="id-chip" title="${id}">${id.substring(0,8)}…</span><button class="copy-btn" onclick="cp('${id}')">⧉</button></td>
@@ -756,9 +766,9 @@ async function loadFiles(){
         <td>${(f.size_bytes/1024).toFixed(1)} KB</td>
         <td style="font-size:11px;color:var(--text3)">${new Date(f.created_at).toLocaleString('fr')}</td>
         <td><div class="act-row">
-          <button class="btn btn-ghost btn-xs" title="Ouvrir / télécharger" onclick="openFile('${id}',${f.is_public},'${uid}','${role}')">⬇</button>
-          <button class="btn btn-ghost btn-xs" title="Utiliser cet ID" onclick="fillId('${id}')">🔍</button>
-          <button class="btn btn-danger btn-xs" onclick="delFile('${id}','${uid}','${role}')">🗑️</button>
+          <button class="btn btn-ghost btn-xs" title="Ouvrir / télécharger" onclick="openFile('${id}',${f.is_public},'${uid}','${role}')">↓</button>
+          <button class="btn btn-ghost btn-xs" title="Utiliser cet ID" onclick="fillId('${id}')">›</button>
+          <button class="btn btn-danger btn-xs" onclick="delFile('${id}','${uid}','${role}')">✕</button>
         </div></td>
       </tr>`;
     }
@@ -768,7 +778,7 @@ async function loadFiles(){
         <thead><tr><th>Fichier</th><th>Dossier</th><th>Catégorie</th><th>MIME</th><th>Taille</th><th>Uploadé le</th><th>Actions</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>`;
-  }catch(e){ document.getElementById('filesOut').innerHTML=`<div class="alert alert-err"><span class="ai">❌</span>${e.message}</div>`; }
+  }catch(e){ document.getElementById('filesOut').innerHTML=`<div class="alert alert-err"><span class="ai"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>${e.message}</div>`; }
 }
 
 async function delFile(id, uid, role){
@@ -795,14 +805,14 @@ async function testAccess(){
   const r=await fetch(url,{method,headers:h(uid,role)}).catch(e=>({ok:false,status:0,json:async()=>({error:e.message})}));
   let d; try{d=await r.json();}catch{d={status:r.status,content_type:r.headers?.get('content-type')};}
   showR('acResp',r.status,d);
-  toast(`${r.status} ${r.ok?'✅':'❌'}`,r.ok?'ok':'err');
+  toast(`${r.status} ${r.ok?'✓':'✗'}`,r.ok?'ok':'err');
 }
 async function testNoAuth(){
   const id=document.getElementById('acId').value; if(!id){toast('Entrez un File ID','err');return;}
   const r=await fetch(`${C.url}/v1/files/${id}`).catch(e=>({ok:false,status:0,json:async()=>({error:e.message})}));
   const d=await r.json().catch(()=>({}));
   showR('acResp',r.status,{test:'Sans authentification — attendu 401',...d});
-  toast(r.status===401?'401 — auth requise ✅':`Status ${r.status} — attendu 401`,r.status===401?'ok':'err');
+  toast(r.status===401?'401 — auth requise ✓':`Status ${r.status} — attendu 401`,r.status===401?'ok':'err');
 }
 
 // ══════════════════════════════════════════
@@ -823,8 +833,8 @@ async function getSignedUrl(){
 async function testSigned(){
   const url=document.getElementById('sgUrl').value; if(!url){toast('Entrez une URL signée','err');return;}
   const r=await fetch(url).catch(e=>({ok:false,status:0,headers:new Headers()}));
-  showR('sgTestResp',r.status,{status:r.status,ok:r.ok,résultat:r.ok?'✅ Accès autorisé':'❌ Accès refusé'},r.ok?'ok':'err');
-  toast(r.ok?'Accès accordé ✅':'Accès refusé ❌',r.ok?'ok':'err');
+  showR('sgTestResp',r.status,{status:r.status,ok:r.ok,résultat:r.ok?'✓ Accès autorisé':'✗ Accès refusé'},r.ok?'ok':'err');
+  toast(r.ok?'Accès accordé ✓':'Accès refusé ✗',r.ok?'ok':'err');
 }
 async function testTampered(){
   const url=document.getElementById('sgUrl').value; if(!url){toast('Générez d\'abord une URL','err');return;}
@@ -832,8 +842,8 @@ async function testTampered(){
   const r=await fetch(t).catch(e=>({status:0}));
   const d=await r.json?.()?.catch?.(()=>({})) || {};
   const ok=r.status===403;
-  showR('sgTestResp',r.status,{test:'URL falsifiée',résultat:ok?'✅ Rejeté (403) — HMAC actif':'❌ Accepté ! Vérifier config HMAC',...d},ok?'ok':'err');
-  toast(ok?'HMAC actif — falsification rejetée ✅':'Problème : URL falsifiée acceptée ❌',ok?'ok':'err');
+  showR('sgTestResp',r.status,{test:'URL falsifiée',résultat:ok?'✓ Rejeté (403) — HMAC actif':'✗ Accepté ! Vérifier config HMAC',...d},ok?'ok':'err');
+  toast(ok?'HMAC actif — falsification rejetée ✓':'Problème : URL falsifiée acceptée ✗',ok?'ok':'err');
 }
 
 // ══════════════════════════════════════════
@@ -841,7 +851,7 @@ async function testTampered(){
 // ══════════════════════════════════════════
 const BLOCS = [
   {
-    id:'b1', label:'Bloc 1 — Infrastructure & connectivité', priority:'🔴',
+    id:'b1', label:'Bloc 1 — Infrastructure & connectivité', priority:'●',
     tests:[
       { id:'1.1', name:'Liveness probe', method:'GET', ep:'/v1/ping', expected:'200 — {"pong":true,"version":"1.0.0"}',
         fn: async()=>{ const r=await get('/v1/ping'); assertStatus(r,200); const d=await r.json(); assert(d.pong===true,'pong doit être true'); return `Pong OK — version ${d.version}`; }},
@@ -860,7 +870,7 @@ const BLOCS = [
     ]
   },
   {
-    id:'b2', label:'Bloc 2 — Authentification', priority:'🔴',
+    id:'b2', label:'Bloc 2 — Authentification', priority:'●',
     tests:[
       { id:'2.1', name:'Sans API Key → 401', method:'GET', ep:'/v1/files', expected:'401 MISSING_API_KEY',
         fn: async()=>{ const r=await fetch(`${C.url}/v1/files`); assertStatus(r,401); const d=await r.json(); assert(d.code==='MISSING_API_KEY'||d.detail?.includes('Missing')||r.status===401,`code: ${d.code}`); return `401 — auth requise confirmée`; }},
@@ -874,121 +884,121 @@ const BLOCS = [
     ]
   },
   {
-    id:'b3a', label:'Bloc 3A — Uploads valides', priority:'🔴',
+    id:'b3a', label:'Bloc 3A — Uploads valides', priority:'●',
     tests:[
       { id:'3A.1', name:'JPEG avatar → 201 + URL publique', method:'POST', ep:'/v1/files [avatars]', expected:'201, url présente, public: true',
-        fn: async()=>{ const d=await upload('avatars'); assert(d.url,`url=null pour avatar`); assert(d.public===true||d.url,'public doit être true'); return `✅ file_id ${d.file_id?.substring(0,8)} — url: ${d.url?.substring(0,40)}…`; }},
+        fn: async()=>{ const d=await upload('avatars'); assert(d.url,`url=null pour avatar`); assert(d.public===true||d.url,'public doit être true'); return `✓ file_id ${d.file_id?.substring(0,8)} — url: ${d.url?.substring(0,40)}…`; }},
       { id:'3A.2', name:'JPEG KYC → 201 + url: null', method:'POST', ep:'/v1/files [kyc]', expected:'201, url: null, public: false',
-        fn: async()=>{ const d=await upload('kyc'); assert(d.url===null||d.url===undefined,`url non-null pour KYC: ${d.url}`); return `✅ file_id ${d.file_id?.substring(0,8)} — url=null confirmé`; }},
+        fn: async()=>{ const d=await upload('kyc'); assert(d.url===null||d.url===undefined,`url non-null pour KYC: ${d.url}`); return `✓ file_id ${d.file_id?.substring(0,8)} — url=null confirmé`; }},
       { id:'3A.3', name:'JPEG reçu → 201 + url: null', method:'POST', ep:'/v1/files [receipts]', expected:'201, url: null',
-        fn: async()=>{ const d=await upload('receipts'); assert(!d.url,`url non-null pour reçu: ${d.url}`); return `✅ file_id ${d.file_id?.substring(0,8)} — url=null confirmé`; }},
+        fn: async()=>{ const d=await upload('receipts'); assert(!d.url,`url non-null pour reçu: ${d.url}`); return `✓ file_id ${d.file_id?.substring(0,8)} — url=null confirmé`; }},
       { id:'3A.4', name:'File ID est un UUID v4', method:'POST', ep:'/v1/files', expected:'file_id format UUID (36 chars)',
         fn: async()=>{ const d=await upload('avatars'); const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i; assert(uuid.test(d.file_id),`file_id n'est pas un UUID v4: ${d.file_id}`); return `UUID v4 valide: ${d.file_id}`; }},
       { id:'3A.5', name:'Checksum SHA-256 valide (64 hex)', method:'POST', ep:'/v1/files', expected:'checksum = 64 chars hexadécimaux',
         fn: async()=>{ const d=await upload('avatars'); assert(/^[0-9a-f]{64}$/.test(d.checksum),`checksum invalide: ${d.checksum}`); return `Checksum OK: ${d.checksum?.substring(0,16)}…`; }},
       { id:'3A.6', name:'Nom client neutralisé → UUID serveur', method:'POST', ep:'/v1/files', expected:'file_id UUID ≠ nom original client',
         fn: async()=>{ const blob=await mkJpeg(); const fd=new FormData(); fd.append('file',new File([blob],'../../malicious.jpg',{type:'image/jpeg'})); fd.append('category','avatars');
-          const r=await fetch(`${C.url}/v1/files`,{method:'POST',headers:h(),body:fd}); assertStatus(r,201); const d=await r.json(); assert(!d.file_id.includes('malicious'),`file_id contient le nom client`); return `✅ Nom neutralisé — file_id: ${d.file_id?.substring(0,8)}`; }},
+          const r=await fetch(`${C.url}/v1/files`,{method:'POST',headers:h(),body:fd}); assertStatus(r,201); const d=await r.json(); assert(!d.file_id.includes('malicious'),`file_id contient le nom client`); return `✓ Nom neutralisé — file_id: ${d.file_id?.substring(0,8)}`; }},
     ]
   },
   {
-    id:'b3b', label:'Bloc 3B — Uploads invalides (sécurité)', priority:'🔴',
+    id:'b3b', label:'Bloc 3B — Uploads invalides (sécurité)', priority:'●',
     tests:[
       { id:'3B.1', name:'Fichier vide → 400 EMPTY_FILE', method:'POST', ep:'/v1/files', expected:'400',
-        fn: async()=>{ const r=await uploadRaw(new Uint8Array(0),'empty.jpg','image/jpeg','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✅ Rejeté — ${r.status}`; }},
+        fn: async()=>{ const r=await uploadRaw(new Uint8Array(0),'empty.jpg','image/jpeg','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✓ Rejeté — ${r.status}`; }},
       { id:'3B.2', name:'Exécutable Windows (MZ) → 400', method:'POST', ep:'/v1/files', expected:'400 DANGEROUS_FILE',
-        fn: async()=>{ const r=await uploadRaw(new Uint8Array([0x4D,0x5A,...Array(60).fill(0)]),'virus.exe','application/octet-stream','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✅ Exécutable MZ rejeté — ${r.status}`; }},
+        fn: async()=>{ const r=await uploadRaw(new Uint8Array([0x4D,0x5A,...Array(60).fill(0)]),'virus.exe','application/octet-stream','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✓ Exécutable MZ rejeté — ${r.status}`; }},
       { id:'3B.3', name:'Exécutable Linux (ELF) → 400', method:'POST', ep:'/v1/files', expected:'400 DANGEROUS_FILE',
-        fn: async()=>{ const r=await uploadRaw(new Uint8Array([0x7F,0x45,0x4C,0x46,...Array(60).fill(0)]),'hack.elf','application/octet-stream','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✅ ELF rejeté — ${r.status}`; }},
+        fn: async()=>{ const r=await uploadRaw(new Uint8Array([0x7F,0x45,0x4C,0x46,...Array(60).fill(0)]),'hack.elf','application/octet-stream','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✓ ELF rejeté — ${r.status}`; }},
       { id:'3B.4', name:'Script shell (#!) → 400', method:'POST', ep:'/v1/files', expected:'400 DANGEROUS_FILE',
-        fn: async()=>{ const r=await uploadRaw(new TextEncoder().encode('#!/bin/bash\nrm -rf /\n'),'hack.sh','text/plain','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✅ Script shell rejeté — ${r.status}`; }},
+        fn: async()=>{ const r=await uploadRaw(new TextEncoder().encode('#!/bin/bash\nrm -rf /\n'),'hack.sh','text/plain','avatars'); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✓ Script shell rejeté — ${r.status}`; }},
       { id:'3B.5', name:'Fichier trop grand (>5 MB avatars) → 413', method:'POST', ep:'/v1/files', expected:'413 FILE_TOO_LARGE',
-        fn: async()=>{ const r=await uploadRaw(new Uint8Array(6*1024*1024).fill(0x42),'big.jpg','image/jpeg','avatars'); assert([400,413,422].includes(r.status),`attendu 413, obtenu ${r.status}`); return `✅ Fichier trop grand rejeté — ${r.status}`; }},
+        fn: async()=>{ const r=await uploadRaw(new Uint8Array(6*1024*1024).fill(0x42),'big.jpg','image/jpeg','avatars'); assert([400,413,422].includes(r.status),`attendu 413, obtenu ${r.status}`); return `✓ Fichier trop grand rejeté — ${r.status}`; }},
       { id:'3B.6', name:'Catégorie invalide → 400', method:'POST', ep:'/v1/files', expected:'400 INVALID_CATEGORY',
         fn: async()=>{ const blob=await mkJpeg(); const fd=new FormData(); fd.append('file',new File([blob],'t.jpg',{type:'image/jpeg'})); fd.append('category','../../etc/passwd');
-          const r=await fetch(`${C.url}/v1/files`,{method:'POST',headers:h(),body:fd}); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✅ Catégorie invalide rejetée — ${r.status}`; }},
+          const r=await fetch(`${C.url}/v1/files`,{method:'POST',headers:h(),body:fd}); assert([400,422].includes(r.status),`attendu 400, obtenu ${r.status}`); return `✓ Catégorie invalide rejetée — ${r.status}`; }},
     ]
   },
   {
-    id:'b4', label:'Bloc 4 — Contrôle d\'accès', priority:'🔴',
+    id:'b4', label:'Bloc 4 — Contrôle d\'accès', priority:'●',
     tests:[
       { id:'4A.1', name:'Propriétaire → son KYC → 200', method:'GET', ep:'/v1/files/{id}', expected:'200',
-        fn: async()=>{ const d=await upload('kyc','own-user'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h('own-user')}); assertStatus(r,200); return `✅ Propriétaire accède à son KYC`; }},
+        fn: async()=>{ const d=await upload('kyc','own-user'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h('own-user')}); assertStatus(r,200); return `✓ Propriétaire accède à son KYC`; }},
       { id:'4B.1', name:'Autre user → KYC d\'un tiers → 403', method:'GET', ep:'/v1/files/{id}', expected:'403 ACCESS_DENIED',
-        fn: async()=>{ const d=await upload('kyc','own-user-x'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h('other-user-y')}); assertStatus(r,403); return `✅ Accès tiers refusé — 403`; }},
+        fn: async()=>{ const d=await upload('kyc','own-user-x'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h('other-user-y')}); assertStatus(r,403); return `✓ Accès tiers refusé — 403`; }},
       { id:'4A.3', name:'Admin → KYC d\'un tiers → 200', method:'GET', ep:'/v1/files/{id}', expected:'200',
-        fn: async()=>{ const d=await upload('kyc','regular-user'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h('admin-001','admin')}); assertStatus(r,200); return `✅ Admin accède au KYC — 200`; }},
+        fn: async()=>{ const d=await upload('kyc','regular-user'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h('admin-001','admin')}); assertStatus(r,200); return `✓ Admin accède au KYC — 200`; }},
       { id:'4B.3', name:'Sans auth → 401', method:'GET', ep:'/v1/files/{id}', expected:'401 MISSING_API_KEY',
-        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`); assertStatus(r,401); return `✅ Auth requise — 401`; }},
+        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`); assertStatus(r,401); return `✓ Auth requise — 401`; }},
       { id:'4B.4', name:'Liste user → seulement ses fichiers', method:'GET', ep:'/v1/files', expected:'owner_user_id = user courant pour tous',
         fn: async()=>{ await upload('kyc','uid-alice'); await upload('kyc','uid-bob');
           const r=await fetch(`${C.url}/v1/files`,{headers:h('uid-alice')}); const files=await r.json();
-          const foreign=files.filter(f=>f.owner_user_id!=='uid-alice'); assert(foreign.length===0,`Fichiers d'autres users visibles: ${foreign.map(f=>f.owner_user_id)}`); return `✅ ${files.length} fichiers — tous appartiennent à uid-alice`; }},
+          const foreign=files.filter(f=>f.owner_user_id!=='uid-alice'); assert(foreign.length===0,`Fichiers d'autres users visibles: ${foreign.map(f=>f.owner_user_id)}`); return `✓ ${files.length} fichiers — tous appartiennent à uid-alice`; }},
       { id:'4B.5', name:'Non-propriétaire ne peut pas supprimer', method:'DELETE', ep:'/v1/files/{id}', expected:'403',
-        fn: async()=>{ const d=await upload('kyc','del-owner'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h('del-attacker')}); assertStatus(r,403); return `✅ Suppression par tiers refusée — 403`; }},
+        fn: async()=>{ const d=await upload('kyc','del-owner'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h('del-attacker')}); assertStatus(r,403); return `✓ Suppression par tiers refusée — 403`; }},
       { id:'4B.6', name:'File ID inexistant → 404', method:'GET', ep:'/v1/files/{id}', expected:'404 FILE_NOT_FOUND',
-        fn: async()=>{ const r=await fetch(`${C.url}/v1/files/00000000-0000-0000-0000-000000000000`,{headers:h()}); assertStatus(r,404); return `✅ 404 pour ID inexistant`; }},
+        fn: async()=>{ const r=await fetch(`${C.url}/v1/files/00000000-0000-0000-0000-000000000000`,{headers:h()}); assertStatus(r,404); return `✓ 404 pour ID inexistant`; }},
     ]
   },
   {
-    id:'b5', label:'Bloc 5 — Sécurité CRITIQUE 🔴', priority:'🔴',
+    id:'b5', label:'Bloc 5 — Sécurité CRITIQUE ●', priority:'●',
     tests:[
       { id:'5.1', name:'KYC jamais accessible publiquement', method:'GET', ep:'/v1/public/avatars/{kyc_id}', expected:'403 ou 404 — JAMAIS 200',
-        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/public/avatars/${d.file_id}`); assert([403,404].includes(r.status),`🚨 FAILLE : KYC accessible publiquement ! Status: ${r.status}`); return `✅ KYC bloqué publiquement — ${r.status}`; }},
+        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/public/avatars/${d.file_id}`); assert([403,404].includes(r.status),`FAILLE DE SÉCURITÉ : KYC accessible publiquement ! Status: ${r.status}`); return `✓ KYC bloqué publiquement — ${r.status}`; }},
       { id:'5.2', name:'Reçu jamais accessible publiquement', method:'GET', ep:'/v1/public/avatars/{receipt_id}', expected:'403 ou 404 — JAMAIS 200',
-        fn: async()=>{ const d=await upload('receipts'); const r=await fetch(`${C.url}/v1/public/avatars/${d.file_id}`); assert([403,404].includes(r.status),`🚨 FAILLE : Reçu accessible publiquement ! Status: ${r.status}`); return `✅ Reçu bloqué publiquement — ${r.status}`; }},
+        fn: async()=>{ const d=await upload('receipts'); const r=await fetch(`${C.url}/v1/public/avatars/${d.file_id}`); assert([403,404].includes(r.status),`FAILLE DE SÉCURITÉ : Reçu accessible publiquement ! Status: ${r.status}`); return `✓ Reçu bloqué publiquement — ${r.status}`; }},
       { id:'5.3', name:'Réponse KYC sans URL publique', method:'POST', ep:'/v1/files [kyc]', expected:'url: null dans la réponse',
-        fn: async()=>{ const d=await upload('kyc'); assert(!d.url,`🚨 FAILLE : URL publique dans réponse KYC: ${d.url}`); return `✅ url=null confirmé pour KYC`; }},
+        fn: async()=>{ const d=await upload('kyc'); assert(!d.url,`FAILLE DE SÉCURITÉ : URL publique dans réponse KYC: ${d.url}`); return `✓ url=null confirmé pour KYC`; }},
       { id:'5.4', name:'Réponse reçu sans URL publique', method:'POST', ep:'/v1/files [receipts]', expected:'url: null dans la réponse',
-        fn: async()=>{ const d=await upload('receipts'); assert(!d.url,`🚨 FAILLE : URL publique dans réponse reçu: ${d.url}`); return `✅ url=null confirmé pour reçu`; }},
+        fn: async()=>{ const d=await upload('receipts'); assert(!d.url,`FAILLE DE SÉCURITÉ : URL publique dans réponse reçu: ${d.url}`); return `✓ url=null confirmé pour reçu`; }},
       { id:'5.5', name:'Cache-Control no-store sur fichier sensible', method:'GET', ep:'/v1/files/{kyc_id}', expected:'Cache-Control: no-store',
-        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h()}); const cc=r.headers.get('cache-control')||''; assert(cc.includes('no-store')||cc.includes('no-cache'),`Cache-Control manquant: "${cc}"`); return `✅ Cache-Control: ${cc}`; }},
+        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h()}); const cc=r.headers.get('cache-control')||''; assert(cc.includes('no-store')||cc.includes('no-cache'),`Cache-Control manquant: "${cc}"`); return `✓ Cache-Control: ${cc}`; }},
       { id:'5.6', name:'X-Content-Type-Options: nosniff', method:'GET', ep:'/v1/files/{id}', expected:'nosniff sur binaires',
-        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h()}); const xct=r.headers.get('x-content-type-options')||''; assert(xct==='nosniff',`X-Content-Type-Options: "${xct}" — attendu "nosniff"`); return `✅ X-Content-Type-Options: ${xct}`; }},
+        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h()}); const xct=r.headers.get('x-content-type-options')||''; assert(xct==='nosniff',`X-Content-Type-Options: "${xct}" — attendu "nosniff"`); return `✓ X-Content-Type-Options: ${xct}`; }},
     ]
   },
   {
-    id:'b6', label:'Bloc 6 — URLs signées', priority:'🟠',
+    id:'b6', label:'Bloc 6 — URLs signées', priority:'●',
     tests:[
       { id:'6.1', name:'Génération URL signée → 200', method:'GET', ep:'/v1/files/{id}/signed', expected:'200 — signed_url + expires_at',
-        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}/signed`,{headers:h()}); assertStatus(r,200); const s=await r.json(); assert(s.signed_url,'signed_url absent'); return `✅ TTL: ${s.ttl_seconds}s — expires: ${new Date(s.expires_at).toLocaleTimeString('fr')}`; }},
+        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}/signed`,{headers:h()}); assertStatus(r,200); const s=await r.json(); assert(s.signed_url,'signed_url absent'); return `✓ TTL: ${s.ttl_seconds}s — expires: ${new Date(s.expires_at).toLocaleTimeString('fr')}`; }},
       { id:'6.3', name:'Download via URL signée valide → 200', method:'GET', ep:'.../download?expires&sig', expected:'200 — binaire streamé',
         fn: async()=>{ const d=await upload('kyc'); const sg=await(await fetch(`${C.url}/v1/files/${d.file_id}/signed`,{headers:h()})).json();
-          const url=new URL(sg.signed_url); const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?${url.searchParams}`); assertStatus(r,200); return `✅ Download via URL signée — Content-Type: ${r.headers.get('content-type')}`; }},
+          const url=new URL(sg.signed_url); const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?${url.searchParams}`); assertStatus(r,200); return `✓ Download via URL signée — Content-Type: ${r.headers.get('content-type')}`; }},
       { id:'6.4', name:'URL signée expirée → 403', method:'GET', ep:'.../download?expires(passé)', expected:'403',
-        fn: async()=>{ const d=await upload('kyc'); const oldTs=Math.floor(Date.now()/1000)-300; const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?expires=${oldTs}&sig=fakesig`); assertStatus(r,403); return `✅ URL expirée rejetée — 403`; }},
+        fn: async()=>{ const d=await upload('kyc'); const oldTs=Math.floor(Date.now()/1000)-300; const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?expires=${oldTs}&sig=fakesig`); assertStatus(r,403); return `✓ URL expirée rejetée — 403`; }},
       { id:'6.5', name:'Signature falsifiée → 403', method:'GET', ep:'.../download?sig=FAKE', expected:'403',
         fn: async()=>{ const d=await upload('kyc'); const sg=await(await fetch(`${C.url}/v1/files/${d.file_id}/signed`,{headers:h()})).json();
-          const url=new URL(sg.signed_url); const p=new URLSearchParams(url.search); p.set('sig','FAKE_SIGNATURE_000'); const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?${p}`); assertStatus(r,403); return `✅ Signature falsifiée rejetée — 403`; }},
+          const url=new URL(sg.signed_url); const p=new URLSearchParams(url.search); p.set('sig','FAKE_SIGNATURE_000'); const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?${p}`); assertStatus(r,403); return `✓ Signature falsifiée rejetée — 403`; }},
       { id:'6.8', name:'URL signée sans X-API-Key → 200', method:'GET', ep:'.../download (no auth header)', expected:'200 sans header d\'auth',
         fn: async()=>{ const d=await upload('kyc'); const sg=await(await fetch(`${C.url}/v1/files/${d.file_id}/signed`,{headers:h()})).json();
-          const url=new URL(sg.signed_url); const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?${url.searchParams}`); assertStatus(r,200); return `✅ Accès sans auth header accordé via URL signée`; }},
+          const url=new URL(sg.signed_url); const r=await fetch(`${C.url}/v1/files/${d.file_id}/download?${url.searchParams}`); assertStatus(r,200); return `✓ Accès sans auth header accordé via URL signée`; }},
     ]
   },
   {
-    id:'b7', label:'Bloc 7 — Suppression', priority:'🟠',
+    id:'b7', label:'Bloc 7 — Suppression', priority:'●',
     tests:[
       { id:'7.1', name:'Suppression logique par propriétaire → 200', method:'DELETE', ep:'/v1/files/{id}', expected:'200 deleted:true',
-        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h()}); assertStatus(r,200); const res=await r.json(); assert(res.deleted===true||res.file_id===d.file_id,'réponse suppression invalide'); return `✅ Supprimé — file_id: ${d.file_id?.substring(0,8)}`; }},
+        fn: async()=>{ const d=await upload('kyc'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h()}); assertStatus(r,200); const res=await r.json(); assert(res.deleted===true||res.file_id===d.file_id,'réponse suppression invalide'); return `✓ Supprimé — file_id: ${d.file_id?.substring(0,8)}`; }},
       { id:'7.2', name:'Fichier inaccessible après suppression → 404', method:'GET', ep:'/v1/files/{deleted_id}', expected:'404 après DELETE',
-        fn: async()=>{ const d=await upload('kyc'); await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h()}); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h()}); assertStatus(r,404); return `✅ 404 après suppression confirmé`; }},
+        fn: async()=>{ const d=await upload('kyc'); await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h()}); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{headers:h()}); assertStatus(r,404); return `✓ 404 après suppression confirmé`; }},
       { id:'7.3', name:'Admin peut supprimer n\'importe quel fichier', method:'DELETE', ep:'/v1/files/{id}', expected:'200',
-        fn: async()=>{ const d=await upload('kyc','user-to-del'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h('admin-001','admin')}); assertStatus(r,200); return `✅ Admin supprime un fichier d'un autre user`; }},
+        fn: async()=>{ const d=await upload('kyc','user-to-del'); const r=await fetch(`${C.url}/v1/files/${d.file_id}`,{method:'DELETE',headers:h('admin-001','admin')}); assertStatus(r,200); return `✓ Admin supprime un fichier d'un autre user`; }},
     ]
   },
   {
-    id:'b8', label:'Bloc 8 — Contrat d\'API', priority:'🟠',
+    id:'b8', label:'Bloc 8 — Contrat d\'API', priority:'●',
     tests:[
       { id:'8.1', name:'X-Request-ID sur chaque réponse', method:'GET', ep:'/v1/ping', expected:'UUID dans X-Request-ID',
-        fn: async()=>{ const r=await get('/v1/ping'); const rid=r.headers.get('x-request-id'); assert(rid&&rid.length>10,'X-Request-ID absent ou invalide'); return `✅ X-Request-ID: ${rid?.substring(0,18)}…`; }},
+        fn: async()=>{ const r=await get('/v1/ping'); const rid=r.headers.get('x-request-id'); assert(rid&&rid.length>10,'X-Request-ID absent ou invalide'); return `✓ X-Request-ID: ${rid?.substring(0,18)}…`; }},
       { id:'8.3', name:'Propagation X-Request-ID client', method:'GET', ep:'/v1/ping', expected:'ID retourné identique',
-        fn: async()=>{ const myId='my-trace-id-12345'; const r=await fetch(`${C.url}/v1/ping`,{headers:{'X-Request-ID':myId}}); const rid=r.headers.get('x-request-id'); assert(rid===myId,`ID non propagé — envoyé: ${myId}, reçu: ${rid}`); return `✅ X-Request-ID propagé: ${rid}`; }},
+        fn: async()=>{ const myId='my-trace-id-12345'; const r=await fetch(`${C.url}/v1/ping`,{headers:{'X-Request-ID':myId}}); const rid=r.headers.get('x-request-id'); assert(rid===myId,`ID non propagé — envoyé: ${myId}, reçu: ${rid}`); return `✓ X-Request-ID propagé: ${rid}`; }},
       { id:'8.5', name:'Erreur au format standard (success:false + code)', method:'GET', ep:'/v1/files (sans auth)', expected:'{success:false, code, error}',
-        fn: async()=>{ const r=await fetch(`${C.url}/v1/files`); const d=await r.json(); assert(d.success===false||d.detail,'success:false absent'); return `✅ Format erreur: ${JSON.stringify(d).substring(0,60)}…`; }},
+        fn: async()=>{ const r=await fetch(`${C.url}/v1/files`); const d=await r.json(); assert(d.success===false||d.detail,'success:false absent'); return `✓ Format erreur: ${JSON.stringify(d).substring(0,60)}…`; }},
       { id:'8.7', name:'Content-Type application/json', method:'GET', ep:'/health', expected:'Content-Type: application/json',
-        fn: async()=>{ const r=await get('/health'); const ct=r.headers.get('content-type')||''; assert(ct.includes('application/json'),`Content-Type: "${ct}"`); return `✅ Content-Type: ${ct}`; }},
+        fn: async()=>{ const r=await get('/health'); const ct=r.headers.get('content-type')||''; assert(ct.includes('application/json'),`Content-Type: "${ct}"`); return `✓ Content-Type: ${ct}`; }},
       { id:'8.8', name:'Dates en ISO 8601 (created_at)', method:'POST', ep:'/v1/files', expected:'2026-10-08T...',
-        fn: async()=>{ const d=await upload('avatars'); assert(d.file_id,'pas de file_id'); const mr=await fetch(`${C.url}/v1/files/${d.file_id}/meta`,{headers:h()}); const m=await mr.json(); assert(m.created_at&&m.created_at.includes('T'),`created_at invalide: ${m.created_at}`); return `✅ created_at ISO: ${m.created_at}`; }},
+        fn: async()=>{ const d=await upload('avatars'); assert(d.file_id,'pas de file_id'); const mr=await fetch(`${C.url}/v1/files/${d.file_id}/meta`,{headers:h()}); const m=await mr.json(); assert(m.created_at&&m.created_at.includes('T'),`created_at invalide: ${m.created_at}`); return `✓ created_at ISO: ${m.created_at}`; }},
     ]
   },
 ];
@@ -1028,7 +1038,7 @@ function initTestBlocs(){
     for(const t of bloc.tests){
       const mCls = t.method==='GET'?'method-get':t.method==='POST'?'method-post':'method-delete';
       html+=`<div class="ti pending" id="ti-${t.id}">
-        <div class="ti-status">⏺</div>
+        <div class="ti-status">●</div>
         <div class="ti-body">
           <div class="ti-name">
             <span class="method ${mCls}">${t.method}</span>
@@ -1076,11 +1086,11 @@ async function runAllTests(){
 
     try{
       const msg=await t.fn();
-      el.className='ti pass'; el.querySelector('.ti-status').textContent='✅';
+      el.className='ti pass'; el.querySelector('.ti-status').textContent='✓';
       res.textContent=msg;
       passed++;
     }catch(e){
-      el.className='ti fail'; el.querySelector('.ti-status').textContent='❌';
+      el.className='ti fail'; el.querySelector('.ti-status').textContent='✗';
       res.textContent=e.message;
       failed++;
     }
@@ -1089,15 +1099,15 @@ async function runAllTests(){
 
   pbar.style.width='100%';
   document.getElementById('testSummary').style.display='flex';
-  document.getElementById('tsPass').textContent=`✅ ${passed} passés`;
-  document.getElementById('tsFail').textContent=`❌ ${failed} échoués`;
-  document.getElementById('tsSkip').textContent=`⏭ 0 ignorés`;
+  document.getElementById('tsPass').textContent=`✓ ${passed} passés`;
+  document.getElementById('tsFail').textContent=`✗ ${failed} échoués`;
+  document.getElementById('tsSkip').textContent=`» 0 ignorés`;
   document.getElementById('tsFail').style.display=failed?'flex':'none';
 
   testRunning=false;
   document.getElementById('runAllBtn').disabled=false;
-  document.getElementById('runAllBtn').innerHTML='🚀 Lancer tous les tests';
-  toast(failed===0?`✅ ${passed}/${total} tests passés !`:`❌ ${failed} test(s) échoués`,failed===0?'ok':'err');
+  document.getElementById('runAllBtn').innerHTML='» Lancer tous les tests';
+  toast(failed===0?`✓ ${passed}/${total} tests passés !`:`✗ ${failed} test(s) échoués`,failed===0?'ok':'err');
 }
 
 function resetTests(){
@@ -1132,7 +1142,7 @@ async function loadHealth(){
     let html=`<div class="hgrid">
       <div class="hcard"><div class="hl">Statut</div><div class="hv" style="color:${ok?'var(--green)':'var(--orange)'}">${d.status}</div><div class="hs">v${d.version||'1.0.0'} · ${d.env}</div></div>
       <div class="hcard"><div class="hl">Database</div><div class="hv" style="color:${d.db==='ok'?'var(--green)':'var(--red)'};font-size:18px">${d.db}</div><div class="hs">Uptime: ${Math.round(d.uptime_seconds||0)}s</div></div>
-      <div class="hcard"><div class="hl">Disque</div><div class="hv" style="color:${pct>=80?'var(--red)':'var(--green)'}">${pct}%</div><div class="hs">${disk.used_gb||'?'} / ${disk.total_gb||'?'} Go</div><div class="hbar-w"><div class="hbar" style="width:${pct}%;background:${barColor}"></div></div>${pct>=80?'<div style="color:var(--orange);font-size:11px;margin-top:6px;font-weight:600">⚠️ Alerte seuil</div>':''}</div>
+      <div class="hcard"><div class="hl">Disque</div><div class="hv" style="color:${pct>=80?'var(--red)':'var(--green)'}">${pct}%</div><div class="hs">${disk.used_gb||'?'} / ${disk.total_gb||'?'} Go</div><div class="hbar-w"><div class="hbar" style="width:${pct}%;background:${barColor}"></div></div>${pct>=80?'<div style="color:var(--orange);font-size:11px;margin-top:6px;font-weight:600">⚠ Alerte seuil</div>':''}</div>
       <div class="hcard"><div class="hl">Libre</div><div class="hv" style="color:var(--teal)">${disk.free_gb||'?'}<span style="font-size:13px"> Go</span></div><div class="hs">Disponible</div></div>
     </div>`;
     if(Object.keys(cats).length){
@@ -1146,13 +1156,13 @@ async function loadHealth(){
       html+=`<p class="muted sm fw6 mt2" style="text-transform:uppercase;letter-spacing:.8px;margin-bottom:9px">Checks détaillés</p><div class="tbl-wrap"><table><thead><tr><th>Check</th><th>Statut</th><th>Détail</th></tr></thead><tbody>`;
       for(const [k,v] of Object.entries(d.checks)){
         const s=v.status||'?'; const ok2=s==='ok';
-        html+=`<tr><td class="fw6">${k}</td><td><span style="color:${ok2?'var(--green)':'var(--red)'};font-weight:600">${ok2?'✅':s==='missing'?'⚠️':'❌'} ${s}</span></td><td style="font-size:11.5px;color:var(--text3)">${v.detail||v.percent!=null?`${v.percent}%`:''}</td></tr>`;
+        html+=`<tr><td class="fw6">${k}</td><td><span style="color:${ok2?'var(--green)':'var(--red)'};font-weight:600">${ok2?'✓':s==='missing'?'⚠':'✗'} ${s}</span></td><td style="font-size:11.5px;color:var(--text3)">${v.detail||v.percent!=null?`${v.percent}%`:''}</td></tr>`;
       }
       html+='</tbody></table></div>';
     }
     document.getElementById('healthOut').innerHTML=html;
   }catch(e){
-    document.getElementById('healthOut').innerHTML=`<div class="alert alert-err"><span class="ai">❌</span>Impossible de contacter le service : ${e.message}</div>`;
+    document.getElementById('healthOut').innerHTML=`<div class="alert alert-err"><span class="ai"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></span>Impossible de contacter le service : ${e.message}</div>`;
   }
   checkHealth();
 }
@@ -1168,7 +1178,7 @@ function showR(id, status, data, cls){
 }
 function cp(t){ navigator.clipboard.writeText(t); toast('Copié','inf'); }
 function toast(msg, type='inf'){
-  const m={ok:'✅',err:'❌',inf:'ℹ️'};
+  const m={ok:'✓',err:'✗',inf:'i'};
   const div=document.createElement('div'); div.className=`toast ${type}`; div.innerHTML=`<span>${m[type]}</span><span>${msg}</span>`;
   document.getElementById('toasts').appendChild(div);
   setTimeout(()=>{div.style.transition='opacity .3s';div.style.opacity='0';setTimeout(()=>div.remove(),320);},3000);
