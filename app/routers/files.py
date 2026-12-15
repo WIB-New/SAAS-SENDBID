@@ -17,8 +17,9 @@ DELETE /v1/files/{file_id}                    Suppression logique
 """
 import json
 import re
+import secrets
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from app.utils.time import utcnow
 from typing import Optional
 from urllib.parse import quote, urljoin
@@ -1138,6 +1139,85 @@ async def download_via_signed_url(
         details=f"expires={expires}",
     )
     return await _stream_response(stored_file)
+
+
+# ──────────────────────────────────────────────
+#  Liens de partage permanents (/share/{token})
+# ──────────────────────────────────────────────
+@router.post("/{file_id}/share", summary="Créer un lien de partage public")
+async def create_share_link(
+    file_id: str,
+    expires_in_days: Optional[int] = Body(None, ge=1, le=365, embed=True),
+    db: AsyncSession = Depends(get_db),
+    auth: AuthContext = Depends(get_auth_context),
+):
+    stored_file = await _get_file_or_404(db, file_id)
+    _check_access(auth, stored_file)
+
+    expires_at = (datetime.now(timezone.utc) + timedelta(days=expires_in_days)
+                  if expires_in_days else None)
+    link = models.ShareLink(
+        token="shp_" + secrets.token_urlsafe(18),
+        file_id=stored_file.id,
+        client_id=stored_file.client_id,
+        owner_user_id=stored_file.owner_user_id,
+        expires_at=expires_at,
+    )
+    db.add(link)
+    await db.commit()
+    return {
+        "token":      link.token,
+        "share_url":  f"{settings.base_url}/share/{link.token}",
+        "expires_at": link.expires_at,
+        "created_at": link.created_at,
+    }
+
+
+@router.get("/{file_id}/share", summary="Lister les liens de partage d'un fichier")
+async def list_share_links(
+    file_id: str,
+    db: AsyncSession = Depends(get_db),
+    auth: AuthContext = Depends(get_auth_context),
+):
+    stored_file = await _get_file_or_404(db, file_id)
+    _check_access(auth, stored_file)
+    result = await db.execute(
+        select(models.ShareLink)
+        .where(models.ShareLink.file_id == file_id)
+        .order_by(models.ShareLink.created_at.desc())
+    )
+    return [{
+        "id":         l.id,
+        "token":      l.token,
+        "share_url":  f"{settings.base_url}/share/{l.token}",
+        "expires_at": l.expires_at,
+        "is_active":  l.is_active,
+        "downloads":  l.downloads,
+        "created_at": l.created_at,
+    } for l in result.scalars().all()]
+
+
+@router.delete("/{file_id}/share/{share_id}", summary="Révoquer un lien de partage")
+async def revoke_share_link(
+    file_id: str,
+    share_id: str,
+    db: AsyncSession = Depends(get_db),
+    auth: AuthContext = Depends(get_auth_context),
+):
+    stored_file = await _get_file_or_404(db, file_id)
+    _check_access(auth, stored_file)
+    result = await db.execute(
+        select(models.ShareLink).where(
+            models.ShareLink.id == share_id,
+            models.ShareLink.file_id == file_id,
+        )
+    )
+    link = result.scalar_one_or_none()
+    if not link:
+        raise HTTPException(status_code=404, detail="Share link not found")
+    link.is_active = False
+    await db.commit()
+    return {"success": True}
 
 
 # ──────────────────────────────────────────────
