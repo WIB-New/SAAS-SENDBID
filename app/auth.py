@@ -151,19 +151,35 @@ async def get_auth_context(
     x_signature: Optional[str] = Header(None, alias="X-Signature"),
     x_user_id: Optional[str] = Header(None, alias="X-User-Id"),
     x_user_role: Optional[str] = Header(None, alias="X-User-Role"),
+    authorization: Optional[str] = Header(None, alias="Authorization"),
     db: AsyncSession = Depends(get_db),
 ) -> AuthContext:
     """
     FastAPI dependency that validates auth and returns an AuthContext.
 
-    Two modes:
+    Three modes:
     1. Full service-to-service: X-API-Key + X-Timestamp + X-Signature
        The backend passes the end-user identity via X-User-Id / X-User-Role.
        Le rôle "admin"/"kyc_agent" n'est honoré au niveau global que pour la
        clé maître interne ; pour une clé client, il est confiné au tenant.
     2. Simple API key (dev/test only): X-API-Key alone.
+    3. Dashboard session: Authorization Bearer JWT — le titulaire du compte
+       est tenant-admin de son propre client_id.
     """
     if not x_api_key:
+        # Mode dashboard : session JWT du titulaire du compte.
+        if authorization and authorization.startswith("Bearer "):
+            client_id = decode_session_token(authorization[7:])
+            if client_id:
+                result = await db.execute(
+                    select(models.Client).where(models.Client.id == client_id)
+                )
+                client = result.scalar_one_or_none()
+                if client and client.is_active:
+                    return AuthContext(
+                        user_id=client.email, role="admin",
+                        is_service=False, client_id=client.id, plan=client.plan,
+                    )
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Missing X-API-Key header",

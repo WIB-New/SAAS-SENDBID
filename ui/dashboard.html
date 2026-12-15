@@ -351,6 +351,63 @@ button{font-family:inherit;cursor:pointer}
 .sec.on .panel:nth-child(2){animation-delay:.08s}
 .sec.on .panel:nth-child(3){animation-delay:.16s}
 
+/* — fichiers — */
+.ftoolbar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.ftoolbar select,.ftoolbar input[type=text]{padding:10px 13px;border-radius:10px;
+  border:1px solid var(--line2);background:var(--bg2);color:var(--text);font-size:13px;outline:none}
+.fico{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;overflow:hidden;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.fico svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fico img{width:100%;height:100%;object-fit:cover}
+.fname{font-weight:600;font-size:13.5px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmime{font-size:11px;color:var(--t3)}
+.fcell{display:flex;align-items:center;gap:11px;min-width:0}
+.catb{font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:99px;letter-spacing:.04em;white-space:nowrap}
+.catb.pub{background:rgba(5,150,105,.1);color:var(--green)}
+.catb.priv{background:rgba(180,83,9,.1);color:var(--amber)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;
+  font-size:12.5px;color:var(--t3)}
+.pager .bts{display:flex;gap:8px}
+.upzone{border:1.6px dashed var(--line2);border-radius:14px;padding:26px;text-align:center;
+  color:var(--t3);font-size:13px;transition:.25s;cursor:pointer;margin-bottom:18px}
+.upzone:hover,.upzone.over{border-color:var(--blue2);background:rgba(79,70,229,.05);color:var(--t2)}
+.upzone svg{width:26px;height:26px;stroke:var(--blue2);fill:none;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+.upzone b{color:var(--blue2)}
+.upbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+.upbar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+
+/* — webhooks — */
+.wform{display:grid;gap:12px;margin-bottom:22px}
+.wform input{padding:11px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--text);font-size:13.5px;outline:none;font-family:var(--mono)}
+.evchips{display:flex;gap:8px;flex-wrap:wrap}
+.evchip{padding:8px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--bg2);
+  color:var(--t2);font-size:12px;font-weight:600;cursor:pointer;transition:.2s;font-family:var(--mono)}
+.evchip.on{background:rgba(79,70,229,.1);color:var(--blue2);border-color:rgba(79,70,229,.45)}
+.whcard{border:1px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:11px;
+  background:var(--card2);transition:.2s var(--ease)}
+.whcard:hover{border-color:var(--line2);box-shadow:0 8px 22px rgba(15,23,42,.06)}
+.wh-url{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--cyan);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:480px}
+.wh-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px}
+.wh-ev{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;font-family:var(--mono);
+  background:rgba(79,70,229,.08);color:var(--blue2)}
+.wh-deliv{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;font-size:12.5px}
+.wh-deliv .drow{display:flex;gap:12px;align-items:center;padding:7px 4px;border-radius:8px;font-size:12px}
+.wh-deliv .drow:hover{background:rgba(0,0,0,.03)}
+.dok{color:var(--green);font-weight:700}
+.dko{color:var(--red);font-weight:700}
+.dts{color:var(--t3);margin-left:auto;font-family:var(--mono);font-size:11px}
+
+/* — changement de mot de passe (profil) — */
+.pw-sep{border-top:1px solid var(--line);margin:20px 0 14px;padding-top:16px;
+  font-size:13px;font-weight:700}
+.pw-sep span{color:var(--t3);font-weight:500;font-size:11.5px}
+.pw-form{display:grid;gap:10px}
+.pw-form input{padding:11px 14px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--bg2);color:var(--text);font-size:13.5px;outline:none}
+
 /* ════ MOBILE ════ */
 @media(max-width:640px){
   .main{padding:22px 16px}
@@ -407,7 +464,13 @@ button{font-family:inherit;cursor:pointer}
       <div class="cred-val"><code id="pm-since">—</code></div></div>
     <div class="cred-row"><div class="l">Client ID</div>
       <div class="cred-val"><code id="pm-id"></code><button class="copy" onclick="cp('pm-id')">Copier</button></div></div>
-    <button class="btn" style="margin-top:18px" onclick="$('profModal').classList.add('hidden')">Fermer</button>
+    <div class="pw-sep">Changer le mot de passe <span>— min. 8 caractères</span></div>
+    <div class="pw-form">
+      <input type="password" id="pw-cur" placeholder="Mot de passe actuel" autocomplete="current-password">
+      <input type="password" id="pw-new" placeholder="Nouveau mot de passe" autocomplete="new-password">
+      <button class="btn" id="pwBtn" onclick="changePw()">Mettre à jour le mot de passe</button>
+    </div>
+    <button class="mini" style="width:100%;margin-top:14px;padding:11px" onclick="$('profModal').classList.add('hidden')">Fermer</button>
   </div>
 </div>
 
@@ -421,6 +484,9 @@ button{font-family:inherit;cursor:pointer}
     <button class="sb-item on" data-sec="overview" onclick="showSec('overview',this)">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       Vue d'ensemble</button>
+    <button class="sb-item" data-sec="files" onclick="showSec('files',this)">
+      <svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg>
+      Fichiers</button>
     <button class="sb-item" data-sec="keys" onclick="showSec('keys',this)">
       <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg>
       Clés API</button>
@@ -431,6 +497,9 @@ button{font-family:inherit;cursor:pointer}
     <button class="sb-item" data-sec="plan" onclick="showSec('plan',this)">
       <svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9-5.3-3-5.3 3 1.2-5.9L3.4 8.3l6-.7z"/></svg>
       Abonnement</button>
+    <button class="sb-item" data-sec="webhooks" onclick="showSec('webhooks',this)">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      Webhooks</button>
     <a class="sb-item" href="/ui/docs.html">
       <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
       Documentation</a>
@@ -587,6 +656,74 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </div>
 
+    <!-- FILES -->
+    <div class="sec" id="sec-files">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg></span>Mes fichiers <span class="n" id="filesCount"></span></h2>
+
+        <div class="upzone" id="upzone" onclick="$('fileInput').click()">
+          <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          Glissez un fichier ici ou <b>parcourez</b> — catégorie :
+          <select id="upCat" onclick="event.stopPropagation()" style="margin-left:8px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--bg2);font-size:12.5px">
+            <option value="files">Fichiers (générique)</option>
+            <option value="avatars">Avatars (public)</option>
+            <option value="kyc">KYC (privé)</option>
+            <option value="receipts">Reçus (privé)</option>
+          </select>
+          <div class="upbar" id="upbar"><i></i></div>
+        </div>
+        <input type="file" id="fileInput" hidden onchange="uploadPicked(this)">
+
+        <div class="ftoolbar">
+          <select id="fCat" onchange="loadFiles(1)">
+            <option value="">Toutes catégories</option>
+            <option value="avatars">Avatars</option>
+            <option value="kyc">KYC</option>
+            <option value="receipts">Reçus</option>
+            <option value="files">Fichiers</option>
+          </select>
+          <input type="text" id="fQ" placeholder="Rechercher un nom…" onkeydown="if(event.key==='Enter')loadFiles(1)">
+          <button class="mini" onclick="loadFiles(1)">Rechercher</button>
+          <button class="mini" onclick="loadFiles(fPage)">Rafraîchir</button>
+        </div>
+
+        <table class="ktable">
+          <thead><tr><th>Fichier</th><th>Catégorie</th><th>Taille</th><th>Accès</th><th>Uploadé</th><th></th></tr></thead>
+          <tbody id="filesBody"><tr><td colspan="6"><div class="kempty"><b>Chargement…</b></div></td></tr></tbody>
+        </table>
+        <div class="pager">
+          <span id="pagerInfo"></span>
+          <div class="bts">
+            <button class="mini" id="pgPrev" onclick="loadFiles(fPage-1)">← Préc.</button>
+            <button class="mini" id="pgNext" onclick="loadFiles(fPage+1)">Suiv. →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEBHOOKS -->
+    <div class="sec" id="sec-webhooks">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Endpoints webhook <span class="n" id="whCount"></span></h2>
+        <div id="whGate" class="hidden" style="display:flex;align-items:center;gap:14px;padding:16px 18px;
+             border-radius:14px;background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.22);margin-bottom:18px">
+          <svg viewBox="0 0 24 24" style="width:22px;height:22px;stroke:var(--blue2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <div style="font-size:13.5px;color:var(--t2)">Les webhooks sont disponibles à partir du plan <b>Starter</b>.</div>
+          <button class="mini primary" style="margin-left:auto;flex:none" onclick="showSec('plan',document.querySelector('[data-sec=plan]'))">Passer à Starter</button>
+        </div>
+        <div class="wform" id="whFormWrap">
+          <input id="whUrl" placeholder="https://votre-api.com/webhooks/storagehub" spellcheck="false">
+          <div class="evchips">
+            <button class="evchip on" data-ev="file.uploaded" onclick="this.classList.toggle('on')">file.uploaded</button>
+            <button class="evchip on" data-ev="file.deleted" onclick="this.classList.toggle('on')">file.deleted</button>
+          </div>
+          <input id="whSecret" placeholder="Secret HMAC (optionnel — pour vérifier X-StorageHub-Signature)" spellcheck="false">
+          <div><button class="mini primary" id="whBtn" onclick="createWebhook()">+ Enregistrer l'endpoint</button></div>
+        </div>
+        <div id="whList"></div>
+      </div>
+    </div>
+
     <!-- PLAN -->
     <div class="sec" id="sec-plan">
       <div class="panel">
@@ -712,13 +849,17 @@ function openProfile(){
 let CUR_SEC = 'overview', HEALTH_OK = null;
 const SUBS = {
   overview:'Voici l\u2019état de votre stockage aujourd\u2019hui.',
+  files:'Parcourez, uploadez et gérez vos fichiers.',
   keys:'Gérez les accès de vos applications.',
+  webhooks:'Notifications HTTP en temps réel sur vos fichiers.',
   plan:'La capacité qui suit votre croissance.',
   quickstart:'Intégrez l\u2019API en quelques lignes de code.'
 };
 const CTAS = {
   overview:['Générer une clé API','keys'],
+  files:['Uploader un fichier','upload'],
   keys:['Tester l\u2019API','quickstart'],
+  webhooks:['Documentation','docs'],
   plan:['Documentation','docs'],
   quickstart:['Documentation','docs']
 };
@@ -745,11 +886,15 @@ function showSec(sec, el){
   const c = CTAS[sec];
   $('heroCtaTxt').textContent = c[0];
   if(sec==='plan') loadPlans();
+  if(sec==='files' && !filesLoaded) loadFiles(1);
+  if(sec==='webhooks' && !whLoaded) loadWebhooks();
 }
-const TITLES = {overview:"Vue d'ensemble",keys:"Clés API",plan:"Abonnement",quickstart:"Quickstart"};
+const TITLES = {overview:"Vue d'ensemble",files:"Mes fichiers",keys:"Clés API",
+  webhooks:"Webhooks",plan:"Abonnement",quickstart:"Quickstart"};
 function heroAction(){
   const d = CTAS[CUR_SEC][1];
   if(d==='docs') location.href='/ui/docs.html';
+  else if(d==='upload') $('fileInput').click();
   else showSec(d, document.querySelector('[data-sec='+d+']'));
 }
 
@@ -883,10 +1028,201 @@ async function loadPlans(){
 }
 async function setPlan(id){
   try{
-    await api('/v1/accounts/plan',{method:'POST',body:JSON.stringify({plan:id})});
-    toast('Plan mis à jour ✓');
-    await loadMe(); loadPlans();
+    if(id==='free'){
+      await api('/v1/accounts/plan',{method:'POST',body:JSON.stringify({plan:id})});
+      toast('Plan mis à jour ✓');
+      await loadMe(); loadPlans();
+    }else{
+      const d = await api('/v1/billing/checkout',{method:'POST',body:JSON.stringify({plan:id})});
+      location.href = d.checkout_url;
+    }
   }catch(e){ toast(e.message,false); }
+}
+
+/* ═══ fichiers ═══ */
+let fPage=1, fPages=1, filesLoaded=false;
+const FICONS = {
+  image:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5-9 9"/></svg>',
+  pdf:'<svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/><path d="M9 14h6M9 17h4"/></svg>',
+  file:'<svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg>'
+};
+function fIcon(f){
+  if((f.mime_type||'').startsWith('image/')) return FICONS.image;
+  if(f.mime_type==='application/pdf') return FICONS.pdf;
+  return FICONS.file;
+}
+async function loadFiles(p){
+  const params = new URLSearchParams({page:Math.max(1,p), limit:10});
+  if($('fCat').value) params.set('category',$('fCat').value);
+  if($('fQ').value.trim()) params.set('q',$('fQ').value.trim());
+  try{
+    const d = await api('/v1/files?'+params);
+    filesLoaded=true; fPage=d.page; fPages=d.pages;
+    $('filesCount').textContent = '— '+d.total+' fichier'+(d.total>1?'s':'');
+    $('pagerInfo').textContent = 'Page '+d.page+' / '+d.pages+' · '+d.total+' élément(s)';
+    $('pgPrev').disabled = d.page<=1; $('pgNext').disabled = d.page>=d.pages;
+    $('filesBody').innerHTML = d.items.map(f=>`<tr>
+      <td><div class="fcell">
+        <div class="fico" id="fi-${f.file_id}">${fIcon(f)}</div>
+        <div style="min-width:0"><div class="fname" title="${esc(f.original_filename||f.file_id)}">${esc(f.original_filename||'Sans nom')}</div>
+        <div class="fmime">${esc(f.mime_type)}${f.folder?' · '+esc(f.folder):''}</div></div>
+      </div></td>
+      <td><span class="catb ${f.is_public?'pub':'priv'}">${esc(f.category)}</span></td>
+      <td>${fmtBytes(f.size_bytes)}</td>
+      <td><span class="catb ${f.is_public?'pub':'priv'}">${f.is_public?'Public':'Privé'}</span></td>
+      <td><span class="kdate">${(f.created_at||'').slice(0,10)}</span></td>
+      <td style="white-space:nowrap">
+        <button class="mini" title="Copier un lien signé" onclick="signFile('${f.file_id}')">Lien</button>
+        <button class="mini" title="Télécharger" onclick="dlFile('${f.file_id}','${esc(f.original_filename||'fichier')}')">↓</button>
+        <button class="mini danger" title="Supprimer" onclick="delFile('${f.file_id}')">Suppr.</button>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="6"><div class="kempty">
+      <svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg>
+      <b>Aucun fichier</b><span>Uploadez votre premier fichier ci-dessus ou via l'API.</span></div></td></tr>`;
+    // Miniatures pour les images
+    d.items.filter(f=>(f.mime_type||'').startsWith('image/')).forEach(f=>loadThumb(f.file_id));
+  }catch(e){ toast(e.message,false); }
+}
+async function loadThumb(fileId){
+  try{
+    const r = await fetch('/v1/files/'+fileId+'/thumbnail',{headers:{Authorization:'Bearer '+TOKEN()}});
+    if(!r.ok) return;
+    const b = await r.blob();
+    const el = document.getElementById('fi-'+fileId);
+    if(el) el.innerHTML = '<img src="'+URL.createObjectURL(b)+'" alt="">';
+  }catch(e){}
+}
+async function uploadPicked(inp){
+  const f = inp.files && inp.files[0]; if(!f) return;
+  await uploadFile(f, $('upCat').value);
+  inp.value='';
+}
+async function uploadFile(f, cat){
+  const fd = new FormData();
+  fd.append('file', f); fd.append('category', cat);
+  const bar=$('upbar'), fill=bar.firstElementChild;
+  bar.style.display='block'; fill.style.width='35%';
+  try{
+    const r = await fetch('/v1/files',{method:'POST',
+      headers:{Authorization:'Bearer '+TOKEN()}, body:fd});
+    const d = await r.json().catch(()=>({}));
+    fill.style.width='100%';
+    if(!r.ok) throw new Error(d.detail||d.error||('HTTP '+r.status));
+    toast('Fichier uploadé ✓');
+    setTimeout(()=>{bar.style.display='none';fill.style.width='0'},900);
+    loadFiles(1); loadMe();
+  }catch(e){
+    toast(e.message,false);
+    bar.style.display='none'; fill.style.width='0';
+  }
+}
+async function signFile(id){
+  try{
+    const d = await api('/v1/files/'+id+'/signed');
+    const url = d.signed_url.startsWith('http') ? d.signed_url : location.origin+d.signed_url;
+    navigator.clipboard.writeText(url);
+    toast('Lien signé copié — valide '+d.ttl_seconds+' s');
+  }catch(e){ toast(e.message,false); }
+}
+async function dlFile(id, name){
+  try{
+    const r = await fetch('/v1/files/'+id,{headers:{Authorization:'Bearer '+TOKEN()}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const b = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = name||'fichier'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  }catch(e){ toast(e.message,false); }
+}
+async function delFile(id){
+  if(!confirm('Supprimer définitivement ce fichier ?')) return;
+  try{
+    await api('/v1/files/'+id,{method:'DELETE'});
+    toast('Fichier supprimé');
+    loadFiles(fPage); loadMe();
+  }catch(e){ toast(e.message,false); }
+}
+
+/* ═══ webhooks ═══ */
+let whLoaded=false;
+async function loadWebhooks(){
+  const allowed = ME && ME.plan_details && ME.plan_details.webhooks !== false;
+  $('whGate').classList.toggle('hidden', allowed);
+  $('whFormWrap').style.display = allowed ? '' : 'none';
+  if(!allowed){ $('whCount').textContent=''; $('whList').innerHTML=''; whLoaded=true; return; }
+  try{
+    const list = await api('/v1/webhooks');
+    whLoaded=true;
+    $('whCount').textContent = '— '+list.length+' endpoint'+(list.length>1?'s':'');
+    $('whList').innerHTML = list.map(w=>`
+      <div class="whcard">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="wh-url" title="${esc(w.url)}">${esc(w.url)}</div>
+          <span class="st ${w.is_active?'on':'off'}" style="margin-left:auto">${w.is_active?'Actif':'Inactif'}</span>
+        </div>
+        <div class="wh-meta">
+          ${(w.events||'*').split(',').map(e=>`<span class="wh-ev">${esc(e.trim())}</span>`).join('')}
+          <span class="kdate">${(w.created_at||'').slice(0,10)}</span>
+          <span style="margin-left:auto;display:flex;gap:8px">
+            <button class="mini" onclick="toggleDeliv('${w.id}')">Livraisons</button>
+            <button class="mini danger" onclick="delWebhook('${w.id}')">Supprimer</button>
+          </span>
+        </div>
+        <div class="wh-deliv hidden" id="dv-${w.id}"></div>
+      </div>`).join('') || `<div class="kempty">
+      <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <b>Aucun endpoint</b><span>Enregistrez une URL pour recevoir les événements file.uploaded / file.deleted.</span></div>`;
+  }catch(e){ toast(e.message,false); }
+}
+async function createWebhook(){
+  const url = $('whUrl').value.trim();
+  if(!url){ toast('Indiquez une URL',false); return; }
+  const evs = [...document.querySelectorAll('.evchip.on')].map(c=>c.dataset.ev);
+  const btn = $('whBtn'); btn.disabled=true;
+  try{
+    await api('/v1/webhooks',{method:'POST',body:JSON.stringify({
+      url, events: evs.length?evs.join(','):'*',
+      secret: $('whSecret').value.trim()||null})});
+    toast('Endpoint enregistré ✓');
+    $('whUrl').value=''; $('whSecret').value='';
+    loadWebhooks();
+  }catch(e){ toast(e.message,false); }
+  btn.disabled=false;
+}
+async function delWebhook(id){
+  if(!confirm('Supprimer cet endpoint webhook ?')) return;
+  try{
+    await api('/v1/webhooks/'+id,{method:'DELETE'});
+    toast('Endpoint supprimé'); loadWebhooks();
+  }catch(e){ toast(e.message,false); }
+}
+async function toggleDeliv(id){
+  const box = $('dv-'+id);
+  if(!box.classList.contains('hidden')){ box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+  box.innerHTML = '<span style="color:var(--t3)">Chargement…</span>';
+  try{
+    const list = await api('/v1/webhooks/'+id+'/deliveries');
+    box.innerHTML = list.map(d=>`<div class="drow">
+      <span class="${d.success?'dok':'dko'}">${d.success?'✓':'✗'}</span>
+      <span class="wh-ev">${esc(d.event)}</span>
+      <span>${d.response_status||'—'}</span>
+      ${d.error?`<span style="color:var(--red);font-size:11px">${esc(d.error).slice(0,60)}</span>`:''}
+      <span class="dts">${(d.attempted_at||'').replace('T',' ').slice(0,19)}</span>
+    </div>`).join('') || '<span style="color:var(--t3)">Aucune livraison pour l\u2019instant.</span>';
+  }catch(e){ box.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'</span>'; }
+}
+
+/* ═══ changement de mot de passe ═══ */
+async function changePw(){
+  const btn=$('pwBtn'); btn.disabled=true;
+  try{
+    await api('/v1/accounts/password',{method:'POST',body:JSON.stringify({
+      current_password:$('pw-cur').value, new_password:$('pw-new').value})});
+    toast('Mot de passe mis à jour ✓');
+    $('pw-cur').value=''; $('pw-new').value='';
+  }catch(e){ toast(e.message,false); }
+  btn.disabled=false;
 }
 
 /* ═══ santé du service ═══ */
@@ -913,6 +1249,21 @@ async function boot(){
   $('whoDate').textContent = new Date().toLocaleDateString('fr-FR',
     {weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('dashView').classList.remove('hidden');
+
+  // Retour Stripe Checkout
+  const bp = new URLSearchParams(location.search).get('billing');
+  if(bp==='success') toast('Paiement confirmé — votre plan se met à jour ✓');
+  else if(bp==='cancel') toast('Paiement annulé', false);
+  if(bp) history.replaceState(null,'',location.pathname);
+
+  // Drag & drop sur la zone d'upload
+  const uz = $('upzone');
+  ['dragover','dragleave','drop'].forEach(ev=>uz.addEventListener(ev, e=>{
+    e.preventDefault();
+    uz.classList.toggle('over', ev==='dragover');
+    if(ev==='drop' && e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0], $('upCat').value);
+  }));
+
   await checkHealth();
   await loadMe(); loadPlans();
 }
