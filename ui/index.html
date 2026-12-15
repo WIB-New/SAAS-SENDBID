@@ -64,6 +64,9 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;background:#ffffffd9;backdro
 
 /* ── HERO */
 .hero{padding:158px 0 90px;position:relative;background:radial-gradient(1000px 480px at 15% -10%,#4f46e50f,transparent),radial-gradient(800px 400px at 90% 10%,#0d94880f,transparent)}
+.hero::before{content:'';position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,#4f46e514,transparent 65%);top:-140px;right:-80px;animation:sh-drift 16s ease-in-out infinite;pointer-events:none}
+.hero::after{content:'';position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,#0d948812,transparent 65%);bottom:-100px;left:-120px;animation:sh-drift 19s ease-in-out infinite reverse;pointer-events:none}
+.hero>*{position:relative}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;position:relative}
 .hero h1{font-size:clamp(2.3rem,4.6vw,3.7rem);line-height:1.13;margin:20px 0 22px}
 .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -181,7 +184,9 @@ section{padding:100px 0}
 
 /* ── CTA / FOOTER */
 .cta{background:#fff;border:1px solid var(--line);border-radius:22px;padding:64px 40px;text-align:center;position:relative;overflow:hidden;box-shadow:0 24px 60px #0f172a10}
-.cta::before{content:'';position:absolute;width:600px;height:300px;background:#4f46e512;filter:blur(90px);top:-100px;left:50%;transform:translateX(-50%)}
+.cta::before{content:'';position:absolute;width:600px;height:300px;background:#4f46e512;filter:blur(90px);top:-100px;left:50%;transform:translateX(-50%);animation:sh-drift 13s ease-in-out infinite}
+.bcell{transition:background .25s}
+.bcell:hover{background:#f8f9ff}
 .cta h2{font-size:clamp(1.7rem,3vw,2.4rem);margin-bottom:14px;position:relative}
 .cta p{color:var(--mut);margin-bottom:32px;position:relative}
 footer{background:#fff;border-top:1px solid var(--line);padding:52px 0 30px;margin-top:100px}
@@ -221,8 +226,8 @@ footer li a:hover{color:var(--ind)}
     <a href="/ui/docs.html">Documentation</a>
   </div>
   <div class="nav-cta">
-    <a class="btn b-gho" href="/ui/dashboard.html">Connexion</a>
-    <a class="btn b-pri" href="/ui/dashboard.html">Commencer</a>
+    <a class="btn b-gho" href="/ui/login.html">Connexion</a>
+    <a class="btn b-pri" href="/ui/register.html">Commencer</a>
     <button class="burger" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
@@ -236,12 +241,12 @@ footer li a:hover{color:var(--ind)}
     <h1 class="sh-fade-up">Le stockage de fichiers <em>sécurisé</em>, conçu pour vos applications</h1>
     <p class="lead sh-fade-up" style="--d:.1s">Une API prête pour la production, accessible depuis vos sites web, applications mobiles et serveurs. Authentification HMAC-SHA256, validation par signature binaire, URLs signées et journalisation complète — inclus d'office.</p>
     <div class="hero-btns sh-fade-up" style="--d:.2s">
-      <a class="btn b-pri" href="/ui/dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Créer un compte gratuit</a>
+      <a class="btn b-pri" href="/ui/register.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Créer un compte gratuit</a>
       <a class="btn b-gho" href="/ui/docs.html">Voir la documentation</a>
     </div>
   </div>
   <div class="hero-visual rv">
-    <div class="hero-img">
+    <div class="hero-img tilt">
       <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1200&q=80" alt="Infrastructure de centre de données" loading="eager" onerror="this.style.display='none'"/>
     </div>
     <div class="hero-card sh-float">
@@ -363,7 +368,7 @@ footer li a:hover{color:var(--ind)}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>URLs signées jusqu'à <b>60 s</b></span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Support communautaire</span></li>
       </ul>
-      <a class="btn b-gho" href="/ui/dashboard.html">Commencer</a>
+      <a class="btn b-gho" href="/ui/register.html">Commencer</a>
     </div>
     <div class="pcard feat rv">
       <div class="pbadge">Populaire</div>
@@ -376,7 +381,7 @@ footer li a:hover{color:var(--ind)}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>URLs signées jusqu'à <b>5 min</b></span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Support prioritaire</span></li>
       </ul>
-      <a class="btn b-pri" href="/ui/dashboard.html">Choisir Pro</a>
+      <a class="btn b-pri" href="/ui/register.html">Choisir Pro</a>
     </div>
     <div class="pcard rv">
       <div class="pname">Business</div>
@@ -388,7 +393,7 @@ footer li a:hover{color:var(--ind)}
         <li><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>URLs signées jusqu'à <b>1 heure</b></span></li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg><span>Support dédié &amp; SLA</span></li>
       </ul>
-      <a class="btn b-gho" href="/ui/dashboard.html">Choisir Business</a>
+      <a class="btn b-gho" href="/ui/register.html">Choisir Business</a>
     </div>
   </div>
 </div></section>
@@ -398,7 +403,7 @@ footer li a:hover{color:var(--ind)}
   <div class="cta rv">
     <h2>Prêt à intégrer ?</h2>
     <p>Créez votre compte et générez vos premières clés API en moins d'une minute.</p>
-    <a class="btn b-pri" href="/ui/dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Créer un compte</a>
+    <a class="btn b-pri" href="/ui/register.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Créer un compte</a>
   </div>
 </div></section>
 
@@ -423,7 +428,7 @@ footer li a:hover{color:var(--ind)}
     </ul></div>
     <div><h5>Compte</h5><ul>
       <li><a href="/ui/dashboard.html">Dashboard</a></li>
-      <li><a href="/ui/dashboard.html">Créer un compte</a></li>
+      <li><a href="/ui/register.html">Créer un compte</a></li>
       <li><a href="/v1/ping">Statut API</a></li>
     </ul></div>
   </div>

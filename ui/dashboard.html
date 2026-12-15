@@ -16,7 +16,7 @@
   --mono:'JetBrains Mono',monospace; --r:16px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);
   min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 code{font-family:var(--mono);font-size:.9em}
@@ -24,57 +24,17 @@ input,select{font-family:inherit}
 button{font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
 
-/* ════ AUTH SCREEN ════ */
-.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative}
-.auth-bg{position:fixed;inset:0;z-index:-1}
-.auth-bg::before{content:'';position:absolute;inset:0;
-  background-image:linear-gradient(rgba(79,70,229,.05) 1px,transparent 1px),
-  linear-gradient(90deg,rgba(79,70,229,.05) 1px,transparent 1px);background-size:60px 60px}
-.ag{position:absolute;border-radius:50%;filter:blur(120px);animation:sh-drift 17s ease-in-out infinite}
-.ag1{width:480px;height:480px;background:#4f46e5;opacity:.14;top:-160px;left:-120px}
-.ag2{width:400px;height:400px;background:#14b8a6;opacity:.12;bottom:-140px;right:-100px;animation-duration:22s;animation-direction:reverse}
-.auth-shell{width:100%;max-width:960px;display:grid;grid-template-columns:1.05fr .95fr;border-radius:24px;
-  overflow:hidden;border:1px solid var(--line2);background:var(--card);box-shadow:0 40px 110px rgba(15,23,42,.22)}
-.auth-side{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:34px 36px;
-  min-height:600px;color:#fff;background:url('/ui/assets/auth-illustration.jpg') center/cover;overflow:hidden}
-.auth-side::before{content:'';position:absolute;inset:0;
-  background:linear-gradient(200deg,rgba(49,46,129,.32),rgba(15,23,42,.5) 55%,rgba(15,23,42,.88))}
-.auth-side>*{position:relative}
-.as-brand{display:inline-flex;background:rgba(255,255,255,.93);backdrop-filter:blur(6px);border-radius:14px;
-  padding:7px 14px;width:max-content;transition:transform .25s}
-.as-brand:hover{transform:scale(1.04)}
-.as-brand img{height:38px;display:block}
-.as-copy h2{font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.22;margin-bottom:12px}
-.as-copy p{font-size:13.5px;color:rgba(255,255,255,.85);line-height:1.65;max-width:330px}
-.auth-card{width:100%;background:var(--card);padding:46px 42px;display:flex;flex-direction:column;justify-content:center}
-.auth-logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;margin-bottom:8px}
-.auth-logo i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--blue),#3730a3)}
-.auth-sub{color:var(--t2);font-size:14px;margin-bottom:28px}
-.tabs{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;
-  padding:4px;margin-bottom:26px}
-.tabs button{flex:1;padding:9px;border:0;border-radius:8px;background:transparent;
-  color:var(--t2);font-weight:600;font-size:13.5px;transition:.2s}
-.tabs button.on{background:var(--card2);color:var(--text);box-shadow:0 2px 8px rgba(15,23,42,.08)}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:12.5px;font-weight:600;color:var(--t2);margin-bottom:7px}
-.field input{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--line2);
-  background:var(--bg2);color:var(--text);font-size:14px;transition:.2s;outline:none}
-.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,70,229,.15)}
-.err{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.3);color:var(--red);
-  padding:11px 14px;border-radius:10px;font-size:13px;margin-bottom:16px}
+/* ════ BOUTON PLEINE LARGEUR (modale) ════ */
 .btn{width:100%;padding:13px;border-radius:11px;border:0;font-weight:700;font-size:14.5px;
   background:linear-gradient(135deg,var(--blue),#3730a3);color:#fff;transition:.2s;
   box-shadow:0 4px 22px rgba(79,70,229,.3)}
 .btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(79,70,229,.4)}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
-.btn.ghost{background:var(--card2);border:1px solid var(--line2);box-shadow:none}
-.auth-foot{text-align:center;margin-top:22px;font-size:13px;color:var(--t3)}
-.auth-foot a{color:var(--blue2);font-weight:600}
 
 /* ════ CREDENTIALS MODAL ════ */
 .modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);
   display:grid;place-items:center;z-index:200;padding:20px}
+.modal-ov:not(.hidden){animation:sh-fade-in .3s ease both}
 .modal{max-width:520px;width:100%;background:var(--card);border:1px solid var(--line2);
   border-radius:20px;padding:34px;box-shadow:0 40px 100px rgba(15,23,42,.25)}
 .modal-ov:not(.hidden) .modal{animation:sh-pop .45s cubic-bezier(.16,1,.3,1) both}
@@ -92,46 +52,108 @@ button{font-family:inherit;cursor:pointer}
 
 /* ════ DASHBOARD LAYOUT ════ */
 .dash{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
-@media(max-width:880px){.dash{grid-template-columns:1fr}.sidebar{position:static!important;
-  flex-direction:row!important;overflow-x:auto;border-right:0!important;border-bottom:1px solid var(--line)}}
+@media(max-width:880px){.dash{grid-template-columns:1fr}
+.sidebar{position:static!important;height:auto!important;flex-direction:row!important;
+  align-items:center;overflow-x:auto;border-right:0!important;
+  border-bottom:1px solid var(--line);padding:12px 14px}
+.sidebar .sb-label,.sidebar .sb-foot{display:none}
+.sidebar .sb-brand{margin-bottom:0;padding:0 8px 0 0;animation:none}
+.sidebar .sb-brand img{height:32px!important}
+.sidebar .sb-item{width:auto;flex:none;animation:none}
+.sidebar .sb-item.on{box-shadow:none}}
 .sidebar{background:var(--bg2);border-right:1px solid var(--line);padding:26px 18px;
-  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;z-index:10}
 .sb-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;
-  padding:0 10px;margin-bottom:26px}
-.sb-brand i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--blue),#3730a3)}
+  padding:0 10px;margin-bottom:18px;animation:sh-fade-up .5s var(--ease) both}
+.sb-brand img{transition:transform .3s var(--ease)}
+.sb-brand:hover img{transform:scale(1.05)}
+.sb-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--t3);
+  font-weight:700;padding:0 12px;margin:8px 0 8px;animation:sh-fade-up .5s var(--ease) .1s both}
 .sb-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;
   font-size:13.5px;font-weight:500;color:var(--t2);cursor:pointer;border:0;background:none;
-  width:100%;text-align:left;transition:.18s;white-space:nowrap}
-.sb-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+  width:100%;text-align:left;transition:.18s;white-space:nowrap;position:relative;
+  animation:sh-fade-up .5s var(--ease) both}
+.sidebar .sb-item:nth-child(3){animation-delay:.06s}
+.sidebar .sb-item:nth-child(4){animation-delay:.12s}
+.sidebar .sb-item:nth-child(5){animation-delay:.18s}
+.sidebar .sb-item:nth-child(6){animation-delay:.24s}
+.sidebar .sb-item:nth-child(7){animation-delay:.3s}
+.sb-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;
+  transition:transform .24s var(--ease)}
 .sb-item:hover{color:var(--text);background:var(--card)}
-.sb-item.on{color:var(--text);background:rgba(79,70,229,.1)}
+.sb-item:hover svg{transform:scale(1.16) rotate(-5deg)}
+.sb-item.on{color:var(--text);background:linear-gradient(90deg,rgba(79,70,229,.13),rgba(79,70,229,.04));
+  font-weight:700}
 .sb-item.on svg{stroke:var(--blue2)}
-.sb-foot{margin-top:auto;padding:12px;border-top:1px solid var(--line);font-size:12px;color:var(--t3)}
+.sb-foot{margin-top:auto;padding:14px 6px 4px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;animation:sh-fade-up .5s var(--ease) .36s both}
+.sb-foot .ava{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),#0d9488);color:#fff;font-weight:800;font-size:14px}
+.sb-foot .em{font-size:12px;font-weight:600;color:var(--t2);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap}
+.sb-foot .ver{font-size:10.5px;color:var(--t3)}
 
-.main{padding:34px 40px;max-width:1100px}
+.main{padding:34px 40px;max-width:1100px;position:relative}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;
+  animation:sh-drift 18s ease-in-out infinite}
+.orb1{width:420px;height:420px;background:#6366f1;opacity:.07;top:-150px;right:-90px}
+.orb2{width:340px;height:340px;background:#14b8a6;opacity:.06;bottom:-130px;left:190px;
+  animation-duration:23s;animation-direction:reverse}
+.main>.topbar,.main>.sec{position:relative;z-index:1}
 .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px;flex-wrap:wrap;gap:14px}
-.topbar h1{font-size:24px;font-weight:800;letter-spacing:-.02em}
-.topbar .who{font-size:13px;color:var(--t2)}
+.topbar h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.topbar h1.swap{animation:sh-fade-up .4s var(--ease) both}
+.topbar .who{font-size:13px;color:var(--t2);margin-top:3px}
+.topbar .who-date{font-size:11.5px;color:var(--t3);margin-top:2px;text-transform:capitalize}
+.hlth{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--t2);
+  padding:7px 13px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.hlth i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none;
+  animation:sh-pulse-dot 2.4s ease-out infinite}
+.hlth.bad{color:var(--amber);border-color:rgba(180,83,9,.3);background:rgba(180,83,9,.07)}
+.hlth.bad i{background:var(--amber);animation:none}
 .plan-chip{font-size:11.5px;font-weight:700;padding:5px 13px;border-radius:99px;
   background:rgba(79,70,229,.1);color:var(--blue2);border:1px solid rgba(79,70,229,.3);
   text-transform:uppercase;letter-spacing:.06em}
 
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:28px;margin-bottom:22px}
+.panel:hover{box-shadow:0 14px 40px rgba(15,23,42,.07)}
 .panel h2{font-size:16.5px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
 .panel h2 .n{font-size:12px;color:var(--t3);font-weight:500}
+.panel h2 .pi{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.panel h2 .pi svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round}
 
 /* usage */
 .ugrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px}
 @media(max-width:700px){.ugrid{grid-template-columns:1fr}}
-.ucard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ucard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:18px;
+  position:relative;overflow:hidden}
+.ucard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad);opacity:0;transition:.3s}
+.ucard:hover::before{opacity:1}
+.ucard .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:12px;
+  background:rgba(79,70,229,.09);color:var(--blue2)}
+.ucard .ic.t{background:rgba(13,148,136,.1);color:#0d9488}
+.ucard .ic.a{background:rgba(180,83,9,.1);color:var(--amber)}
+.ucard .ic.v{background:rgba(124,58,237,.1);color:#7c3aed}
+.ucard .ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--ease)}
+.ucard:hover .ic svg{transform:scale(1.15)}
 .ucard .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);font-weight:700;margin-bottom:6px}
 .ucard .v{font-size:22px;font-weight:800}
 .ucard .v small{font-size:12px;color:var(--t3);font-weight:500}
+.ucard .v .skel{display:inline-block;width:76px;height:22px;border-radius:7px;vertical-align:-3px;
+  background:linear-gradient(90deg,#e2e9f4 25%,#eef2fb 50%,#e2e9f4 75%);background-size:200% 100%;
+  animation:sh-shimmer 1.3s linear infinite}
 .ubar{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:16px}
 .ubar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));
-  border-radius:99px;transition:width .6s}
+  border-radius:99px;transition:width .9s cubic-bezier(.16,1,.3,1),background .4s;position:relative;overflow:hidden}
+.ubar i.warn{background:linear-gradient(90deg,#d97706,#b45309)}
+.ubar i.crit{background:linear-gradient(90deg,#ef4444,#dc2626)}
+.ubar i::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:sh-shimmer 2s linear infinite}
 .ubar-note{display:flex;justify-content:space-between;font-size:12px;color:var(--t3);margin-top:8px}
 
 /* keys table */
@@ -161,8 +183,16 @@ button{font-family:inherit;cursor:pointer}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 @media(max-width:800px){.plans{grid-template-columns:1fr}}
 .pcard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:24px;
-  position:relative;transition:.2s}
-.pcard.cur{border-color:var(--blue);background:rgba(79,70,229,.06)}
+  position:relative;transition:.2s;overflow:hidden;
+  animation:sh-fade-up .5s var(--ease) both}
+.plans .pcard:nth-child(2){animation-delay:.09s}
+.plans .pcard:nth-child(3){animation-delay:.18s}
+.plans .pcard:nth-child(n+4){animation-delay:.26s}
+.pcard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--grad);transform:scaleX(0);transform-origin:left;transition:.35s var(--ease)}
+.pcard:hover::before{transform:scaleX(1)}
+.pcard.cur{border-color:transparent;background:rgba(79,70,229,.05);
+  box-shadow:0 0 0 2px var(--blue),0 18px 44px rgba(79,70,229,.14)}
 .pcard .pn{font-size:14px;font-weight:700;color:var(--blue2)}
 .pcard .pp{font-size:32px;font-weight:900;margin:8px 0 14px}
 .pcard .pp small{font-size:13px;color:var(--t3);font-weight:500}
@@ -170,16 +200,38 @@ button{font-family:inherit;cursor:pointer}
 .pcard li{font-size:12.8px;color:var(--t2);display:flex;gap:8px}
 .pcard li::before{content:'✓';color:var(--green);font-weight:700}
 .cur-tag{position:absolute;top:14px;right:14px;font-size:10px;font-weight:800;color:var(--blue2);
-  background:rgba(79,70,229,.1);padding:4px 10px;border-radius:99px;letter-spacing:.06em}
+  background:rgba(79,70,229,.1);padding:4px 10px;border-radius:99px;letter-spacing:.06em;
+  animation:sh-glow 2.6s ease-in-out infinite}
 
-/* quickstart */
-.qs{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:18px;
-  font-family:var(--mono);font-size:12.3px;line-height:1.85;overflow-x:auto;color:#e2e8f0;white-space:pre}
-.qs .c{color:var(--t3)}.qs .s{color:var(--amber)}.qs .b{color:var(--blue2)}.qs .g{color:var(--green)}
+/* quickstart — blocs façon terminal */
+.qswrap{border-radius:14px;overflow:hidden;border:1px solid #1e293b;background:#0f172a;
+  box-shadow:0 16px 44px rgba(15,23,42,.18);transition:transform .3s var(--ease),box-shadow .3s}
+.qswrap:hover{transform:translateY(-3px);box-shadow:0 22px 54px rgba(15,23,42,.24)}
+.qshead{display:flex;align-items:center;gap:7px;padding:10px 16px;background:#152039;
+  border-bottom:1px solid #1e293b}
+.qshead i{width:10px;height:10px;border-radius:50%}
+.qshead i:nth-child(1){background:#f87171}.qshead i:nth-child(2){background:#fbbf24}
+.qshead i:nth-child(3){background:#34d399}
+.qshead span{margin-left:8px;font-size:11.5px;color:#64748b;font-family:var(--mono)}
+.qcopy{margin-left:auto;font-size:11px;font-weight:600;color:#94a3b8;background:transparent;
+  border:1px solid #334155;padding:4px 11px;border-radius:7px;cursor:pointer;transition:.2s}
+.qcopy:hover{color:#e2e8f0;border-color:#6366f1}
+.qs{padding:18px;font-family:var(--mono);font-size:12.3px;line-height:1.85;overflow-x:auto;
+  color:#e2e8f0;white-space:pre}
+.qs .c{color:#64748b}.qs .s{color:#fbbf24}.qs .b{color:#818cf8}.qs .g{color:#34d399}
+
+/* état vide clés */
+.kempty{padding:38px 12px;text-align:center;color:var(--t3)}
+.kempty svg{width:30px;height:30px;stroke:#a9b8cf;fill:none;stroke-width:1.6;stroke-linecap:round;
+  stroke-linejoin:round;margin-bottom:10px}
+.kempty b{display:block;color:var(--t2);font-size:14px;margin-bottom:4px}
+.kempty span{font-size:12.5px}
 
 .toast{position:fixed;bottom:26px;right:26px;background:var(--card2);border:1px solid var(--line2);
   padding:14px 20px;border-radius:12px;font-size:13.5px;font-weight:600;z-index:300;
-  box-shadow:0 16px 50px rgba(15,23,42,.18);animation:sl .3s}
+  box-shadow:0 16px 50px rgba(15,23,42,.18);animation:sl .3s;
+  display:flex;align-items:center;gap:9px}
+.toast::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .toast.ok{border-color:rgba(5,150,105,.4);color:var(--green)}
 .toast.bad{border-color:rgba(220,38,38,.4);color:var(--red)}
 @keyframes sl{from{transform:translateY(16px);opacity:0}}
@@ -201,10 +253,6 @@ button{font-family:inherit;cursor:pointer}
   .kform .mini{width:100%}
   .modal{padding:24px 20px}
   .toast{left:16px;right:16px;bottom:16px}
-  .auth-shell{grid-template-columns:1fr;max-width:440px}
-  .auth-side{min-height:0;padding:20px 24px}
-  .as-copy{display:none}
-  .auth-card{padding:32px 24px}
 }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -214,54 +262,6 @@ button{font-family:inherit;cursor:pointer}
 <script src="/ui/assets/ui.js" defer></script>
 </head>
 <body>
-
-<!-- ════════ AUTH ════════ -->
-<div id="authView" class="auth-wrap">
-  <div class="auth-bg"><div class="ag ag1"></div><div class="ag ag2"></div></div>
-  <div class="auth-shell sh-pop">
-    <div class="auth-side">
-      <a class="as-brand" href="/"><img src="/ui/logo.png" alt="StorageHub"></a>
-      <div class="as-copy">
-        <h2>Le stockage sécurisé pensé pour vos applications</h2>
-        <p>Chiffrement AES-256, signature HMAC et audit complet — vos fichiers en production en quelques minutes.</p>
-      </div>
-    </div>
-    <div class="auth-card">
-    <p class="auth-sub">Accédez à votre espace client et gérez vos credentials API.</p>
-
-    <div class="tabs">
-      <button id="tabLogin" class="on" onclick="switchTab('login')">Connexion</button>
-      <button id="tabReg" onclick="switchTab('register')">Créer un compte</button>
-    </div>
-
-    <div id="authErr" class="err hidden"></div>
-
-    <!-- Login -->
-    <form id="loginForm" onsubmit="return doLogin(event)">
-      <div class="field"><label>Email</label>
-        <input type="email" id="l-email" required placeholder="vous@entreprise.com" autocomplete="email"></div>
-      <div class="field"><label>Mot de passe</label>
-        <input type="password" id="l-pass" required placeholder="••••••••" autocomplete="current-password"></div>
-      <button class="btn" id="loginBtn" type="submit">Se connecter</button>
-    </form>
-
-    <!-- Register -->
-    <form id="regForm" class="hidden" onsubmit="return doRegister(event)">
-      <div class="field"><label>Email</label>
-        <input type="email" id="r-email" required placeholder="vous@entreprise.com" autocomplete="email"></div>
-      <div class="field"><label>Entreprise / Projet <small style="color:var(--t3)">(optionnel)</small></label>
-        <input type="text" id="r-company" placeholder="Ma super app"></div>
-      <div class="field"><label>Mot de passe <small style="color:var(--t3)">(8+ caractères)</small></label>
-        <input type="password" id="r-pass" required minlength="8" placeholder="••••••••" autocomplete="new-password"></div>
-      <button class="btn" id="regBtn" type="submit">Créer mon compte — gratuit</button>
-    </form>
-
-    <div class="auth-foot">
-      <a href="/">← Retour au site</a> · <a href="/ui/docs.html">Documentation</a>
-    </div>
-    </div>
-  </div>
-</div>
 
 <!-- ════════ CREDENTIALS MODAL ════════ -->
 <div id="credModal" class="modal-ov hidden">
@@ -284,6 +284,7 @@ button{font-family:inherit;cursor:pointer}
     <a class="sb-brand" href="/">
       <img src="/ui/logo.png" alt="StorageHub" style="height:46px;width:auto;display:block;border-radius:8px">
     </a>
+    <div class="sb-label">Menu</div>
     <button class="sb-item on" data-sec="overview" onclick="showSec('overview',this)">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       Vue d'ensemble</button>
@@ -299,42 +300,63 @@ button{font-family:inherit;cursor:pointer}
     <a class="sb-item" href="/ui/docs.html">
       <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
       Documentation</a>
-    <div class="sb-foot">StorageHub v2.0.0<br><span id="sb-email"></span></div>
+    <div class="sb-foot">
+      <div class="ava" id="sb-ava">·</div>
+      <div style="min-width:0">
+        <div class="em" id="sb-email">—</div>
+        <div class="ver">StorageHub v2.0.0</div>
+      </div>
+    </div>
   </aside>
 
   <main class="main">
+    <div class="orb orb1"></div><div class="orb orb2"></div>
     <div class="topbar">
       <div>
         <h1 id="pageTitle">Vue d'ensemble</h1>
         <div class="who" id="whoEmail"></div>
+        <div class="who-date" id="whoDate"></div>
       </div>
       <div style="display:flex;gap:10px;align-items:center">
+        <span class="hlth" id="hlth"><i></i>Système</span>
         <span class="plan-chip" id="planChip">—</span>
-        <button class="mini" onclick="logout()">Déconnexion</button>
+        <button class="mini danger" onclick="logout()">Déconnexion</button>
       </div>
     </div>
 
     <!-- OVERVIEW -->
     <div class="sec on" id="sec-overview">
       <div class="panel">
-        <h2>Utilisation du stockage</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span>Utilisation du stockage</h2>
         <div class="ugrid">
-          <div class="ucard"><div class="k">Stockage utilisé</div>
-            <div class="v" id="u-bytes">—</div></div>
-          <div class="ucard"><div class="k">Fichiers</div>
-            <div class="v" id="u-files">—</div></div>
-          <div class="ucard"><div class="k">Quota plan</div>
-            <div class="v" id="u-quota">—</div></div>
+          <div class="ucard">
+            <div class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/></svg></div>
+            <div class="k">Stockage utilisé</div>
+            <div class="v" id="u-bytes"><span class="skel"></span></div></div>
+          <div class="ucard">
+            <div class="ic t"><svg viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9z"/><path d="M13 3v6h6"/></svg></div>
+            <div class="k">Fichiers</div>
+            <div class="v" id="u-files"><span class="skel"></span></div></div>
+          <div class="ucard">
+            <div class="ic a"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 7v5l3.5 2"/></svg></div>
+            <div class="k">Quota plan</div>
+            <div class="v" id="u-quota"><span class="skel"></span></div></div>
         </div>
         <div class="ubar"><i id="u-bar" style="width:0%"></i></div>
         <div class="ubar-note"><span id="u-pct"></span><span id="u-plan-name"></span></div>
       </div>
       <div class="panel">
-        <h2>Répartition par catégorie</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Répartition par catégorie</h2>
         <div class="ugrid" id="catGrid">
-          <div class="ucard"><div class="k">Avatars · public</div><div class="v" id="c-avatars">0</div></div>
-          <div class="ucard"><div class="k">KYC · privé</div><div class="v" id="c-kyc">0</div></div>
-          <div class="ucard"><div class="k">Reçus · privé</div><div class="v" id="c-receipts">0</div></div>
+          <div class="ucard">
+            <div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.4 2.8-5 5.5-5s4.9 1.6 5.5 5"/><path d="M16 4.5a3.2 3.2 0 0 1 0 7"/><path d="M17.5 15.5c1.8.7 2.8 2.2 3.1 4.5"/></svg></div>
+            <div class="k">Avatars · public</div><div class="v" id="c-avatars">0</div></div>
+          <div class="ucard">
+            <div class="ic v"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.3-7 10-4-1.7-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <div class="k">KYC · privé</div><div class="v" id="c-kyc">0</div></div>
+          <div class="ucard">
+            <div class="ic t"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></div>
+            <div class="k">Reçus · privé</div><div class="v" id="c-receipts">0</div></div>
         </div>
       </div>
     </div>
@@ -342,7 +364,7 @@ button{font-family:inherit;cursor:pointer}
     <!-- KEYS -->
     <div class="sec" id="sec-keys">
       <div class="panel">
-        <h2>Clés API <span class="n" id="keysCount"></span></h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg></span>Clés API <span class="n" id="keysCount"></span></h2>
         <div class="kform">
           <input id="newKeyName" placeholder="Nom de la clé — ex: backend-prod, app-mobile…">
           <button class="mini primary" onclick="createKey()">+ Générer une clé</button>
@@ -357,7 +379,7 @@ button{font-family:inherit;cursor:pointer}
     <!-- PLAN -->
     <div class="sec" id="sec-plan">
       <div class="panel">
-        <h2>Plans d'abonnement</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 5.6 6 .7-4.5 4.1 1.2 5.9-5.3-3-5.3 3 1.2-5.9L3.4 8.3l6-.7z"/></svg></span>Plans d'abonnement</h2>
         <div class="plans" id="plansGrid"></div>
       </div>
     </div>
@@ -365,12 +387,19 @@ button{font-family:inherit;cursor:pointer}
     <!-- QUICKSTART -->
     <div class="sec" id="sec-quickstart">
       <div class="panel">
-        <h2>Démarrage rapide</h2>
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M8 9l-4 3 4 3m8-6 4 3-4 3M13 5l-2 14"/></svg></span>Démarrage rapide</h2>
         <p style="color:var(--t2);font-size:13.5px;margin-bottom:16px">
           Vos variables d'environnement — le secret complet n'est visible qu'à la création de la clé.</p>
-        <div class="qs" id="qsEnv"></div>
+        <div class="qswrap">
+          <div class="qshead"><i></i><i></i><i></i><span>.env</span>
+            <button class="qcopy" onclick="cpBlock(this)">Copier</button></div>
+          <div class="qs" id="qsEnv"></div>
+        </div>
         <p style="color:var(--t2);font-size:13.5px;margin:20px 0 12px">Upload signé depuis votre backend (Python) :</p>
-        <div class="qs"><span class="c"># pip install requests</span>
+        <div class="qswrap">
+          <div class="qshead"><i></i><i></i><i></i><span>upload.py</span>
+            <button class="qcopy" onclick="cpBlock(this)">Copier</button></div>
+          <div class="qs"><span class="c"># pip install requests</span>
 <span class="b">import</span> hashlib, hmac, time, requests
 
 API_KEY, SECRET = <span class="s">"shk_…"</span>, <span class="s">"…"</span>
@@ -387,6 +416,7 @@ requests.post(BASE + <span class="s">"/v1/files"</span>,
   data={<span class="s">"category"</span>: <span class="s">"kyc"</span>},
   headers={<span class="s">"X-API-Key"</span>: API_KEY, <span class="s">"X-Timestamp"</span>: ts,
            <span class="s">"X-Signature"</span>: sig, <span class="s">"X-User-Id"</span>: <span class="s">"user-42"</span>})</div>
+        </div>
         <p style="margin-top:18px"><a class="mini" href="/ui/docs.html" style="display:inline-flex">Documentation complète →</a></p>
       </div>
     </div>
@@ -406,10 +436,24 @@ function toast(msg, ok=true){
   document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
 }
 function cp(id){ navigator.clipboard.writeText($(id).textContent); toast('Copié ✓'); }
+function cpBlock(btn){
+  const t = btn.closest('.qswrap').querySelector('.qs').innerText;
+  navigator.clipboard.writeText(t); toast('Code copié ✓');
+}
 function fmtBytes(b){
   if(!b) return '0 B';
   const u=['B','KB','MB','GB']; let i=0;
   while(b>=1024&&i<3){b/=1024;i++} return b.toFixed(i?1:0)+' '+u[i];
+}
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countTo(el, end, fmt){
+  if(reduced || !end){ el.innerHTML = fmt(end); return; }
+  const dur = 950, t0 = performance.now();
+  (function step(t){
+    const p = Math.min(1,(t-t0)/dur), v = end*(1-Math.pow(1-p,3));
+    el.innerHTML = fmt(v);
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
 }
 async function api(path, opts={}){
   opts.headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
@@ -424,51 +468,9 @@ async function api(path, opts={}){
   return d;
 }
 
-/* ═══ auth ═══ */
-function switchTab(t){
-  $('tabLogin').classList.toggle('on', t==='login');
-  $('tabReg').classList.toggle('on', t==='register');
-  $('loginForm').classList.toggle('hidden', t!=='login');
-  $('regForm').classList.toggle('hidden', t!=='register');
-  $('authErr').classList.add('hidden');
-}
-if(location.hash==='#register') switchTab('register');
-
-function authError(msg){ const e=$('authErr'); e.textContent=msg; e.classList.remove('hidden'); }
-
-async function doLogin(ev){
-  ev.preventDefault();
-  $('loginBtn').disabled = true;
-  try{
-    const d = await api('/v1/accounts/login',{method:'POST',
-      body:JSON.stringify({email:$('l-email').value,password:$('l-pass').value})});
-    localStorage.setItem('sh_token', d.access_token);
-    boot();
-  }catch(e){ authError(e.message); }
-  $('loginBtn').disabled = false;
-  return false;
-}
-
-async function doRegister(ev){
-  ev.preventDefault();
-  $('regBtn').disabled = true;
-  try{
-    const d = await api('/v1/accounts/register',{method:'POST',
-      body:JSON.stringify({email:$('r-email').value,password:$('r-pass').value,
-        company_name:$('r-company').value||null})});
-    localStorage.setItem('sh_token', d.access_token);
-    $('m-key').textContent = d.api_key;
-    $('m-secret').textContent = d.hmac_secret;
-    $('m-base').textContent = location.origin;
-    $('credModal').classList.remove('hidden');
-    boot();
-  }catch(e){ authError(e.message); }
-  $('regBtn').disabled = false;
-  return false;
-}
-
+/* ═══ auth : géré par login.html / register.html ═══ */
 function closeModal(){ $('credModal').classList.add('hidden'); loadMe(); }
-function logout(){ localStorage.removeItem('sh_token'); location.reload(); }
+function logout(){ localStorage.removeItem('sh_token'); location.href='/ui/login.html'; }
 
 /* ═══ dashboard ═══ */
 const TITLES = {overview:"Vue d'ensemble",keys:"Clés API",plan:"Abonnement",quickstart:"Quickstart"};
@@ -477,7 +479,9 @@ function showSec(sec, el){
   $('sec-'+sec).classList.add('on');
   document.querySelectorAll('.sb-item[data-sec]').forEach(b=>b.classList.remove('on'));
   if(el) el.classList.add('on');
-  $('pageTitle').textContent = TITLES[sec]||sec;
+  const t = $('pageTitle');
+  t.textContent = TITLES[sec]||sec;
+  t.classList.remove('swap'); void t.offsetWidth; t.classList.add('swap');
   if(sec==='plan') loadPlans();
 }
 
@@ -490,17 +494,22 @@ async function loadMe(){
   }
   $('whoEmail').textContent = ME.email + (ME.company_name ? ' · '+ME.company_name : '');
   $('sb-email').textContent = ME.email;
+  $('sb-ava').textContent = (ME.email[0]||'S').toUpperCase();
   $('planChip').textContent = ME.plan_details.name;
   const u = ME.usage;
-  $('u-bytes').innerHTML = fmtBytes(u.total_bytes);
-  $('u-files').innerHTML = u.total_files+' <small>fichiers</small>';
-  $('u-quota').innerHTML = fmtBytes(u.storage_limit_bytes);
-  $('u-bar').style.width = Math.min(u.storage_used_percent,100)+'%';
+  countTo($('u-bytes'), u.total_bytes, v=>fmtBytes(Math.round(v)));
+  countTo($('u-files'), u.total_files, v=>Math.round(v).toLocaleString('fr-FR')+' <small>fichiers</small>');
+  countTo($('u-quota'), u.storage_limit_bytes, v=>fmtBytes(Math.round(v)));
+  const pct = Math.min(u.storage_used_percent,100);
+  $('u-bar').style.width = pct+'%';
+  $('u-bar').classList.toggle('warn', pct>=70&&pct<90);
+  $('u-bar').classList.toggle('crit', pct>=90);
   $('u-pct').textContent = u.storage_used_percent+'% utilisé';
   $('u-plan-name').textContent = 'Plan '+ME.plan_details.name;
   ['avatars','kyc','receipts'].forEach(c=>{
     const cat = u.by_category[c];
-    $('c-'+c).innerHTML = cat ? cat.files+' <small>· '+fmtBytes(cat.bytes)+'</small>' : '0';
+    countTo($('c-'+c), cat?cat.files:0,
+      v=>Math.round(v).toLocaleString('fr-FR')+(cat?' <small>· '+fmtBytes(cat.bytes)+'</small>':''));
   });
   renderKeys(ME.api_keys||[]);
   const firstKey = (ME.api_keys||[]).find(k=>!k.revoked);
@@ -522,7 +531,9 @@ function renderKeys(keys){
     <td><span class="st ${k.revoked?'off':'on'}">${k.revoked?'Révoquée':'Active'}</span></td>
     <td><span class="kdate">${(k.created_at||'').slice(0,10)}</span></td>
     <td>${k.revoked?'':`<button class="mini danger" onclick="revokeKey('${k.id}')">Révoquer</button>`}</td>
-  </tr>`).join('') || '<tr><td colspan="6" style="color:var(--t3)">Aucune clé</td></tr>';
+  </tr>`).join('') || `<tr><td colspan="6"><div class="kempty">
+    <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="M11 12l8.5-8.5M15 6l3 3m-6 0 3 3"/></svg>
+    <b>Aucune clé API</b><span>Générez votre première clé pour connecter vos applications.</span></div></td></tr>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
@@ -569,11 +580,24 @@ async function setPlan(id){
   }catch(e){ toast(e.message,false); }
 }
 
+/* ═══ santé du service ═══ */
+async function checkHealth(){
+  const h = $('hlth');
+  try{
+    const r = await fetch('/health'); const d = await r.json();
+    const ok = (d.status||'').toLowerCase()==='ok';
+    h.classList.toggle('bad', !ok);
+    h.innerHTML = '<i></i>'+(ok?'Opérationnel':'Dégradé');
+  }catch(e){ h.classList.add('bad'); h.innerHTML='<i></i>Injoignable'; }
+}
+
 /* ═══ boot ═══ */
 async function boot(){
-  if(!TOKEN()){ $('authView').classList.remove('hidden'); return; }
-  $('authView').classList.add('hidden');
+  if(!TOKEN()){ location.href='/ui/login.html'; return; }
+  $('whoDate').textContent = new Date().toLocaleDateString('fr-FR',
+    {weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('dashView').classList.remove('hidden');
+  checkHealth();
   await loadMe(); loadPlans();
 }
 boot();

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Connexion — StorageHub</title>
+<meta name="description" content="Connectez-vous à votre espace StorageHub pour gérer vos clés API et votre stockage."/>
+<link rel="icon" type="image/png" href="/ui/logo.png"/>
+<link rel="apple-touch-icon" href="/ui/logo.png"/>
+<meta name="theme-color" content="#4f46e5"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/ui/assets/base.css"/>
+<link rel="stylesheet" href="/ui/assets/auth.css"/>
+<script src="/ui/assets/ui.js" defer></script>
+</head>
+<body>
+
+<div class="auth-wrap">
+  <div class="auth-bg"><div class="ag ag1"></div><div class="ag ag2"></div></div>
+
+  <div class="auth-shell sh-pop">
+    <div class="auth-side" style="background-image:url('/ui/assets/auth-illustration.jpg')">
+      <a class="as-brand" href="/"><img src="/ui/logo.png" alt="StorageHub"></a>
+      <div class="as-copy">
+        <h2>Le stockage sécurisé pensé pour vos applications</h2>
+        <p>Chiffrement AES-256, signature HMAC et audit complet — vos fichiers en production en quelques minutes.</p>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <h1 class="auth-title">Bon retour</h1>
+      <p class="auth-sub">Connectez-vous pour gérer vos clés API et votre stockage.</p>
+
+      <div id="authErr" class="err hidden"></div>
+
+      <form id="loginForm" onsubmit="return doLogin(event)">
+        <div class="field"><label>Email</label>
+          <input type="email" id="l-email" required placeholder="vous@entreprise.com" autocomplete="email"></div>
+        <div class="field"><label>Mot de passe</label>
+          <input type="password" id="l-pass" required placeholder="••••••••" autocomplete="current-password"></div>
+        <button class="btn" id="loginBtn" type="submit">Se connecter</button>
+      </form>
+
+      <div class="auth-foot">
+        Pas encore de compte ? <a href="/ui/register.html">Créer un compte</a><br>
+        <a href="/">← Retour au site</a> · <a href="/ui/docs.html">Documentation</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function authError(msg){ const e=$('authErr'); e.textContent=msg; e.classList.remove('hidden'); }
+
+async function doLogin(ev){
+  ev.preventDefault();
+  const btn = $('loginBtn');
+  btn.disabled = true; btn.textContent = 'Connexion…';
+  try{
+    const r = await fetch('/v1/accounts/login', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:$('l-email').value, password:$('l-pass').value})});
+    const d = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error(d.detail||d.error||('HTTP '+r.status));
+    localStorage.setItem('sh_token', d.access_token);
+    location.href = '/ui/dashboard.html';
+  }catch(e){
+    authError(e.message);
+    btn.disabled = false; btn.textContent = 'Se connecter';
+  }
+  return false;
+}
+
+if(localStorage.getItem('sh_token')) location.href = '/ui/dashboard.html';
+</script>
+</body>
+</html>

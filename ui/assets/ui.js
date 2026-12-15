@@ -54,11 +54,31 @@
   }, { threshold: 0.6 });
   document.querySelectorAll('[data-count]').forEach(function (el) { cio.observe(el); });
 
-  /* ── Nav : ombre renforcée après scroll ──────────────────────── */
+  /* ── Nav : ombre renforcée après scroll + barre de progression ── */
   var nav = document.querySelector('nav');
-  if (nav) {
-    var onScroll = function () { nav.classList.toggle('scrolled', window.scrollY > 24); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+  var prog = document.createElement('div');
+  prog.className = 'sh-progress';
+  document.body.appendChild(prog);
+
+  var onScroll = function () {
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max * 100) : 0) + '%';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ── Tilt 3D léger sur les éléments .tilt ────────────────────── */
+  if (!reduced) {
+    document.querySelectorAll('.tilt').forEach(function (el) {
+      el.addEventListener('mousemove', function (e) {
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width - 0.5;
+        var y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = 'perspective(900px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 6).toFixed(2) + 'deg)';
+      });
+      el.addEventListener('mouseleave', function () { el.style.transform = ''; });
+    });
   }
 })();
