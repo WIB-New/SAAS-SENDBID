@@ -45,6 +45,13 @@ async def get_db() -> AsyncSession:
 async def init_db():
     """Crée toutes les tables + migrations légères sur les colonnes existantes."""
     async with engine.begin() as conn:
+        # Verrou consultatif : avec --workers N, les workers démarrent en
+        # parallèle et le create_all/checkfirst n'est pas atomique — deux
+        # CREATE TABLE concurrents lèvent un UniqueViolation sur pg_type.
+        # Un seul worker migre, les autres attendent la fin de la transaction.
+        if not db_url.startswith("sqlite"):
+            await conn.execute(text("SELECT pg_advisory_xact_lock(730612)"))
+
         from app import models  # noqa: F401
         await conn.run_sync(Base.metadata.create_all)
 
