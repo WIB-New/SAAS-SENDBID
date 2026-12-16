@@ -19,6 +19,10 @@ else:
         db_url,
         pool_size=10,
         max_overflow=20,
+        # Résilience : sans pre-ping, un restart Postgres laisse des connexions
+        # mortes dans le pool et les requêtes restent bloquées indéfiniment.
+        pool_pre_ping=True,
+        pool_recycle=300,
         echo=(settings.app_env == "development"),
     )
 

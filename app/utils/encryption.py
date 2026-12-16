@@ -33,28 +33,34 @@ def should_encrypt(category: str) -> bool:
     return category in SENSITIVE_CATEGORIES
 
 
-@functools.lru_cache(maxsize=512)
-def _derive_aes_key(tenant: Optional[str]) -> bytes:
+def _candidate_keys() -> list:
+    """Clés candidates au déchiffrement : clé courante puis anciennes clés
+    (LEGACY_ENCRYPTION_KEYS) — permet la rotation sans perdre les fichiers
+    chiffrés avec une clé précédente."""
+    from app.config import settings
+    return [settings.encryption_key, *settings.legacy_keys]
+
+
+@functools.lru_cache(maxsize=2048)
+def _derive_aes_key(tenant: Optional[str], base_key: str) -> bytes:
     """
-    Dérive une clé AES-256 propre au tenant depuis ENCRYPTION_KEY.
+    Dérive une clé AES-256 propre au tenant depuis la clé de base.
     Cachée en mémoire : 390k itérations PBKDF2 à CHAQUE upload/download était
     un goulot CPU (et un amplificateur de DoS) — la clé est déterministe.
     """
-    from app.config import settings
     scope = tenant or "internal"
     salt = hashlib.sha256(f"storagehub:enc:v2:{scope}".encode()).digest()
     kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=390_000)
-    return kdf.derive(settings.encryption_key.encode())
+    return kdf.derive(base_key.encode())
 
 
-@functools.lru_cache(maxsize=1)
-def _legacy_fernet() -> Fernet:
+@functools.lru_cache(maxsize=16)
+def _legacy_fernet(base_key: str) -> Fernet:
     """Ancienne dérivation v1 (sel statique) — lecture seule, pour migration."""
-    from app.config import settings
     kdf = PBKDF2HMAC(
         algorithm=hashes.SHA256(), length=32, salt=_LEGACY_SALT, iterations=390_000
     )
-    key = base64.urlsafe_b64encode(kdf.derive(settings.encryption_key.encode()))
+    key = base64.urlsafe_b64encode(kdf.derive(base_key.encode()))
     return Fernet(key)
 
 
@@ -68,8 +74,9 @@ def encrypt_bytes(content: bytes, category: str, tenant: Optional[str] = None) -
     Retourne les bytes inchangés sinon."""
     if not should_encrypt(category):
         return content
+    from app.config import settings
     nonce = os.urandom(_NONCE_LEN)
-    ciphertext = AESGCM(_derive_aes_key(tenant)).encrypt(nonce, content, None)
+    ciphertext = AESGCM(_derive_aes_key(tenant, settings.encryption_key)).encrypt(nonce, content, None)
     return V2_MAGIC + nonce + ciphertext
 
 
@@ -82,10 +89,22 @@ def decrypt_bytes(content: bytes, category: str, tenant: Optional[str] = None) -
             start = len(V2_MAGIC)
             nonce = content[start:start + _NONCE_LEN]
             ciphertext = content[start + _NONCE_LEN:]
-            return AESGCM(_derive_aes_key(tenant)).decrypt(nonce, ciphertext, None)
+            for base_key in _candidate_keys():
+                try:
+                    return AESGCM(_derive_aes_key(tenant, base_key)).decrypt(nonce, ciphertext, None)
+                except Exception:
+                    continue
+            raise ValueError("no matching key")
         if content.startswith(_FERNET_TOKEN_PREFIX):
-            return _legacy_fernet().decrypt(content)
+            for base_key in _candidate_keys():
+                try:
+                    return _legacy_fernet(base_key).decrypt(content)
+                except Exception:
+                    continue
+            raise ValueError("no matching key")
         # Fichier écrit avant l'introduction du chiffrement : retourner tel quel.
         return content
+    except HTTPException:
+        raise
     except Exception:
         raise HTTPException(status_code=500, detail="Decryption failed")

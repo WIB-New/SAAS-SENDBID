@@ -22,6 +22,9 @@ class Settings(BaseSettings):
 
     # Chiffrement au repos (KYC + reçus)
     encryption_key: str = "dev-encryption-key-sendbid-2024"
+    # Anciennes clés (CSV) — déchiffrement uniquement, pour la rotation :
+    # les nouveaux fichiers utilisent toujours ENCRYPTION_KEY.
+    legacy_encryption_keys: str = ""
 
     # Stockage
     upload_root:          str = "./uploads"
@@ -102,6 +105,10 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
+
+    @property
+    def legacy_keys(self) -> list:
+        return [k.strip() for k in self.legacy_encryption_keys.split(",") if k.strip()]
 
 
 # ── Plans d'abonnement ─────────────────────────────────────────────────────────
