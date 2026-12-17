@@ -1101,9 +1101,15 @@ async def get_signed_url(
     stored_file = await _get_file_or_404(db, file_id)
     _check_access(auth, stored_file)
 
+    warning = None
     if auth.client_id:
         max_ttl = get_plan(auth.plan).get("signed_url_max_ttl", 60)
-        effective_ttl = min(ttl, max_ttl) if ttl else None
+        effective_ttl = min(ttl, max_ttl) if ttl and max_ttl >= 0 else ttl
+        if ttl and effective_ttl != ttl:
+            warning = (
+                f"Requested ttl={ttl}s exceeds the {max_ttl}s maximum of "
+                f"plan '{get_plan(auth.plan)['name']}' — capped."
+            )
     else:
         effective_ttl = ttl
 
@@ -1113,6 +1119,7 @@ async def get_signed_url(
         signed_url=signed_url,
         expires_at=expires_at,
         ttl_seconds=effective_ttl or settings.signed_url_ttl,
+        warning=warning,
     )
 
 
@@ -1266,8 +1273,9 @@ async def delete_file(
 # ──────────────────────────────────────────────
 def _check_file_size(auth: AuthContext, size_bytes: int):
     """Applique la limite max_file_size_mb du plan (en plus de la limite par catégorie)."""
-    max_bytes = get_plan(auth.plan).get("max_file_size_mb", 0) * 1024 * 1024
-    if max_bytes and size_bytes > max_bytes:
+    max_mb = get_plan(auth.plan).get("max_file_size_mb", 0)
+    max_bytes = max_mb * 1024 * 1024
+    if max_mb > 0 and size_bytes > max_bytes:
         raise HTTPException(
             status_code=413,
             detail=(
@@ -1281,6 +1289,8 @@ def _check_file_size(auth: AuthContext, size_bytes: int):
 async def _check_quota(db: AsyncSession, auth: AuthContext, new_bytes: int):
     """Vérifie le quota de stockage du plan SaaS."""
     plan = get_plan(auth.plan)
+    if plan["storage_mb"] < 0:
+        return  # plan illimité — pas de quota
     limit_bytes = plan["storage_mb"] * 1024 * 1024
     result = await db.execute(
         select(func.coalesce(func.sum(models.StoredFile.size_bytes), 0)).where(

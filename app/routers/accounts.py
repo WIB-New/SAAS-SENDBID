@@ -107,6 +107,7 @@ def _key_out(k: models.ApiKey, reveal: bool = False, plain_key: Optional[str] = 
 
 def _client_out(c: models.Client, usage: dict) -> dict:
     plan = get_plan(c.plan)
+    limit_bytes = plan["storage_mb"] * 1024 * 1024 if plan["storage_mb"] >= 0 else None
     return {
         "id": c.id,
         "email": c.email,
@@ -116,9 +117,11 @@ def _client_out(c: models.Client, usage: dict) -> dict:
         "created_at": c.created_at,
         "usage": {
             **usage,
-            "storage_limit_bytes": plan["storage_mb"] * 1024 * 1024,
-            "storage_used_percent": round(
-                usage["total_bytes"] / (plan["storage_mb"] * 1024 * 1024) * 100, 2
+            "storage_limit_bytes": limit_bytes,
+            "storage_unlimited": plan["storage_mb"] < 0,
+            "storage_used_percent": (
+                round(usage["total_bytes"] / limit_bytes * 100, 2)
+                if limit_bytes else 0
             ),
         },
     }
@@ -135,6 +138,7 @@ async def list_plans():
             "max_keys": p["max_keys"],
             "signed_url_max_ttl": p["signed_url_max_ttl"],
             "support": p["support"],
+            "unlimited": p.get("unlimited", False),
         }
         for pid, p in PLANS.items()
     }
@@ -200,7 +204,10 @@ async def register(body: RegisterIn, db: AsyncSession = Depends(get_db)):
         "hmac_secret": hmac_secret,
         "access_token": token,
         "token_type":  "bearer",
-        "storage_quota": f"{get_plan(client.plan)['storage_mb']} MB",
+        "storage_quota": (
+            "Illimité" if get_plan(client.plan)["storage_mb"] < 0
+            else f"{get_plan(client.plan)['storage_mb']} MB"
+        ),
         "warning": "Conservez ces credentials en lieu sûr — le secret ne sera plus affiché.",
     }
 
@@ -290,7 +297,7 @@ async def create_key(
         )
     )
     active_keys = result.scalar() or 0
-    if active_keys >= plan["max_keys"]:
+    if plan["max_keys"] >= 0 and active_keys >= plan["max_keys"]:
         raise HTTPException(
             status_code=403,
             detail=f"Plan '{plan['name']}': maximum {plan['max_keys']} clé(s) active(s). Passez à un plan supérieur.",
@@ -550,6 +557,7 @@ async def get_usage(
     total_bytes = row[1]
 
     plan = get_plan(client.plan)
+    unlimited = plan["storage_mb"] < 0
     quota_bytes = plan["storage_mb"] * 1024 * 1024
     used_pct = round(total_bytes / quota_bytes * 100, 2) if quota_bytes > 0 else 0
     free_bytes = max(0, quota_bytes - total_bytes)
@@ -567,29 +575,30 @@ async def get_usage(
         "storage": {
             "used_bytes":   total_bytes,
             "used_label":   _fmt_bytes(total_bytes),
-            "quota_bytes":  quota_bytes,
-            "quota_label":  _fmt_bytes(quota_bytes),
-            "free_bytes":   free_bytes,
-            "free_label":   _fmt_bytes(free_bytes),
+            "unlimited":    unlimited,
+            "quota_bytes":  None if unlimited else quota_bytes,
+            "quota_label":  "Illimité" if unlimited else _fmt_bytes(quota_bytes),
+            "free_bytes":   None if unlimited else free_bytes,
+            "free_label":   "Illimité" if unlimited else _fmt_bytes(free_bytes),
             "used_percent": used_pct,
         },
 
         "files":          total_files,
-        "max_file_size":  f"{plan['max_file_size_mb']} MB",
-        "max_api_keys":   plan["max_keys"],
+        "max_file_size":  "Illimité" if plan["max_file_size_mb"] < 0 else f"{plan['max_file_size_mb']} MB",
+        "max_api_keys":   "Illimité" if plan["max_keys"] < 0 else plan["max_keys"],
         "webhooks":       plan["webhooks"],
         "encryption":     plan["encryption"],
         "bulk_upload":    plan["bulk_upload"],
 
         "alerts": {
-            "quota_warning": used_pct >= 80,
-            "quota_critical": used_pct >= 95,
-            "quota_full":    total_bytes >= quota_bytes,
+            "quota_warning": not unlimited and used_pct >= 80,
+            "quota_critical": not unlimited and used_pct >= 95,
+            "quota_full":    not unlimited and total_bytes >= quota_bytes,
             "message": (
                 f"Stockage plein — passez au plan {next_plan['name'] if next_plan else 'supérieur'}."
-                if total_bytes >= quota_bytes else
+                if not unlimited and total_bytes >= quota_bytes else
                 f"Attention : {used_pct:.0f}% du quota utilisé."
-                if used_pct >= 80 else None
+                if not unlimited and used_pct >= 80 else None
             ),
         },
 
@@ -597,7 +606,11 @@ async def get_usage(
             "available": next_plan is not None,
             "next_plan":   next_plan["name"] if next_plan else None,
             "next_price":  f"{next_plan['price_monthly']}€/mois" if next_plan else None,
-            "next_quota":  _fmt_bytes(next_plan["storage_mb"] * 1024 * 1024) if next_plan else None,
+            "next_quota":  (
+                "Illimité" if next_plan and next_plan["storage_mb"] < 0
+                else _fmt_bytes(next_plan["storage_mb"] * 1024 * 1024) if next_plan
+                else None
+            ),
             "upgrade_url": "POST /v1/accounts/plan",
         },
     }

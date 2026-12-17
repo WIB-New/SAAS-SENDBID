@@ -27,12 +27,14 @@ def _error_code(exc: HTTPException) -> str:
     d = str(exc.detail or "")
     # Codes explicites passés directement comme detail
     explicit = {"MASTER_KEY_NO_CLIENT", "INVALID_CLIENT_KEY", "MISSING_API_KEY",
+                "INVALID_CREDENTIALS",
                 "INVALID_API_KEY", "FORBIDDEN", "ACCESS_DENIED", "QUOTA_EXCEEDED",
                 "MALWARE_DETECTED", "DANGEROUS_FILE", "INVALID_CATEGORY",
                 "INVALID_MIME", "SIGNED_URL_INVALID", "FILE_NOT_FOUND",
                 "FILE_TOO_LARGE", "RATE_LIMIT_EXCEEDED"}
     if d in explicit:                                               return d
     if "Missing" in d and "API" in d:                               return "MISSING_API_KEY"
+    if "Invalid email or password" in d:                            return "INVALID_CREDENTIALS"
     if "Invalid API key" in d:                                      return "INVALID_API_KEY"
     if "HMAC" in d:                                                 return "INVALID_HMAC"
     if "Access denied" in d:                                        return "ACCESS_DENIED"
@@ -155,13 +157,22 @@ app = FastAPI(
         "- **Backend S3** : Cloudflare R2 / MinIO configurable\n\n"
         "### Authentification\n"
         "Tous les endpoints `/v1/` requièrent **`X-API-Key`**.\n\n"
-        "En production, ajouter **`X-Timestamp`** et **`X-Signature`** (HMAC-SHA256).\n"
+        "En production, ajouter **`X-Timestamp`** et **`X-Signature`** (HMAC-SHA256).\n\n"
+        "### Conventions\n"
+        "- **`tags`** (multipart/JSON) : toujours un **objet JSON** "
+        "(`{\"env\":\"prod\"}`), jamais une string.\n"
+        "- **Identité** : `email` pour le login, `to_email` pour l'envoi "
+        "d'e-mails (destinataire).\n"
+        "- **Fichiers** : `file_id` dans les corps de requête ; `/{id}` dans "
+        "les chemins — même identifiant.\n"
+        "- **TTL des URLs signées** : plafonné par plan ; la réponse inclut "
+        "`warning` quand le TTL demandé est réduit.\n"
     ),
     version="2.0.0",
     contact={"name": "WIB Company — Engineering", "email": "tech@wibcompany.com"},
-    docs_url=None if settings.is_production else "/docs",
-    redoc_url=None if settings.is_production else "/redoc",
-    openapi_url=None if settings.is_production else "/openapi.json",
+    docs_url=None if settings.is_production and not settings.expose_api_docs else "/docs",
+    redoc_url=None if settings.is_production and not settings.expose_api_docs else "/redoc",
+    openapi_url=None if settings.is_production and not settings.expose_api_docs else "/openapi.json",
     openapi_tags=[
         {"name": "files",    "description": "Upload, download, bulk, from-url, versioning, tags, thumbnails"},
         {"name": "public",   "description": "Accès public aux avatars"},

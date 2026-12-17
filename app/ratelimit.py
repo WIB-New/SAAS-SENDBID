@@ -153,6 +153,8 @@ async def plan_upload_limit(
     if auth.is_master:
         return
     plan = get_plan(auth.plan)
+    if plan["upload_rate_per_min"] < 0:
+        return  # plan illimité
     identity = auth.client_id or _get_ip(request)
     await _store.check(f"upload:{identity}", plan["upload_rate_per_min"], 60)
 

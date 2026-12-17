@@ -25,6 +25,7 @@ class ApiError(BaseModel):
 
 # ── Codes d'erreur ─────────────────────────────────────────────────────────────
 class ErrorCode:
+    INVALID_CREDENTIALS    = "INVALID_CREDENTIALS"
     MISSING_API_KEY        = "MISSING_API_KEY"
     INVALID_API_KEY        = "INVALID_API_KEY"
     INVALID_HMAC           = "INVALID_HMAC"
@@ -163,6 +164,7 @@ class SignedURLResponse(BaseModel):
     expires_at:  datetime
     ttl_seconds: int
     method:      str = "GET"
+    warning:     Optional[str] = None  # e.g. TTL capped to the plan maximum
 
 
 # ── Suppression ────────────────────────────────────────────────────────────────

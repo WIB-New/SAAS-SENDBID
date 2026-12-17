@@ -185,7 +185,8 @@ async def list_clients(
             "files":         ur[0],
             "bytes_used":    ur[1],
             "bytes_label":   _fmt_bytes(ur[1]),
-            "quota_pct":     round(ur[1] / quota * 100, 1) if quota else 0,
+            "quota_bytes":   quota,
+            "quota_pct":     round(ur[1] / quota * 100, 1) if quota > 0 else 0,
         })
 
     return {
@@ -239,6 +240,7 @@ async def get_client(client_id: str, db: AsyncSession = Depends(get_db)):
     } for w in wh_r.scalars().all()]
 
     plan_info = get_plan(client.plan)
+    unlimited = plan_info["storage_mb"] < 0
     quota = plan_info["storage_mb"] * 1024 * 1024
     total_bytes = sum(v["bytes"] for v in by_cat.values())
 
@@ -253,9 +255,10 @@ async def get_client(client_id: str, db: AsyncSession = Depends(get_db)):
         "storage": {
             "used_bytes":    total_bytes,
             "used_label":    _fmt_bytes(total_bytes),
-            "quota_bytes":   quota,
-            "quota_label":   _fmt_bytes(quota),
-            "quota_pct":     round(total_bytes / quota * 100, 1) if quota else 0,
+            "unlimited":     unlimited,
+            "quota_bytes":   None if unlimited else quota,
+            "quota_label":   "Illimité" if unlimited else _fmt_bytes(quota),
+            "quota_pct":     round(total_bytes / quota * 100, 1) if quota > 0 else 0,
             "by_category":   by_cat,
         },
         "api_keys": [{
@@ -408,6 +411,42 @@ async def activate_client(client_id: str, db: AsyncSession = Depends(get_db)):
     client.is_active = True
     await db.commit()
     return {"id": client_id, "is_active": True, "message": "Account activated"}
+
+
+# ──────────────────────────────────────────────
+#  POST /v1/admin/clients/{id}/reset-password
+# ──────────────────────────────────────────────
+@router.post("/clients/{client_id}/reset-password",
+             summary="Réinitialiser le mot de passe d'un client")
+async def reset_client_password(
+    client_id: str,
+    password: Optional[str] = Body(None, embed=True),
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    Récupération de compte : attribue un nouveau mot de passe au compte
+    dashboard du client — généré si `password` n'est pas fourni. La valeur
+    n'est retournée qu'une fois, à transmettre au client par un canal sûr.
+    Les sessions existantes ne sont pas révoquées par ce changement.
+    """
+    result = await db.execute(
+        select(models.Client).where(models.Client.id == client_id))
+    client = result.scalar_one_or_none()
+    if not client:
+        raise HTTPException(status_code=404, detail="Client not found")
+    import secrets
+    new_password = password or f"shp_{secrets.token_urlsafe(18)}"
+    if not (8 <= len(new_password) <= 128):
+        raise HTTPException(
+            status_code=400, detail="password must be 8-128 characters")
+    from app.utils.security import hash_password
+    client.password_hash = hash_password(new_password)
+    await db.commit()
+    return {
+        "id": client_id,
+        "password": new_password,
+        "message": "Password reset — retourné une seule fois",
+    }
 
 
 # ──────────────────────────────────────────────

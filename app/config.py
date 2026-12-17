@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     admin_email:    str = ""
     admin_password: str = ""
 
+    # Documentation API publique (/docs Swagger + /openapi.json) — utile aux
+    # intégrateurs ; désactivable par EXPOSE_API_DOCS=false.
+    expose_api_docs: bool = True
+
     # Chiffrement au repos (KYC + reçus)
     encryption_key: str = "dev-encryption-key-sendbid-2024"
     # Anciennes clés (CSV) — déchiffrement uniquement, pour la rotation :
@@ -180,6 +184,25 @@ PLANS = {
         "bulk_upload":        True,
         "badge":              "Entreprise",
         "color":              "#f59e0b",
+    },
+    # Plan sans limites — la sentinelle -1 désactive le contrôle correspondant
+    # (quota, taille fichier, clés, TTL, rate limit). Réservé à l'attribution
+    # admin après accord commercial.
+    "unlimited": {
+        "name":               "Illimité",
+        "price_monthly":      199,
+        "storage_mb":         -1,            # illimité
+        "max_keys":           -1,            # illimité
+        "signed_url_max_ttl": -1,            # plafond API seul : 24 h
+        "support":            "Dédié + SLA 99.99%",
+        "upload_rate_per_min": -1,           # illimité
+        "max_file_size_mb":   -1,            # illimité
+        "webhooks":           True,
+        "encryption":         True,
+        "bulk_upload":        True,
+        "badge":              "Illimité",
+        "color":              "#10b981",
+        "unlimited":          True,
     },
 }
 

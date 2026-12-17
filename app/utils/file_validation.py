@@ -39,8 +39,26 @@ DANGEROUS_SIGNATURES = [
 VALID_CATEGORIES = {"avatars", "kyc", "receipts", "files"}
 
 
+# Textual control characters permitted inside a text file
+# (tab, newline, form feed, carriage return).
+_TEXT_CTRL = {0x09, 0x0A, 0x0C, 0x0D}
+
+
+def _looks_like_text(data: bytes) -> bool:
+    """True when the content decodes as UTF-8 and carries no binary
+    control bytes — plain-text files have no magic signature."""
+    sample = data[:8192]
+    try:
+        sample.decode("utf-8")
+    except (UnicodeDecodeError, ValueError):
+        return False
+    return all(b >= 0x20 or b in _TEXT_CTRL for b in sample)
+
+
 def detect_mime_from_magic(data: bytes) -> Optional[str]:
-    """Detect MIME type from first bytes of file content."""
+    """Detect MIME type from file content: magic-byte signatures first,
+    then a UTF-8 heuristic so text files report text/plain rather than
+    falling back to application/octet-stream."""
     for offset, sig, mime in MAGIC_SIGNATURES:
         chunk = data[offset: offset + len(sig)]
         if chunk == sig:
@@ -50,6 +68,8 @@ def detect_mime_from_magic(data: bytes) -> Optional[str]:
                     return "image/webp"
                 continue
             return mime
+    if _looks_like_text(data):
+        return "text/plain"
     return None
 
 

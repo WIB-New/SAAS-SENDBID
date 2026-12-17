@@ -502,6 +502,18 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<!-- ════════ CONFIRM MODAL ════════ -->
+<div id="cfModal" class="modal-ov hidden">
+  <div class="modal" style="max-width:400px">
+    <h3 id="cfTitle" style="font-size:17px">Confirmer</h3>
+    <div id="cfMsg" style="color:var(--t3);font-size:13.5px;line-height:1.55"></div>
+    <div style="display:flex;gap:9px;justify-content:flex-end;margin-top:22px">
+      <button class="mini" id="cfNo" style="padding:10px 20px">Annuler</button>
+      <button class="mini primary" id="cfYes" style="padding:10px 20px">Confirmer</button>
+    </div>
+  </div>
+</div>
+
 <!-- ════════ DASHBOARD ════════ -->
 <div id="dashView" class="dash hidden">
   <aside class="sidebar">
@@ -822,6 +834,27 @@ let ME = null;
 
 /* ═══ helpers ═══ */
 const $ = id => document.getElementById(id);
+/* ── modal de confirmation (remplace confirm()/alert()) ── */
+function confirmAction(title, msg, {danger=false, yes='Confirmer'}={}){
+  return new Promise(res=>{
+    $('cfTitle').textContent = title;
+    $('cfMsg').textContent = msg;
+    $('cfYes').textContent = yes;
+    $('cfYes').className = 'mini ' + (danger?'danger':'primary');
+    $('cfYes').style.cssText = danger
+      ? 'padding:10px 20px;color:var(--red);border-color:var(--red)'
+      : 'padding:10px 20px';
+    $('cfModal').classList.remove('hidden');
+    const done = ok => {
+      $('cfModal').classList.add('hidden');
+      $('cfYes').onclick = $('cfNo').onclick = $('cfModal').onclick = null;
+      res(ok);
+    };
+    $('cfYes').onclick = ()=>done(true);
+    $('cfNo').onclick  = ()=>done(false);
+    $('cfModal').onclick = e=>{ if(e.target===$('cfModal')) done(false); };
+  });
+}
 function toast(msg, ok=true){
   const t = document.createElement('div');
   t.className = 'toast ' + (ok?'ok':'bad'); t.textContent = msg;
@@ -974,9 +1007,12 @@ async function loadMe(){
   countTo($('u-bytes'), u.total_bytes, v=>fmtBytes(Math.round(v)));
   countTo($('u-bytes2'), u.total_bytes, v=>fmtBytes(Math.round(v)));
   countTo($('u-files'), u.total_files, v=>Math.round(v).toLocaleString('fr-FR')+' <small>fichiers</small>');
-  countTo($('u-quota'), u.storage_limit_bytes, v=>fmtBytes(Math.round(v)));
+  if(u.storage_unlimited) $('u-quota').textContent = '∞';
+  else countTo($('u-quota'), u.storage_limit_bytes, v=>fmtBytes(Math.round(v)));
   $('u-files-sub').textContent = '· '+u.total_files+' fichier'+(u.total_files>1?'s':'');
-  $('u-sub').textContent = 'sur '+fmtBytes(u.storage_limit_bytes)+' alloués';
+  $('u-sub').textContent = u.storage_unlimited
+    ? 'stockage illimité'
+    : 'sur '+fmtBytes(u.storage_limit_bytes)+' alloués';
   const pct = Math.min(u.storage_used_percent,100);
   $('u-bar').style.width = pct+'%';
   $('u-bar').classList.toggle('warn', pct>=70&&pct<90);
@@ -989,10 +1025,15 @@ async function loadMe(){
 
   /* — carte plan sombre — */
   $('dk-plan').textContent = 'Plan '+ME.plan_details.name;
-  const rest = Math.max(0, u.storage_limit_bytes - u.total_bytes);
-  countTo($('dk-num'), rest, v=>fmtBytes(Math.round(v))+' <small>restants</small>');
+  if(u.storage_unlimited){
+    $('dk-num').textContent = '∞';
+    $('dk-note').textContent = 'stockage illimité';
+  }else{
+    const rest = Math.max(0, u.storage_limit_bytes - u.total_bytes);
+    countTo($('dk-num'), rest, v=>fmtBytes(Math.round(v))+' <small>restants</small>');
+    $('dk-note').textContent = u.storage_used_percent+'% utilisés · quota '+fmtBytes(u.storage_limit_bytes);
+  }
   $('dk-bar').style.width = pct+'%';
-  $('dk-note').textContent = u.storage_used_percent+'% utilisés · quota '+fmtBytes(u.storage_limit_bytes);
 
   /* — bandeau contextuel — */
   const ab = $('alertBanner'), keys = ME.api_keys||[];
@@ -1060,7 +1101,9 @@ async function createKey(){
   }catch(e){ toast(e.message,false); }
 }
 async function revokeKey(id){
-  if(!confirm('Révoquer cette clé ? Les applications qui l\'utilisent perdront l\'accès.')) return;
+  if(!await confirmAction('Révoquer cette clé ?',
+    'Les applications qui l\'utilisent perdront immédiatement l\'accès à vos fichiers.',
+    {danger:true,yes:'Révoquer'})) return;
   try{ await api('/v1/accounts/keys/'+id,{method:'DELETE'}); toast('Clé révoquée'); loadMe(); }
   catch(e){ toast(e.message,false); }
 }
@@ -1075,12 +1118,14 @@ async function loadPlans(){
         <div class="pn">${p.name}</div>
         <div class="pp">${p.price_monthly_eur}€<small>/mois</small></div>
         <ul>
-          <li>${p.storage_mb>=1024?(p.storage_mb/1024)+' GB':p.storage_mb+' MB'} de stockage</li>
-          <li>${p.max_keys} clé(s) API</li>
-          <li>URLs signées ${p.signed_url_max_ttl>=60?(p.signed_url_max_ttl/60)+' min':p.signed_url_max_ttl+' s'} max</li>
+          <li>${p.storage_mb<0?'Stockage illimité':(p.storage_mb>=1024?(p.storage_mb/1024)+' GB':p.storage_mb+' MB')+' de stockage'}</li>
+          <li>${p.max_keys<0?'Clés API illimitées':p.max_keys+' clé(s) API'}</li>
+          <li>${p.signed_url_max_ttl<0?'URLs signées sans plafond plan':'URLs signées '+(p.signed_url_max_ttl>=60?(p.signed_url_max_ttl/60)+' min':p.signed_url_max_ttl+' s')+' max'}</li>
           <li>Support : ${p.support}</li>
         </ul>
-        ${curPlan===id?'':'<button class="mini primary" style="width:100%" onclick="setPlan(\''+id+'\')">Choisir '+p.name+'</button>'}
+        ${curPlan===id?'':(id==='unlimited'
+          ?'<div style="font-size:12px;color:var(--t3);text-align:center">Sur devis — attribué par le support</div>'
+          :'<button class="mini primary" style="width:100%" onclick="setPlan(\''+id+'\')">Choisir '+p.name+'</button>')}
       </div>`).join('');
   }catch(e){ toast(e.message,false); }
 }
@@ -1244,7 +1289,9 @@ async function dlFile(id, name){
   }catch(e){ toast(e.message,false); }
 }
 async function delFile(id){
-  if(!confirm('Supprimer définitivement ce fichier ?')) return;
+  if(!await confirmAction('Supprimer ce fichier ?',
+    'Suppression définitive — le fichier sera purgé du stockage.',
+    {danger:true,yes:'Supprimer'})) return;
   try{
     await api('/v1/files/'+id,{method:'DELETE'});
     toast('Fichier supprimé');
@@ -1299,7 +1346,9 @@ async function createWebhook(){
   btn.disabled=false;
 }
 async function delWebhook(id){
-  if(!confirm('Supprimer cet endpoint webhook ?')) return;
+  if(!await confirmAction('Supprimer cet endpoint webhook ?',
+    'Les notifications vers cette URL cesseront immédiatement.',
+    {danger:true,yes:'Supprimer'})) return;
   try{
     await api('/v1/webhooks/'+id,{method:'DELETE'});
     toast('Endpoint supprimé'); loadWebhooks();

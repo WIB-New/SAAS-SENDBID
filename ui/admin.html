@@ -153,6 +153,7 @@ input,select{font-family:inherit}
 .b-starter{background:#dbeafe;color:#1d4ed8}
 .b-pro{background:#ede9fe;color:#6d28d9}
 .b-business{background:#fef3c7;color:#92400e}
+.b-unlimited{background:#d1fae5;color:#065f46}
 .b-on{background:#d1fae5;color:#047857}
 .b-off{background:#fee2e2;color:#b91c1c}
 .b-cat{background:var(--card2);color:var(--t2)}
@@ -199,6 +200,18 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
 .kv .k{color:var(--t2)}.kv .v{font-weight:600;font-family:var(--mono);font-size:12px}
 .mclose{position:sticky;top:0;float:right;border:0;background:var(--card2);width:30px;height:30px;
   border-radius:9px;font-size:15px;color:var(--t2)}
+
+/* ════ CONFIRM / SECRET MODALS ════ */
+.cf{max-width:400px}
+.cf-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:22px}
+.mbtn{padding:10px 20px;border-radius:10px;border:1px solid var(--line2);background:var(--card);
+  font-size:13px;font-weight:700;color:var(--t2);transition:.18s}
+.mbtn:hover{border-color:var(--blue);color:var(--text)}
+.mbtn.pri{background:linear-gradient(135deg,var(--blue),#254680);color:#fff;border:0;
+  box-shadow:0 4px 18px rgba(56,103,175,.3)}
+.mbtn.dan{background:linear-gradient(135deg,var(--red),#8a1f1f);color:#fff;border:0}
+.secret-box{font-family:var(--mono);font-size:13px;background:var(--card2);border:1px solid var(--line2);
+  border-radius:10px;padding:13px 15px;word-break:break-all;user-select:all;margin-top:10px}
 
 /* ════ TOAST ════ */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 22px;
@@ -266,6 +279,7 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
             <option value="">Tous les plans</option>
             <option value="free">Gratuit</option><option value="starter">Starter</option>
             <option value="pro">Pro</option><option value="business">Business</option>
+            <option value="unlimited">Illimité</option>
           </select>
         </div>
         <div style="overflow-x:auto"><table class="ktable">
@@ -319,10 +333,68 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
   </div>
 </div>
 
+<!-- ═══════════ CONFIRM MODAL ═══════════ -->
+<div class="modal-ov hidden" id="cfModal">
+  <div class="modal cf">
+    <h3 id="cfTitle">Confirmer</h3>
+    <div class="sub" id="cfMsg"></div>
+    <div class="cf-actions">
+      <button class="mbtn" id="cfNo">Annuler</button>
+      <button class="mbtn pri" id="cfYes">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SECRET MODAL (valeur affichée une fois) ═══════════ -->
+<div class="modal-ov hidden" id="secModal">
+  <div class="modal cf">
+    <button class="mclose" onclick="secModal.classList.add('hidden')">✕</button>
+    <h3 id="secTitle"></h3>
+    <div class="sub" id="secMsg"></div>
+    <div class="secret-box" id="secValue"></div>
+    <div class="cf-actions">
+      <button class="mbtn" id="secCopy">Copier</button>
+      <button class="mbtn pri" onclick="secModal.classList.add('hidden')">Fermer</button>
+    </div>
+  </div>
+</div>
+
 <script>
 const $ = id => document.getElementById(id);
 const TOKEN = () => localStorage.getItem('sh_token');
 const cliModal = $('cliModal');
+const cfModal = $('cfModal');
+const secModal = $('secModal');
+
+/* ── modal de confirmation (remplace confirm()/alert()) ── */
+function confirmAction(title, msg, {danger=false, yes='Confirmer'}={}){
+  return new Promise(res=>{
+    $('cfTitle').textContent = title;
+    $('cfMsg').textContent = msg;
+    $('cfYes').textContent = yes;
+    $('cfYes').className = 'mbtn ' + (danger?'dan':'pri');
+    cfModal.classList.remove('hidden');
+    const done = ok => {
+      cfModal.classList.add('hidden');
+      $('cfYes').onclick = $('cfNo').onclick = cfModal.onclick = null;
+      res(ok);
+    };
+    $('cfYes').onclick = ()=>done(true);
+    $('cfNo').onclick  = ()=>done(false);
+    cfModal.onclick    = e=>{ if(e.target===cfModal) done(false); };
+  });
+}
+/* ── modal valeur affichée une seule fois (ex. mot de passe réinitialisé) ── */
+function showSecret(title, msg, value){
+  $('secTitle').textContent = title;
+  $('secMsg').textContent = msg;
+  $('secValue').textContent = value;
+  secModal.classList.remove('hidden');
+}
+$('secCopy').onclick = async ()=>{
+  try{ await navigator.clipboard.writeText($('secValue').textContent); toast('Copié ✓'); }
+  catch{ toast('Copie impossible — sélectionnez le texte',false); }
+};
 
 /* ── helpers ── */
 function toast(msg, ok=true){
@@ -380,8 +452,8 @@ async function loadOverview(){
         <div class="ss">${a.active_webhooks} webhooks actifs</div></div>
       <div class="scard"><div class="sl">MRR estimé</div><div class="sv">${r.mrr_eur}€</div>
         <div class="ss">${esc(r.note)}</div></div>`;
-    const names={free:'Gratuit',starter:'Starter',pro:'Pro',business:'Business'};
-    const prices={free:0,starter:5,pro:19,business:79};
+    const names={free:'Gratuit',starter:'Starter',pro:'Pro',business:'Business',unlimited:'Illimité'};
+    const prices={free:0,starter:5,pro:19,business:79,unlimited:199};
     const total=Math.max(1,c.total);
     $('planTotal').textContent=c.total+' clients';
     $('planDist').innerHTML=Object.keys(names).map(p=>{
@@ -408,17 +480,21 @@ async function loadClients(page=1){
             <div class="mono" style="font-size:10.5px">${esc(c.id)}</div></td>
         <td>${PLAN_BADGE(c.plan)}</td>
         <td>${c.files} <span style="color:var(--t3);font-size:11px">(${esc(c.bytes_label)})</span></td>
-        <td><span class="qbar ${c.quota_pct>80?'hot':''}"><i style="width:${Math.min(100,c.quota_pct)}%"></i></span>${c.quota_pct}%</td>
+        <td>${c.quota_bytes<0
+          ? '<span class="badge b-unlimited">Illimité</span>'
+          : `<span class="qbar ${c.quota_pct>80?'hot':''}"><i style="width:${Math.min(100,c.quota_pct)}%"></i></span>${c.quota_pct}%`}</td>
         <td>${c.is_active?'<span class="badge b-on">Actif</span>':'<span class="badge b-off">Suspendu</span>'}</td>
         <td><div class="rowact">
           <button class="act" onclick="clientDetail('${c.id}')">Détail</button>
           ${c.is_active
             ? `<button class="act red" onclick="suspend('${c.id}')">Suspendre</button>`
             : `<button class="act grn" onclick="activate('${c.id}')">Activer</button>`}
+          <button class="act" onclick="resetPw('${c.id}')">MDP</button>
           <select class="plan-sel" onchange="setPlan('${c.id}',this.value);this.value=''">
             <option value="">Plan…</option>
             <option value="free">Gratuit</option><option value="starter">Starter</option>
             <option value="pro">Pro</option><option value="business">Business</option>
+            <option value="unlimited">Illimité</option>
           </select>
         </div></td>
       </tr>`).join('');
@@ -445,7 +521,7 @@ async function clientDetail(id){
     $('mBody').innerHTML=`
       <div class="kv"><span class="k">ID</span><span class="v">${esc(c.id)}</span></div>
       <div class="kv"><span class="k">Statut</span><span class="v">${c.is_active?'Actif':'Suspendu'}</span></div>
-      <div class="kv"><span class="k">Stockage</span><span class="v">${esc(c.storage.used_label)} / ${esc(c.storage.quota_label)} (${c.storage.quota_pct}%)</span></div>
+      <div class="kv"><span class="k">Stockage</span><span class="v">${esc(c.storage.used_label)} / ${esc(c.storage.quota_label)}${c.storage.unlimited?'':` (${c.storage.quota_pct}%)`}</span></div>
       <div class="msec"><h4>Fichiers par catégorie</h4>${cats}</div>
       <div class="msec"><h4>Clés API</h4>${keys}</div>
       <div class="msec"><h4>Webhooks</h4>${wh}</div>`;
@@ -455,7 +531,9 @@ async function clientDetail(id){
 cliModal.onclick=e=>{ if(e.target===cliModal) cliModal.classList.add('hidden'); };
 
 async function suspend(id){
-  if(!confirm('Suspendre ce compte ? Ses clés API cesseront de fonctionner.')) return;
+  if(!await confirmAction('Suspendre ce compte ?',
+    'Les clés API de ce client cesseront de fonctionner immédiatement.',
+    {danger:true,yes:'Suspendre'})) return;
   try{ await api(`/v1/admin/clients/${id}/suspend`,{method:'POST'}); toast('Compte suspendu'); loadClients(curCliPage); }
   catch(e){ toast(e.message,false); }
 }
@@ -465,10 +543,23 @@ async function activate(id){
 }
 async function setPlan(id,plan){
   if(!plan) return;
-  if(!confirm(`Attribuer le plan "${plan}" à ce client ?`)) return;
+  if(!await confirmAction('Changer de plan ?',
+    `Attribuer le plan "${plan}" à ce client. Les nouvelles limites s'appliquent immédiatement.`,
+    {yes:'Attribuer'})) return;
   try{ await api(`/v1/admin/clients/${id}/plan`,{method:'POST',body:JSON.stringify({plan})});
        toast('Plan mis à jour ✓'); loadClients(curCliPage); }
   catch(e){ toast(e.message,false); }
+}
+async function resetPw(id){
+  if(!await confirmAction('Réinitialiser le mot de passe ?',
+    'Un nouveau mot de passe sera généré pour ce compte dashboard. Il ne sera affiché qu\'une seule fois.',
+    {danger:true,yes:'Réinitialiser'})) return;
+  try{
+    const d = await api(`/v1/admin/clients/${id}/reset-password`,{method:'POST'});
+    showSecret('Nouveau mot de passe',
+      'À transmettre au client par un canal sûr — non ré-affichable ensuite.', d.password);
+    loadClients(curCliPage);
+  }catch(e){ toast(e.message,false); }
 }
 
 /* ── files ── */
