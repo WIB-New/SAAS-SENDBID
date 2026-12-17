@@ -279,10 +279,8 @@ async def root():
 
 @app.get("/test", include_in_schema=False)
 async def test_ui():
-    # La console de test n'est servie qu'en développement — en production
-    # elle exposerait un client API complet à tout visiteur.
-    if settings.is_production:
-        return JSONResponse(status_code=404, content={"error": "not found"})
+    # Console de test — la page est publique mais n'exécute rien sans
+    # credentials valides (l'API reste protégée par clé + HMAC, comme /docs).
     test_page = os.path.join(ui_path, "test.html")
     if os.path.exists(test_page):
         return FileResponse(test_page)

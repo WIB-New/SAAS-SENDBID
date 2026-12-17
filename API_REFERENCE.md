@@ -1102,7 +1102,7 @@ Préférer `/suspend` pour un blocage réversible. `404` si déjà supprimé.
 | `GET /admin` | Console admin (login plateforme) |
 | `GET /documentation` | Documentation intégrateur |
 | `GET /integration` | Dashboard intégrateur |
-| `GET /test` | Suite de tests API (dev uniquement — 404 en prod) |
+| `GET /test` | Console de test API (requêtes réelles, credentials requis) |
 | `GET /docs` | Swagger UI · `GET /openapi.json` |
 | `GET /redoc` | ReDoc |
 
@@ -1148,7 +1148,7 @@ Non destiné aux clients API.
 | `GET /admin` | Console admin (login plateforme) |
 | `GET /documentation` | Documentation intégrateur |
 | `GET /integration` | Dashboard intégrateur |
-| `GET /test` | Suite de tests API (dev uniquement — 404 en prod) |
+| `GET /test` | Console de test API (requêtes réelles, credentials requis) |
 | `GET /docs` | Swagger UI · `GET /openapi.json` |
 | `GET /redoc` | ReDoc |
 
