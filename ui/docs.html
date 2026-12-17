@@ -116,6 +116,7 @@ pre:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(15,23,42,.16)}
     <a href="#mobile">Mobile · RN &amp; Flutter</a>
     <a href="#server">Serveur · Python &amp; Node</a>
     <a href="#django">Django SDK</a>
+    <a href="#ecommerce">E-commerce</a>
     <div class="sg">Référence</div>
     <a href="#endpoints">Endpoints</a>
     <a href="#limits">Limites &amp; plans</a>
@@ -282,6 +283,21 @@ profile.avatar_url = res[<span class="s">"url"</span>]
 <span class="c"># Document sensible → lien temporaire</span>
 url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.user.id), ttl=<span class="g">60</span>)</pre>
 
+    <!-- ═══ E-COMMERCE ═══ -->
+    <h2 class="reveal" id="ecommerce">E-commerce — photos produits</h2>
+    <p>Module prêt à l'emploi dans le repo (<code>integrations/ecommerce/</code>) —
+    clients <b>PHP</b> et <b>Node.js</b> avec signature HMAC incluse. Votre serveur
+    héberge le site, StorageHub héberge et sert les images :</p>
+<pre class="reveal"><span class="c">// Photo produit → URL publique permanente (catégorie "avatars")</span>
+<span class="b">const</span> p = <span class="b">await</span> sh.uploadProductImage(<span class="s">'/tmp/photo.jpg'</span>, { tags: { sku: <span class="s">'REF-123'</span> } });
+<span class="c">// → &lt;img src={p.url}&gt; servie directement par StorageHub</span>
+
+<span class="c">// Migration d'un catalogue existant : import depuis l'ancienne URL</span>
+<span class="b">await</span> sh.uploadFromUrl(<span class="s">'https://ancien-site.fr/img/prod1.jpg'</span>);</pre>
+    <div class="note">Détection MIME par magic-bytes : images, PDF, archives… et
+    <code>text/plain</code> sont reconnus (les exécutables/scripts sont refusés).
+    Le format stocké dans <code>mime_type</code> reflète le contenu réel du fichier.</div>
+
     <!-- ═══ ERRORS ═══ -->
     <h2 class="reveal" id="errors">Codes d'erreur</h2>
     <table>
@@ -293,6 +309,11 @@ url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.us
       <tr><td>413</td><td>Fichier trop grand ou quota plan dépassé</td><td>Réduisez la taille ou changez de plan</td></tr>
       <tr><td>422</td><td>Validation du formulaire</td><td>Champs <code>file</code> + <code>category</code> requis</td></tr>
     </table>
+    <div class="note">Chaque erreur retourne un corps structuré
+    <code>{error, code, request_id}</code> — utilisez <code>code</code> (pas le texte) en logique :
+    <code>INVALID_CREDENTIALS</code> (login échoué), <code>MISSING_API_KEY</code>,
+    <code>FORBIDDEN</code>, <code>QUOTA_EXCEEDED</code>, <code>INTERNAL_ERROR</code>…
+    Le <code>request_id</code> sert au support pour tracer.</div>
 
     <!-- ═══ ENDPOINTS ═══ -->
     <h2 class="reveal" id="endpoints">Référence des endpoints</h2>
@@ -310,12 +331,12 @@ url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.us
       <tr><td><span class="badge-m put">PUT</span></td><td>/v1/files/multipart/{id}/parts/{n}</td><td>Pousser une part (corps brut, re-jouable)</td></tr>
       <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/multipart/{id}/complete</td><td>Assembler → fichier final</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/multipart/{id}</td><td>État session (reprise)</td></tr>
-      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files</td><td>Liste paginée (?category, ?folder, ?q)</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files</td><td>Liste paginée (?page, ?limit, ?category, ?folder, ?q, ?sort)</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/folders</td><td>Arborescence des dossiers</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}</td><td>Stream authentifié</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/meta</td><td>Métadonnées JSON</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/thumbnail</td><td>Miniature JPEG 256×256</td></tr>
-      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/signed</td><td>Générer une URL signée</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/signed?ttl=</td><td>URL signée — champ <code>warning</code> si le TTL est plafonné par le plan</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/download</td><td>Download via URL signée</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/v1/files/{id}/versions</td><td>Historique des versions</td></tr>
       <tr><td><span class="badge-m post">POST</span></td><td>/v1/files/{id}/replace</td><td>Nouvelle version</td></tr>
@@ -324,7 +345,12 @@ url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.us
       <tr><td><span class="badge-m post">POST</span></td><td>/v1/webhooks</td><td>Webhook (plan Starter+, retries 0/2/10/30s)</td></tr>
       <tr><td><span class="badge-m post">POST</span></td><td>/v1/billing/checkout</td><td>Upgrade de plan (JWT, Stripe)</td></tr>
       <tr><td><span class="badge-m get">GET</span></td><td>/health · /v1/metrics</td><td>Monitoring</td></tr>
+      <tr><td><span class="badge-m get">GET</span></td><td>/docs · /openapi.json</td><td>Référence API interactive (Swagger) — schémas complets et essai en ligne</td></tr>
     </table>
+    <div class="note"><b>tags</b> attend un <b>objet JSON</b> (<code>{"sku":"REF-1"}</code>, pas une chaîne) ·
+    conventions : <code>email</code> pour login/register, <code>to_email</code> pour l'envoi d'email,
+    <code>file_id</code> dans les réponses vs <code>{id}</code> dans les chemins.
+    Toutes les listes paginées retournent <code>{items|logs|clients, total, page, pages}</code>.</div>
 
     <!-- ═══ LIMITS ═══ -->
     <h2 class="reveal" id="limits">Limites par plan</h2>
@@ -334,9 +360,12 @@ url = client.get_file_url(file_id, user_id=<span class="b">str</span>(request.us
       <tr><td>Starter — 5€/mois</td><td>2 GB</td><td>2</td><td>10 MB</td><td>2 min</td><td>Webhooks, 40/min</td></tr>
       <tr><td>Pro — 19€/mois</td><td>50 GB</td><td>5</td><td>25 MB</td><td>5 min</td><td>Bulk upload, 60/min</td></tr>
       <tr><td>Business — 79€/mois</td><td>500 GB</td><td>20</td><td>100 MB</td><td>1 h</td><td>300/min, SLA</td></tr>
+      <tr><td>Illimité — 199€/mois</td><td colspan="5"><b>Aucune limite</b> — stockage, taille fichier, clés, TTL, uploads/min. Attribution par le support (pas d'auto-checkout).</td></tr>
     </table>
     <div class="note">Quotas appliqués côté serveur à chaque upload. Upgrade via
-    <code>POST /v1/billing/checkout</code> (Stripe) — l'auto-upgrade direct n'existe pas.</div>
+    <code>POST /v1/billing/checkout</code> (Stripe) — l'auto-upgrade direct n'existe pas.
+    Le TTL des URLs signées est plafonné par le plan : la réponse inclut un champ
+    <code>warning</code> quand la valeur demandée est réduite.</div>
   </main>
 </div>
 
