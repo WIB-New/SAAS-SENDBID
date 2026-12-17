@@ -253,7 +253,12 @@ async def add_integration_headers(request: Request, call_next):
     response.headers["X-Frame-Options"]        = "SAMEORIGIN"
     response.headers["Referrer-Policy"]        = "no-referrer"
 
-    if not settings.is_production and request.url.path.startswith("/ui"):
+    # Les pages HTML de l'UI ne sont jamais mises en cache : elles embarquent
+    # leur JS inline, une version en cache servirait un code obsolète.
+    if request.url.path.startswith("/ui") and (
+        not settings.is_production
+        or request.url.path.endswith((".html", "/"))
+    ):
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"]        = "no-cache"
         response.headers["Expires"]       = "0"

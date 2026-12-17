@@ -490,6 +490,7 @@ async function loadClients(page=1){
             ? `<button class="act red" onclick="suspend('${c.id}')">Suspendre</button>`
             : `<button class="act grn" onclick="activate('${c.id}')">Activer</button>`}
           <button class="act" onclick="resetPw('${c.id}')">MDP</button>
+          <button class="act red" onclick="delClient('${c.id}','${esc(c.email)}')">Suppr.</button>
           <select class="plan-sel" onchange="setPlan('${c.id}',this.value);this.value=''">
             <option value="">Plan…</option>
             <option value="free">Gratuit</option><option value="starter">Starter</option>
@@ -560,6 +561,13 @@ async function resetPw(id){
       'À transmettre au client par un canal sûr — non ré-affichable ensuite.', d.password);
     loadClients(curCliPage);
   }catch(e){ toast(e.message,false); }
+}
+async function delClient(id,email){
+  if(!await confirmAction('Supprimer définitivement ce client ?',
+    `${email} — cette action est IRRÉVERSIBLE : compte, clés API, webhooks, fichiers et données seront supprimés. Pour le bloquer sans le détruire, utilisez plutôt « Suspendre ».`,
+    {danger:true,yes:'Supprimer définitivement'})) return;
+  try{ await api(`/v1/admin/clients/${id}`,{method:'DELETE'}); toast('Client supprimé ✓'); loadClients(curCliPage); }
+  catch(e){ toast(e.message,false); }
 }
 
 /* ── files ── */

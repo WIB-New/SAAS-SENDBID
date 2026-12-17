@@ -450,6 +450,83 @@ async def reset_client_password(
 
 
 # ──────────────────────────────────────────────
+#  DELETE /v1/admin/clients/{id} — Suppression définitive d'un client
+# ──────────────────────────────────────────────
+@router.delete("/clients/{client_id}",
+               summary="Supprimer définitivement un client et toutes ses données")
+async def delete_client(client_id: str, db: AsyncSession = Depends(get_db)):
+    """
+    Suppression irréversible : compte, clés API, webhooks, fichiers
+    (base + disque), liens de partage, sessions d'upload et logs d'audit.
+    """
+    from sqlalchemy import delete
+    from app.utils.storage import delete_file_from_disk
+
+    result = await db.execute(
+        select(models.Client).where(models.Client.id == client_id))
+    client = result.scalar_one_or_none()
+    if not client:
+        raise HTTPException(status_code=404, detail="Client not found")
+
+    # Fichiers physiques (stockés + miniatures + parties multipart)
+    files_r = await db.execute(
+        select(models.StoredFile.stored_path, models.StoredFile.thumbnail_path)
+        .where(models.StoredFile.client_id == client_id))
+    paths = [p for row in files_r.all() for p in row if p]
+    parts_r = await db.execute(
+        select(models.MultipartPart.stored_path)
+        .join(models.MultipartUpload,
+              models.MultipartPart.upload_id == models.MultipartUpload.id)
+        .where(models.MultipartUpload.client_id == client_id))
+    paths += [r[0] for r in parts_r.all() if r[0]]
+
+    # Cascade DB — l'ordre respecte les FK
+    file_ids = select(models.StoredFile.id).where(
+        models.StoredFile.client_id == client_id)
+    upload_ids = select(models.MultipartUpload.id).where(
+        models.MultipartUpload.client_id == client_id)
+    webhook_ids = select(models.Webhook.id).where(
+        models.Webhook.client_id == client_id)
+
+    await db.execute(delete(models.AuditLog).where(
+        models.AuditLog.file_id.in_(file_ids)))
+    await db.execute(delete(models.ShareLink).where(
+        (models.ShareLink.client_id == client_id)
+        | (models.ShareLink.file_id.in_(file_ids))))
+    await db.execute(delete(models.MultipartPart).where(
+        models.MultipartPart.upload_id.in_(upload_ids)))
+    await db.execute(delete(models.MultipartUpload).where(
+        models.MultipartUpload.client_id == client_id))
+    await db.execute(delete(models.WebhookDelivery).where(
+        models.WebhookDelivery.webhook_id.in_(webhook_ids)))
+    await db.execute(delete(models.Webhook).where(
+        models.Webhook.client_id == client_id))
+    await db.execute(delete(models.ApiKey).where(
+        models.ApiKey.client_id == client_id))
+    await db.execute(delete(models.StoredFile).where(
+        models.StoredFile.client_id == client_id))
+    await db.execute(delete(models.Client).where(
+        models.Client.id == client_id))
+    await db.commit()
+
+    # Nettoyage disque après commit — un échec ici ne doit pas rollback la DB
+    removed = 0
+    for rel in paths:
+        try:
+            await delete_file_from_disk(rel)
+            removed += 1
+        except Exception:
+            pass
+
+    return {
+        "id": client_id,
+        "deleted": True,
+        "files_removed_from_disk": removed,
+        "message": "Client and all associated data permanently deleted",
+    }
+
+
+# ──────────────────────────────────────────────
 #  Helpers
 # ──────────────────────────────────────────────
 def _fmt_bytes(b: int) -> str:
