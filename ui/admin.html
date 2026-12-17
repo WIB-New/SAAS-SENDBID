@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — StorageHub</title>
+<link rel="icon" type="image/png" href="/ui/logo.png"/>
+<link rel="apple-touch-icon" href="/ui/logo.png"/>
+<style>
+:root{
+  --bg:#f7f8fc; --bg2:#ffffff; --card:#ffffff; --card2:#f1f4fa;
+  --line:#e4e9f2; --line2:#cfd8e8;
+  --blue:#3867af; --blue2:#3867af; --cyan:#7d5ba6; --green:#059669;
+  --amber:#b45309; --red:#dc2626;
+  --text:#0f172a; --t2:#475569; --t3:#8296b0;
+  --mono:'JetBrains Mono',monospace; --r:16px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+code{font-family:var(--mono);font-size:.9em}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit}
+.hidden{display:none!important}
+@keyframes sh-fade-up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sh-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes sh-pop{0%{opacity:0;transform:scale(.92) translateY(10px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes sh-pulse-dot{0%{box-shadow:0 0 0 0 rgba(5,150,105,.55)}70%{box-shadow:0 0 0 9px rgba(5,150,105,0)}100%{box-shadow:0 0 0 0 rgba(5,150,105,0)}}
+@keyframes sh-drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(26px,-18px) scale(1.06)}66%{transform:translate(-16px,14px) scale(.97)}}
+
+/* ════ LOGIN GATE ════ */
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(900px 500px at 80% -10%,rgba(90,143,212,.14),transparent),
+             radial-gradient(700px 500px at 10% 110%,rgba(138,111,171,.12),transparent),var(--bg)}
+.gate-card{max-width:440px;width:100%;background:var(--card);border:1px solid var(--line2);
+  border-radius:20px;padding:38px 34px;box-shadow:0 30px 80px rgba(15,23,42,.14);
+  animation:sh-pop .5s var(--ease) both}
+.gate-card .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin-bottom:8px}
+.gate-card .logo img{height:34px}
+.gate-card h1{font-size:21px;font-weight:800;margin-bottom:4px}
+.gate-card p{color:var(--t2);font-size:13.5px;margin-bottom:22px}
+.gate-card label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--t3);font-weight:700;margin-bottom:7px}
+.gate-card input{width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:11px;
+  font-size:14px;font-family:var(--mono);background:var(--bg2);transition:.2s}
+.gate-card input:focus{border-color:var(--blue2);box-shadow:0 0 0 3.5px rgba(56,103,175,.16);outline:none}
+.gate-card .err{color:var(--red);font-size:12.5px;margin:10px 0 0;min-height:16px}
+.btn{width:100%;padding:13px;border-radius:11px;border:0;font-weight:700;font-size:14.5px;
+  background:linear-gradient(135deg,var(--blue),#254680);color:#fff;transition:.2s;
+  box-shadow:0 4px 22px rgba(56,103,175,.3);margin-top:18px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(56,103,175,.4)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.gate-note{margin-top:16px;font-size:12px;color:var(--t3);line-height:1.5}
+.gate-note code{background:var(--card2);padding:1px 6px;border-radius:5px}
+
+/* ════ LAYOUT ════ */
+.dash{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+@media(max-width:880px){.dash{grid-template-columns:1fr}
+.sidebar{position:static!important;height:auto!important;flex-direction:row!important;
+  align-items:center;overflow-x:auto;border-right:0!important;
+  border-bottom:1px solid var(--line);padding:12px 14px}
+.sidebar .sb-label,.sidebar .sb-foot{display:none}
+.sidebar .sb-brand{margin-bottom:0;padding:0 8px 0 0}
+.sidebar .sb-brand img{height:32px!important}
+.sidebar .sb-item{width:auto;flex:none}
+.sidebar .sb-item.on{box-shadow:none}}
+.sidebar{background:var(--bg2);border-right:1px solid var(--line);padding:26px 18px;
+  display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;z-index:10}
+.sb-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:16px;
+  padding:0 10px;margin-bottom:18px;animation:sh-fade-up .5s var(--ease) both}
+.sb-brand img{height:38px}
+.sb-brand .adm{font-size:9.5px;background:linear-gradient(135deg,var(--amber),#92400e);color:#fff;
+  padding:2px 8px;border-radius:99px;font-weight:800;letter-spacing:.06em}
+.sb-label{font-size:10.5px;text-transform:uppercase;letter-spacing:.14em;color:var(--t3);
+  font-weight:700;padding:0 12px;margin:8px 0 8px;animation:sh-fade-up .5s var(--ease) .1s both}
+.sb-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:10px;
+  font-size:13.5px;font-weight:500;color:var(--t2);cursor:pointer;border:0;background:none;
+  width:100%;text-align:left;transition:.18s;white-space:nowrap;
+  animation:sh-fade-up .5s var(--ease) both}
+.sidebar .sb-item:nth-child(3){animation-delay:.06s}
+.sidebar .sb-item:nth-child(4){animation-delay:.12s}
+.sidebar .sb-item:nth-child(5){animation-delay:.18s}
+.sidebar .sb-item:nth-child(6){animation-delay:.24s}
+.sb-item svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round}
+.sb-item:hover{color:var(--text);background:var(--card)}
+.sb-item.on{color:var(--text);background:linear-gradient(90deg,rgba(56,103,175,.13),rgba(56,103,175,.04));
+  font-weight:700;box-shadow:inset 3px 0 0 var(--blue2)}
+.sb-item.on svg{stroke:var(--blue2)}
+.sb-foot{margin-top:auto;padding:14px 6px 4px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:10px}
+.sb-foot .ava{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--amber),#b91c1c);color:#fff;font-weight:800;font-size:14px}
+.sb-foot .em{font-size:12px;font-weight:600;color:var(--t2)}
+.sb-foot .ver{font-size:10.5px;color:var(--t3)}
+.sb-foot button{margin-left:auto;border:0;background:none;color:var(--t3);font-size:11.5px;
+  font-weight:600;text-decoration:underline}
+.sb-foot button:hover{color:var(--red)}
+
+.main{padding:34px 40px;max-width:1150px;position:relative}
+.orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;
+  animation:sh-drift 18s ease-in-out infinite}
+.orb1{width:420px;height:420px;background:#5a8fd4;opacity:.07;top:-150px;right:-90px}
+.orb2{width:340px;height:340px;background:#9f84bb;opacity:.06;bottom:-130px;left:190px;
+  animation-duration:23s;animation-direction:reverse}
+.main>*{position:relative;z-index:1}
+
+.topline{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.ws{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px}
+.ws-dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:none;
+  box-shadow:0 0 0 3px rgba(5,150,105,.16);animation:sh-pulse-dot 2.4s ease-out infinite}
+.ws-dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(220,38,38,.16);animation:none}
+.tl-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--t3);font-size:12px}
+.mini{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:9px;
+  border:1px solid var(--line2);background:var(--card);color:var(--t2);font-size:12.5px;
+  font-weight:600;transition:.2s}
+.mini:hover{color:var(--text);border-color:var(--blue);transform:translateY(-1px)}
+.mini.danger{color:var(--red)}
+.mini.danger:hover{border-color:var(--red)}
+.mini.primary{background:linear-gradient(135deg,var(--blue),#254680);color:#fff;border:0}
+
+/* ════ CARTES STATS ════ */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:26px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+  animation:sh-fade-up .6s var(--ease) both;transition:transform .3s var(--ease),box-shadow .3s}
+.scard:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,23,42,.08)}
+.scard:nth-child(2){animation-delay:.06s}.scard:nth-child(3){animation-delay:.12s}
+.scard:nth-child(4){animation-delay:.18s}.scard:nth-child(5){animation-delay:.24s}
+.scard .sl{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--t3);font-weight:700}
+.scard .sv{font-size:27px;font-weight:800;margin-top:8px;font-variant-numeric:tabular-nums}
+.scard .ss{font-size:11.5px;color:var(--t2);margin-top:4px}
+.scard.warn .sv{color:var(--amber)}
+
+/* ════ PANELS & TABLES ════ */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;
+  margin-bottom:22px;animation:sh-fade-up .6s var(--ease) .1s both}
+.panel h2{font-size:16px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.panel h2 .pi{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,rgba(56,103,175,.14),rgba(138,111,171,.14))}
+.panel h2 .pi svg{width:15px;height:15px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round}
+.panel h2 .right{margin-left:auto;font-size:12px;color:var(--t3);font-weight:500}
+.ktable{width:100%;border-collapse:collapse;font-size:13px}
+.ktable th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--t3);font-weight:700;padding:9px 10px;border-bottom:1px solid var(--line)}
+.ktable td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ktable tbody tr{transition:background .18s;animation:sh-fade-up .45s var(--ease) both}
+.ktable tbody tr:hover{background:rgba(56,103,175,.04)}
+.ktable .mono{font-family:var(--mono);font-size:11.5px;color:var(--t2)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700}
+.b-free{background:#f1f5f9;color:#475569}
+.b-starter{background:#dbeafe;color:#1d4ed8}
+.b-pro{background:#ede9fe;color:#6d28d9}
+.b-business{background:#fef3c7;color:#92400e}
+.b-on{background:#d1fae5;color:#047857}
+.b-off{background:#fee2e2;color:#b91c1c}
+.b-cat{background:var(--card2);color:var(--t2)}
+.qbar{width:90px;height:6px;border-radius:99px;background:var(--card2);overflow:hidden;display:inline-block;
+  vertical-align:middle;margin-right:8px}
+.qbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--blue),#8a6fab)}
+.qbar.hot i{background:linear-gradient(90deg,var(--amber),var(--red))}
+.rowact{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.act{padding:6px 11px;border-radius:8px;border:1px solid var(--line2);background:var(--card);
+  font-size:11.5px;font-weight:600;color:var(--t2);transition:.18s}
+.act:hover{border-color:var(--blue);color:var(--text)}
+.act.red{color:var(--red)}.act.red:hover{border-color:var(--red)}
+.act.grn{color:var(--green)}.act.grn:hover{border-color:var(--green)}
+select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);font-size:12px;
+  background:var(--card);color:var(--t2)}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;
+  font-size:12.5px;color:var(--t2)}
+.empty{padding:34px;text-align:center;color:var(--t3);font-size:13.5px}
+.filters{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.filters select,.filters input{padding:8px 12px;border-radius:9px;border:1px solid var(--line2);
+  font-size:12.5px;background:var(--card)}
+
+/* ════ PLAN DISTRIBUTION ════ */
+.plans{display:flex;gap:10px;flex-wrap:wrap}
+.pchip{flex:1;min-width:130px;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+  padding:15px 17px}
+.pchip .pl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)}
+.pchip .pv{font-size:22px;font-weight:800;margin-top:5px}
+.pchip .pp{font-size:11px;color:var(--t2);margin-top:2px}
+
+/* ════ MODAL ════ */
+.modal-ov{position:fixed;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(6px);
+  display:grid;place-items:center;z-index:200;padding:20px;animation:sh-fade-in .3s ease both}
+.modal{max-width:600px;width:100%;max-height:84vh;overflow:auto;background:var(--card);
+  border:1px solid var(--line2);border-radius:20px;padding:30px;
+  box-shadow:0 40px 100px rgba(15,23,42,.25);animation:sh-pop .45s var(--ease) both}
+.modal h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.modal .sub{color:var(--t2);font-size:12.5px;margin-bottom:18px}
+.modal .msec{margin-top:18px}
+.modal .msec h4{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--t3);
+  font-weight:700;margin-bottom:8px}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);
+  font-size:13px}
+.kv .k{color:var(--t2)}.kv .v{font-weight:600;font-family:var(--mono);font-size:12px}
+.mclose{position:sticky;top:0;float:right;border:0;background:var(--card2);width:30px;height:30px;
+  border-radius:9px;font-size:15px;color:var(--t2)}
+
+/* ════ TOAST ════ */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:12px 22px;
+  border-radius:11px;font-size:13.5px;font-weight:600;z-index:300;
+  animation:sh-fade-up .35s var(--ease) both;box-shadow:0 12px 34px rgba(15,23,42,.2)}
+.toast.ok{background:#065f46;color:#fff}
+.toast.bad{background:#991b1b;color:#fff}
+@media(max-width:880px){.main{padding:22px 16px}}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN GATE ═══════════ -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="logo"><img src="/ui/logo.png" alt="StorageHub"><span>StorageHub</span></div>
+    <h1>Console administrateur</h1>
+    <p>Accès réservé au propriétaire du service — clé maître requise.</p>
+    <label for="gateKey">Clé maître (API_KEY)</label>
+    <input id="gateKey" type="password" placeholder="Collez la master API key" autocomplete="off"/>
+    <div class="err" id="gateErr"></div>
+    <button class="btn" id="gateBtn">Connexion</button>
+    <div class="gate-note">
+      La clé maître est la variable <code>API_KEY</code> de l'environnement Dokploy
+      (compose <code>sendbid-storage-stack</code> → Environment). Elle n'est stockée
+      que dans cet onglet (sessionStorage).
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div class="dash hidden" id="app">
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+
+  <aside class="sidebar">
+    <a class="sb-brand" href="/"><img src="/ui/logo.png" alt=""/><span>StorageHub <span class="adm">ADMIN</span></span></a>
+    <div class="sb-label">Pilotage</div>
+    <button class="sb-item on" data-sec="overview"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>Vue d'ensemble</button>
+    <button class="sb-item" data-sec="clients"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm14 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Clients</button>
+    <button class="sb-item" data-sec="files"><svg viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7"/></svg>Fichiers</button>
+    <button class="sb-item" data-sec="logs"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8m8 4H8m2-8H8"/></svg>Logs d'audit</button>
+    <div class="sb-foot">
+      <div class="ava">A</div>
+      <div><div class="em">Administrateur</div><div class="ver">v2.0.0</div></div>
+      <button onclick="logout()">Quitter</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topline">
+      <div class="ws"><span class="ws-dot" id="wsDot"></span><span id="wsTitle">Vue d'ensemble</span></div>
+      <div class="tl-right"><span id="tlTime"></span><button class="mini" onclick="refresh()">↻ Actualiser</button></div>
+    </div>
+
+    <!-- ── Vue d'ensemble ── -->
+    <section id="sec-overview">
+      <div class="cards" id="ovCards"></div>
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span>
+          Répartition par plan<span class="right" id="planTotal"></span></h2>
+        <div class="plans" id="planDist"></div>
+      </div>
+    </section>
+
+    <!-- ── Clients ── -->
+    <section id="sec-clients" class="hidden">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg></span>
+          Clients inscrits<span class="right" id="cliTotal"></span></h2>
+        <div class="filters">
+          <select id="fPlan" onchange="loadClients(1)">
+            <option value="">Tous les plans</option>
+            <option value="free">Gratuit</option><option value="starter">Starter</option>
+            <option value="pro">Pro</option><option value="business">Business</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto"><table class="ktable">
+          <thead><tr><th>Client</th><th>Plan</th><th>Fichiers</th><th>Quota</th><th>Statut</th><th>Actions</th></tr></thead>
+          <tbody id="cliBody"></tbody>
+        </table></div>
+        <div class="pager" id="cliPager"></div>
+      </div>
+    </section>
+
+    <!-- ── Fichiers ── -->
+    <section id="sec-files" class="hidden">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM13 2v7h7"/></svg></span>
+          Fichiers stockés<span class="right" id="fileTotal"></span></h2>
+        <div class="filters">
+          <select id="fCat" onchange="loadFiles(1)">
+            <option value="">Toutes catégories</option>
+            <option value="avatars">avatars</option><option value="kyc">kyc</option>
+            <option value="receipts">receipts</option><option value="files">files</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto"><table class="ktable">
+          <thead><tr><th>Fichier</th><th>Client</th><th>Catégorie</th><th>Type</th><th>Taille</th><th>Chiffré</th><th>Date</th></tr></thead>
+          <tbody id="fileBody"></tbody>
+        </table></div>
+        <div class="pager" id="filePager"></div>
+      </div>
+    </section>
+
+    <!-- ── Logs ── -->
+    <section id="sec-logs" class="hidden">
+      <div class="panel">
+        <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg></span>
+          Journal d'audit<span class="right">actions sensibles</span></h2>
+        <div style="overflow-x:auto"><table class="ktable">
+          <thead><tr><th>Date</th><th>Action</th><th>Utilisateur</th><th>Rôle</th><th>Fichier</th><th>IP</th><th>Succès</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ═══════════ MODAL CLIENT ═══════════ -->
+<div class="modal-ov hidden" id="cliModal">
+  <div class="modal">
+    <button class="mclose" onclick="cliModal.classList.add('hidden')">✕</button>
+    <h3 id="mEmail"></h3><div class="sub" id="mSub"></div>
+    <div id="mBody"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = () => sessionStorage.getItem('sh_admin_key');
+const cliModal = $('cliModal');
+
+/* ── helpers ── */
+function toast(msg, ok=true){
+  const t = document.createElement('div');
+  t.className = 'toast ' + (ok?'ok':'bad'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 3200);
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(d){ if(!d) return '—'; const x=new Date(d); return isNaN(x)?String(d):x.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+const PLAN_BADGE = p => `<span class="badge b-${esc(p)}">${esc(p)}</span>`;
+
+async function api(path, opts={}){
+  const r = await fetch(path, {...opts, headers:{'X-API-Key': KEY(), 'Content-Type':'application/json', ...(opts.headers||{})}});
+  if(r.status===401 || r.status===403){ logout(); throw new Error('Clé maître invalide'); }
+  if(!r.ok){ const e = await r.json().catch(()=>({})); throw new Error(e.error||e.detail||('HTTP '+r.status)); }
+  return r.json();
+}
+
+function logout(){ sessionStorage.removeItem('sh_admin_key'); location.reload(); }
+
+/* ── gate ── */
+async function tryKey(k){
+  $('gateErr').textContent=''; $('gateBtn').disabled=true;
+  try{
+    const r = await fetch('/v1/admin/overview',{headers:{'X-API-Key':k}});
+    if(r.ok){ sessionStorage.setItem('sh_admin_key', k); boot(); return; }
+    $('gateErr').textContent = r.status===403||r.status===401 ? 'Clé maître invalide' : ('Erreur '+r.status);
+  }catch(e){ $('gateErr').textContent='Service injoignable'; }
+  $('gateBtn').disabled=false;
+}
+$('gateBtn').onclick = ()=>tryKey($('gateKey').value.trim());
+$('gateKey').addEventListener('keydown', e=>{ if(e.key==='Enter') tryKey(e.target.value.trim()); });
+
+/* ── navigation ── */
+const TITLES = {overview:"Vue d'ensemble", clients:'Clients', files:'Fichiers', logs:"Logs d'audit"};
+document.querySelectorAll('.sb-item').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('.sb-item').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    const s=b.dataset.sec;
+    ['overview','clients','files','logs'].forEach(x=>$('sec-'+x).classList.toggle('hidden',x!==s));
+    $('wsTitle').textContent=TITLES[s];
+    refresh();
+  };
+});
+function refresh(){
+  const on=document.querySelector('.sb-item.on').dataset.sec;
+  if(on==='overview') loadOverview();
+  if(on==='clients') loadClients(curCliPage);
+  if(on==='files') loadFiles(curFilePage);
+  if(on==='logs') loadLogs();
+}
+
+/* ── overview ── */
+async function loadOverview(){
+  try{
+    const d = await api('/v1/admin/overview');
+    $('tlTime').textContent = 'Màj '+new Date().toLocaleTimeString('fr-FR');
+    $('wsDot').className='ws-dot'+(d.storage.disk_alert?' bad':'');
+    const c=d.clients, s=d.storage, a=d.activity, r=d.revenue;
+    $('ovCards').innerHTML=`
+      <div class="scard"><div class="sl">Clients</div><div class="sv">${c.total}</div>
+        <div class="ss">${c.active} actifs · ${c.inactive} inactifs</div></div>
+      <div class="scard"><div class="sl">Fichiers</div><div class="sv">${c.total}</div>
+        <div class="ss">${s.total_size_label} · ${s.deleted_pending_purge} en purge</div></div>
+      <div class="scard ${s.disk_alert?'warn':''}"><div class="sl">Disque</div>
+        <div class="sv">${s.disk_used_pct}%</div><div class="ss">${s.disk_total} GB total${s.disk_alert?' — ALERTE':''}</div></div>
+      <div class="scard"><div class="sl">Uploads 24h</div><div class="sv">${a.uploads_last_24h}</div>
+        <div class="ss">${a.active_webhooks} webhooks actifs</div></div>
+      <div class="scard"><div class="sl">MRR estimé</div><div class="sv">${r.mrr_eur}€</div>
+        <div class="ss">${esc(r.note)}</div></div>`;
+    const names={free:'Gratuit',starter:'Starter',pro:'Pro',business:'Business'};
+    const prices={free:0,starter:5,pro:19,business:79};
+    const total=Math.max(1,c.total);
+    $('planTotal').textContent=c.total+' clients';
+    $('planDist').innerHTML=Object.keys(names).map(p=>{
+      const n=c.by_plan[p]||0;
+      return `<div class="pchip"><div class="pl">${names[p]}</div>
+        <div class="pv">${n}</div><div class="pp">${Math.round(n/total*100)}% · ${prices[p]}€/mois</div></div>`;
+    }).join('');
+  }catch(e){ toast(e.message,false); }
+}
+
+/* ── clients ── */
+let curCliPage=1;
+async function loadClients(page=1){
+  curCliPage=page;
+  const plan=$('fPlan').value;
+  try{
+    const d = await api(`/v1/admin/clients?page=${page}&limit=15${plan?`&plan=${plan}`:''}`);
+    $('cliTotal').textContent=d.total+' au total';
+    if(!d.items.length){ $('cliBody').innerHTML=`<tr><td colspan="6" class="empty">Aucun client</td></tr>`; }
+    else $('cliBody').innerHTML=d.items.map(c=>`
+      <tr>
+        <td><div style="font-weight:700">${esc(c.company_name||'—')}</div>
+            <div style="font-size:12px;color:var(--t2)">${esc(c.email)}</div>
+            <div class="mono" style="font-size:10.5px">${esc(c.id)}</div></td>
+        <td>${PLAN_BADGE(c.plan)}</td>
+        <td>${c.files} <span style="color:var(--t3);font-size:11px">(${esc(c.bytes_label)})</span></td>
+        <td><span class="qbar ${c.quota_pct>80?'hot':''}"><i style="width:${Math.min(100,c.quota_pct)}%"></i></span>${c.quota_pct}%</td>
+        <td>${c.is_active?'<span class="badge b-on">Actif</span>':'<span class="badge b-off">Suspendu</span>'}</td>
+        <td><div class="rowact">
+          <button class="act" onclick="clientDetail('${c.id}')">Détail</button>
+          ${c.is_active
+            ? `<button class="act red" onclick="suspend('${c.id}')">Suspendre</button>`
+            : `<button class="act grn" onclick="activate('${c.id}')">Activer</button>`}
+          <select class="plan-sel" onchange="setPlan('${c.id}',this.value);this.value=''">
+            <option value="">Plan…</option>
+            <option value="free">Gratuit</option><option value="starter">Starter</option>
+            <option value="pro">Pro</option><option value="business">Business</option>
+          </select>
+        </div></td>
+      </tr>`).join('');
+    $('cliPager').innerHTML = d.pages>1
+      ? `<button class="mini" ${d.page<=1?'disabled':''} onclick="loadClients(${d.page-1})">←</button>
+         Page ${d.page}/${d.pages}
+         <button class="mini" ${d.page>=d.pages?'disabled':''} onclick="loadClients(${d.page+1})">→</button>` : '';
+  }catch(e){ toast(e.message,false); }
+}
+
+async function clientDetail(id){
+  try{
+    const c = await api('/v1/admin/clients/'+id);
+    $('mEmail').textContent=c.email;
+    $('mSub').innerHTML=`${esc(c.company_name||'—')} · ${PLAN_BADGE(c.plan)} · inscrit le ${fmtDate(c.created_at)}`;
+    const cats=Object.entries(c.storage.by_category).map(([k,v])=>
+      `<div class="kv"><span class="k">${esc(k)}</span><span class="v">${v.files} fichiers · ${esc(v.label)}</span></div>`).join('')||'<div class="empty">Aucun fichier</div>';
+    const keys=c.api_keys.map(k=>
+      `<div class="kv"><span class="k">${esc(k.name)} <span class="mono">${esc(k.key_prefix)}</span></span>
+       <span class="v">${k.revoked?'révoquée':'active'} · ${fmtDate(k.last_used)}</span></div>`).join('')||'<div class="empty">Aucune clé</div>';
+    const wh=c.webhooks.map(w=>
+      `<div class="kv"><span class="k mono" style="font-size:11px">${esc(w.url)}</span>
+       <span class="v">${w.is_active?'actif':'inactif'}</span></div>`).join('')||'<div class="empty">Aucun webhook</div>';
+    $('mBody').innerHTML=`
+      <div class="kv"><span class="k">ID</span><span class="v">${esc(c.id)}</span></div>
+      <div class="kv"><span class="k">Statut</span><span class="v">${c.is_active?'Actif':'Suspendu'}</span></div>
+      <div class="kv"><span class="k">Stockage</span><span class="v">${esc(c.storage.used_label)} / ${esc(c.storage.quota_label)} (${c.storage.quota_pct}%)</span></div>
+      <div class="msec"><h4>Fichiers par catégorie</h4>${cats}</div>
+      <div class="msec"><h4>Clés API</h4>${keys}</div>
+      <div class="msec"><h4>Webhooks</h4>${wh}</div>`;
+    cliModal.classList.remove('hidden');
+  }catch(e){ toast(e.message,false); }
+}
+cliModal.onclick=e=>{ if(e.target===cliModal) cliModal.classList.add('hidden'); };
+
+async function suspend(id){
+  if(!confirm('Suspendre ce compte ? Ses clés API cesseront de fonctionner.')) return;
+  try{ await api(`/v1/admin/clients/${id}/suspend`,{method:'POST'}); toast('Compte suspendu'); loadClients(curCliPage); }
+  catch(e){ toast(e.message,false); }
+}
+async function activate(id){
+  try{ await api(`/v1/admin/clients/${id}/activate`,{method:'POST'}); toast('Compte réactivé'); loadClients(curCliPage); }
+  catch(e){ toast(e.message,false); }
+}
+async function setPlan(id,plan){
+  if(!plan) return;
+  if(!confirm(`Attribuer le plan "${plan}" à ce client ?`)) return;
+  try{ await api(`/v1/admin/clients/${id}/plan`,{method:'POST',body:JSON.stringify({plan})});
+       toast('Plan mis à jour ✓'); loadClients(curCliPage); }
+  catch(e){ toast(e.message,false); }
+}
+
+/* ── files ── */
+let curFilePage=1;
+async function loadFiles(page=1){
+  curFilePage=page;
+  const cat=$('fCat').value;
+  try{
+    const d = await api(`/v1/admin/files?page=${page}&limit=15${cat?`&category=${cat}`:''}`);
+    $('fileTotal').textContent=d.total+' fichiers';
+    if(!d.items.length){ $('fileBody').innerHTML=`<tr><td colspan="7" class="empty">Aucun fichier</td></tr>`; }
+    else $('fileBody').innerHTML=d.items.map(f=>`
+      <tr>
+        <td class="mono" title="${esc(f.file_id)}">${esc(f.file_id.slice(0,8))}…</td>
+        <td class="mono" style="font-size:11px">${esc((f.client_id||'—').slice(0,8))}…</td>
+        <td><span class="badge b-cat">${esc(f.category)}</span></td>
+        <td style="font-size:12px;color:var(--t2)">${esc(f.mime_type||'—')}</td>
+        <td>${esc(f.size)}</td>
+        <td>${f.encrypted?'🔒':'—'}</td>
+        <td style="font-size:12px;color:var(--t2)">${fmtDate(f.created_at)}</td>
+      </tr>`).join('');
+    $('filePager').innerHTML = d.pages>1
+      ? `<button class="mini" ${d.page<=1?'disabled':''} onclick="loadFiles(${d.page-1})">←</button>
+         Page ${d.page}/${d.pages}
+         <button class="mini" ${d.page>=d.pages?'disabled':''} onclick="loadFiles(${d.page+1})">→</button>` : '';
+  }catch(e){ toast(e.message,false); }
+}
+
+/* ── logs ── */
+async function loadLogs(){
+  try{
+    const logs = await api('/v1/admin/logs?limit=100');
+    if(!logs.length){ $('logBody').innerHTML=`<tr><td colspan="7" class="empty">Aucun événement</td></tr>`; return; }
+    $('logBody').innerHTML=logs.map(l=>`
+      <tr>
+        <td style="font-size:12px;color:var(--t2);white-space:nowrap">${fmtDate(l.timestamp)}</td>
+        <td><span class="badge b-cat">${esc(l.action)}</span></td>
+        <td class="mono" style="font-size:11px">${esc(l.user)}</td>
+        <td style="font-size:12px">${esc(l.role)}</td>
+        <td class="mono" style="font-size:11px">${esc((l.file_id||'—').slice(0,8))}…</td>
+        <td class="mono" style="font-size:11px">${esc(l.ip||'—')}</td>
+        <td>${l.success?'<span class="badge b-on">OK</span>':'<span class="badge b-off">KO</span>'}</td>
+      </tr>`).join('');
+  }catch(e){ toast(e.message,false); }
+}
+
+/* ── boot ── */
+function boot(){
+  $('gate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  loadOverview();
+}
+if(KEY()) boot();
+</script>
+</body>
+</html>
