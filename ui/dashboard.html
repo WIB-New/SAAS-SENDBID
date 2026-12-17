@@ -540,7 +540,7 @@ button{font-family:inherit;cursor:pointer}
     <button class="sb-item" data-sec="webhooks" onclick="showSec('webhooks',this)">
       <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       Webhooks</button>
-    <a class="sb-item" href="/docs">
+    <a class="sb-item" href="/documentation">
       <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
       Documentation</a>
     <a class="sb-item" href="/">
@@ -835,7 +835,7 @@ requests.post(BASE + <span class="s">"/v1/files"</span>,
   headers={<span class="s">"X-API-Key"</span>: API_KEY, <span class="s">"X-Timestamp"</span>: ts,
            <span class="s">"X-Signature"</span>: sig, <span class="s">"X-User-Id"</span>: <span class="s">"user-42"</span>})</div>
         </div>
-        <p style="margin-top:18px"><a class="mini" href="/docs" style="display:inline-flex">Documentation complète →</a></p>
+        <p style="margin-top:18px"><a class="mini" href="/documentation" style="display:inline-flex">Documentation complète →</a></p>
       </div>
     </div>
   </main>
@@ -997,7 +997,7 @@ const TITLES = {overview:"Vue d'ensemble",files:"Mes fichiers",keys:"Clés API",
   webhooks:"Webhooks",plan:"Abonnement",quickstart:"Quickstart"};
 function heroAction(){
   const d = CTAS[CUR_SEC][1];
-  if(d==='docs') location.href='/docs';
+  if(d==='docs') location.href='/documentation';
   else if(d==='upload') $('fileInput').click();
   else showSec(d, document.querySelector('[data-sec='+d+']'));
 }

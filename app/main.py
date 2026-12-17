@@ -313,7 +313,7 @@ _UI_PAGES = {
     "register": "register.html",
     "dashboard": "dashboard.html",
     "admin": "admin.html",
-    "docs": "docs.html",
+    "documentation": "docs.html",
     "landing": "landing.html",
 }
 
