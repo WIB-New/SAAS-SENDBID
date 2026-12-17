@@ -122,6 +122,7 @@ async def lifespan(app: FastAPI):
         print(f"[STORAGEHUB] Thumbnail cleanup skipped: {e}")
 
     print(f"[STORAGEHUB] v2.0 started — env={settings.app_env} | backend={settings.storage_backend}")
+    print(f"[STORAGEHUB] Admin login: {'enabled' if settings.admin_email else 'DISABLED (ADMIN_EMAIL/ADMIN_PASSWORD non définis)'}")
     print(f"[STORAGEHUB] Upload root: {settings.upload_path.resolve()}")
     yield
 
