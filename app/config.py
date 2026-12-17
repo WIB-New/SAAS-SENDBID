@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     hmac_secret:                    str = "dev-hmac-secret-sendbid-2024"
     hmac_timestamp_tolerance_seconds: int = 30
 
+    # Compte administrateur plateforme — connexion via /ui/login.html avec
+    # ces identifiants → accès complet /v1/admin/* + console /ui/admin.html.
+    # Configurés uniquement par variables d'environnement (vide = désactivé).
+    admin_email:    str = ""
+    admin_password: str = ""
+
     # Chiffrement au repos (KYC + reçus)
     encryption_key: str = "dev-encryption-key-sendbid-2024"
     # Anciennes clés (CSV) — déchiffrement uniquement, pour la rotation :

@@ -9,6 +9,7 @@ DELETE /v1/accounts/keys/{id}       Révoquer une clé
 POST   /v1/accounts/plan            Changer de plan
 GET    /v1/plans                    Catalogue public des plans
 """
+import hmac
 import re
 import uuid
 from typing import Optional
@@ -21,11 +22,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
 from app.auth import get_current_client, get_client_from_api_key
-from app.config import PLANS, get_plan
+from app.config import PLANS, get_plan, settings
 from app.database import get_db
 from app.ratelimit import RateLimit
 from app.utils.security import (
     api_key_hint,
+    create_admin_token,
     create_session_token,
     generate_api_credentials,
     hash_api_key,
@@ -212,6 +214,19 @@ _DUMMY_HASH = hash_password("dummy-password")
 @router.post("/v1/accounts/login", summary="Connexion dashboard — retourne un JWT",
              dependencies=[Depends(RateLimit("login", max_calls=10, period=60))])
 async def login(body: LoginIn, db: AsyncSession = Depends(get_db)):
+    # Compte administrateur configuré par env (ADMIN_EMAIL + ADMIN_PASSWORD) —
+    # session dédiée avec accès complet /v1/admin/*. Vérifié avant la DB.
+    if settings.admin_email and body.email.strip().lower() == settings.admin_email.lower():
+        if not (settings.admin_password and hmac.compare_digest(body.password, settings.admin_password)):
+            verify_password(body.password, _DUMMY_HASH)  # constant-time
+            raise HTTPException(status_code=401, detail="Invalid email or password")
+        return {
+            "access_token": create_admin_token(),
+            "token_type":  "bearer",
+            "is_admin":    True,
+            "client":      {"id": "admin", "email": settings.admin_email, "plan": "admin"},
+        }
+
     result = await db.execute(
         select(models.Client).where(
             models.Client.email == body.email.strip().lower()

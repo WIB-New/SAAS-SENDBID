@@ -132,6 +132,15 @@ url_limit     = RateLimit("url",     max_calls=20,  period=60)   # 20 from-url/m
 global_limit  = RateLimit("global",  max_calls=300, period=60)   # 300 req/minute global
 
 
+async def admin_limit(request: Request):
+    """
+    Limite stricte pour les routes admin — compteur par IP (et non par clé,
+    sinon une brute-force qui varie la clé créerait un nouveau bucket à
+    chaque tentative). 30 req/min/IP.
+    """
+    await _store.check(f"admin:{_get_ip(request)}", 30, 60)
+
+
 async def plan_upload_limit(
     request: Request,
     auth: AuthContext = Depends(get_auth_context),

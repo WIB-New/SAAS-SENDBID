@@ -90,3 +90,23 @@ def decode_session_token(token: str) -> Optional[str]:
     if payload.get("type") != "dashboard":
         return None
     return payload.get("sub")
+
+
+def create_admin_token() -> str:
+    """Jeton de session pour le compte administrateur (accès /v1/admin/*)."""
+    payload = {
+        "sub": "admin",
+        "type": "admin",
+        "exp": utcnow() + timedelta(days=SESSION_TTL_DAYS),
+        "iat": utcnow(),
+    }
+    return jwt.encode(payload, derive_secret("dashboard-jwt"), algorithm=JWT_ALGORITHM)
+
+
+def decode_admin_token(token: str) -> bool:
+    """True si le jeton est une session administrateur valide."""
+    try:
+        payload = jwt.decode(token, derive_secret("dashboard-jwt"), algorithms=[JWT_ALGORITHM])
+    except JWTError:
+        return False
+    return payload.get("type") == "admin"

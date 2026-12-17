@@ -211,21 +211,14 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
 </head>
 <body>
 
-<!-- ═══════════ LOGIN GATE ═══════════ -->
+<!-- ═══════════ SESSION GATE ═══════════ -->
 <div class="gate" id="gate">
-  <div class="gate-card">
-    <div class="logo"><img src="/ui/logo.png" alt="StorageHub"><span>StorageHub</span></div>
+  <div class="gate-card" style="text-align:center">
+    <div class="logo" style="justify-content:center"><img src="/ui/logo.png" alt="StorageHub"><span>StorageHub</span></div>
     <h1>Console administrateur</h1>
-    <p>Accès réservé au propriétaire du service — clé maître requise.</p>
-    <label for="gateKey">Clé maître (API_KEY)</label>
-    <input id="gateKey" type="password" placeholder="Collez la master API key" autocomplete="off"/>
+    <p id="gateMsg">Vérification de la session…</p>
     <div class="err" id="gateErr"></div>
-    <button class="btn" id="gateBtn">Connexion</button>
-    <div class="gate-note">
-      La clé maître est la variable <code>API_KEY</code> de l'environnement Dokploy
-      (compose <code>sendbid-storage-stack</code> → Environment). Elle n'est stockée
-      que dans cet onglet (sessionStorage).
-    </div>
+    <button class="btn hidden" id="gateBtn" onclick="location.href='/ui/login.html'">Se connecter</button>
   </div>
 </div>
 
@@ -328,7 +321,7 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
 
 <script>
 const $ = id => document.getElementById(id);
-const KEY = () => sessionStorage.getItem('sh_admin_key');
+const TOKEN = () => localStorage.getItem('sh_token');
 const cliModal = $('cliModal');
 
 /* ── helpers ── */
@@ -342,26 +335,12 @@ function fmtDate(d){ if(!d) return '—'; const x=new Date(d); return isNaN(x)?S
 const PLAN_BADGE = p => `<span class="badge b-${esc(p)}">${esc(p)}</span>`;
 
 async function api(path, opts={}){
-  const r = await fetch(path, {...opts, headers:{'X-API-Key': KEY(), 'Content-Type':'application/json', ...(opts.headers||{})}});
-  if(r.status===401 || r.status===403){ logout(); throw new Error('Clé maître invalide'); }
-  if(!r.ok){ const e = await r.json().catch(()=>({})); throw new Error(e.error||e.detail||('HTTP '+r.status)); }
+  const r = await fetch(path, {...opts, headers:{'Authorization':'Bearer '+TOKEN(), 'Content-Type':'application/json', ...(opts.headers||{})}});
+  if(!r.ok){ const e = await r.json().catch(()=>({})); const err = new Error(e.error||e.detail||('HTTP '+r.status)); err.status=r.status; throw err; }
   return r.json();
 }
 
-function logout(){ sessionStorage.removeItem('sh_admin_key'); location.reload(); }
-
-/* ── gate ── */
-async function tryKey(k){
-  $('gateErr').textContent=''; $('gateBtn').disabled=true;
-  try{
-    const r = await fetch('/v1/admin/overview',{headers:{'X-API-Key':k}});
-    if(r.ok){ sessionStorage.setItem('sh_admin_key', k); boot(); return; }
-    $('gateErr').textContent = r.status===403||r.status===401 ? 'Clé maître invalide' : ('Erreur '+r.status);
-  }catch(e){ $('gateErr').textContent='Service injoignable'; }
-  $('gateBtn').disabled=false;
-}
-$('gateBtn').onclick = ()=>tryKey($('gateKey').value.trim());
-$('gateKey').addEventListener('keydown', e=>{ if(e.key==='Enter') tryKey(e.target.value.trim()); });
+function logout(){ localStorage.removeItem('sh_token'); localStorage.removeItem('sh_is_admin'); location.href='/ui/login.html'; }
 
 /* ── navigation ── */
 const TITLES = {overview:"Vue d'ensemble", clients:'Clients', files:'Fichiers', logs:"Logs d'audit"};
@@ -536,13 +515,21 @@ async function loadLogs(){
   }catch(e){ toast(e.message,false); }
 }
 
-/* ── boot ── */
-function boot(){
+/* ── boot : session admin requise (login plateforme → redirection ici) ── */
+async function boot(){
+  if(!TOKEN()){ location.href='/ui/login.html'; return; }
+  try{
+    await api('/v1/admin/overview');   // vérifie que le jeton est bien admin
+  }catch(e){
+    localStorage.removeItem('sh_token');
+    location.href='/ui/login.html';
+    return;
+  }
   $('gate').classList.add('hidden');
   $('app').classList.remove('hidden');
   loadOverview();
 }
-if(KEY()) boot();
+boot();
 </script>
 </body>
 </html>

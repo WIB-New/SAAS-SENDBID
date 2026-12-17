@@ -191,20 +191,27 @@ else:
         expose_headers=["X-Request-ID", "X-Service-Version", "X-RateLimit-Limit", "X-RateLimit-Remaining"],
     )
 
-# ── Auth admin (master key) ────────────────────────────────────────────────────
+# ── Auth admin : clé maître OU session admin (login plateforme) ──────────────
 from fastapi import Header, HTTPException as _HTE
-async def _master_key_dep(x_api_key: str = Header(..., alias="X-API-Key")):
+async def _master_key_dep(request: Request, x_api_key: str = Header(None, alias="X-API-Key")):
     import hmac as _hmac
-    # Comparaison à temps constant — éviter l'oracle de timing sur la clé maître.
-    if not _hmac.compare_digest(x_api_key, settings.api_key):
-        raise _HTE(status_code=403, detail="Admin access requires the master API key")
+    # Comparaison à temps constant — éviter l'oracle de timing.
+    if x_api_key and _hmac.compare_digest(x_api_key, settings.api_key):
+        return
+    auth = request.headers.get("authorization", "")
+    if auth.lower().startswith("bearer "):
+        from app.utils.security import decode_admin_token
+        if decode_admin_token(auth[7:]):
+            return
+    raise _HTE(status_code=403, detail="Admin access requires the master API key")
 
 # ── Routers ────────────────────────────────────────────────────────────────────
 app.include_router(files.router)
 app.include_router(accounts.router)
 app.include_router(webhooks.router)
 app.include_router(integration.router)
-app.include_router(admin.router, dependencies=[Depends(_master_key_dep)])
+from app.ratelimit import admin_limit
+app.include_router(admin.router, dependencies=[Depends(admin_limit), Depends(_master_key_dep)])
 app.include_router(billing.router)
 app.include_router(health.router)
 app.include_router(public.router)

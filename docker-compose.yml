@@ -13,6 +13,8 @@ services:
       HMAC_SECRET: ${HMAC_SECRET:?HMAC_SECRET is required}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?ENCRYPTION_KEY is required}
       LEGACY_ENCRYPTION_KEYS: ${LEGACY_ENCRYPTION_KEYS:-}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       BASE_URL: ${BASE_URL:-https://storagehub.aiforge.world}
       CDN_BASE_URL: ${CDN_BASE_URL:-https://storagehub.aiforge.world}
       UPLOAD_ROOT: /var/app/uploads
