@@ -182,7 +182,10 @@ def _file_meta(f: models.StoredFile) -> schemas.FileMetaResponse:
         is_public=pub,
         url=url,
         thumbnail_url=thumb,
-        tags=f.tags,
+        # Tolérance aux données historiques : des lignes ont pu stocker la
+        # chaîne "null" au lieu de NULL — un enregistrement malformé ne doit
+        # pas faire échouer la liste entière.
+        tags=f.tags if isinstance(f.tags, dict) else None,
         version=f.version,
         parent_id=f.parent_id,
         is_encrypted=f.is_encrypted,
@@ -1083,7 +1086,8 @@ async def replace_file(
 
     return await _do_upload(
         content, mime_type, parent.category, file.filename, auth, db,
-        tags=parent.tags, parent_id=parent.id, parent_version=parent.version
+        tags=parent.tags if isinstance(parent.tags, dict) else None,
+        parent_id=parent.id, parent_version=parent.version
     )
 
 
