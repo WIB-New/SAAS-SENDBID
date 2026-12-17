@@ -540,7 +540,7 @@ button{font-family:inherit;cursor:pointer}
     <button class="sb-item" data-sec="webhooks" onclick="showSec('webhooks',this)">
       <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       Webhooks</button>
-    <a class="sb-item" href="/ui/docs.html">
+    <a class="sb-item" href="/docs">
       <svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>
       Documentation</a>
     <a class="sb-item" href="/">
@@ -708,6 +708,13 @@ button{font-family:inherit;cursor:pointer}
           <thead><tr><th>Nom</th><th>API Key</th><th>Plan</th><th>Statut</th><th>Créée</th><th>Dernier usage</th><th></th></tr></thead>
           <tbody id="keysBody"></tbody>
         </table>
+        <div class="pager hidden" id="keysPager">
+          <span id="keysPagerInfo"></span>
+          <div class="bts">
+            <button class="mini" id="keysPrev" onclick="renderKeysPage(keyPage-1)">← Préc.</button>
+            <button class="mini" id="keysNext" onclick="renderKeysPage(keyPage+1)">Suiv. →</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -777,6 +784,13 @@ button{font-family:inherit;cursor:pointer}
           <div><button class="mini primary" id="whBtn" onclick="createWebhook()">+ Enregistrer l'endpoint</button></div>
         </div>
         <div id="whList"></div>
+        <div class="pager hidden" id="whPager">
+          <span id="whPagerInfo"></span>
+          <div class="bts">
+            <button class="mini" id="whPrev" onclick="renderWhPage(whPage-1)">← Préc.</button>
+            <button class="mini" id="whNext" onclick="renderWhPage(whPage+1)">Suiv. →</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -821,7 +835,7 @@ requests.post(BASE + <span class="s">"/v1/files"</span>,
   headers={<span class="s">"X-API-Key"</span>: API_KEY, <span class="s">"X-Timestamp"</span>: ts,
            <span class="s">"X-Signature"</span>: sig, <span class="s">"X-User-Id"</span>: <span class="s">"user-42"</span>})</div>
         </div>
-        <p style="margin-top:18px"><a class="mini" href="/ui/docs.html" style="display:inline-flex">Documentation complète →</a></p>
+        <p style="margin-top:18px"><a class="mini" href="/docs" style="display:inline-flex">Documentation complète →</a></p>
       </div>
     </div>
   </main>
@@ -908,7 +922,7 @@ async function api(path, opts={}){
 
 /* ═══ auth : géré par login.html / register.html ═══ */
 function closeModal(){ $('credModal').classList.add('hidden'); loadMe(); }
-function logout(){ localStorage.removeItem('sh_token'); location.href='/ui/login.html'; }
+function logout(){ localStorage.removeItem('sh_token'); location.href='/login'; }
 
 /* ═══ menu utilisateur + profil ═══ */
 function toggleMenu(e){
@@ -983,7 +997,7 @@ const TITLES = {overview:"Vue d'ensemble",files:"Mes fichiers",keys:"Clés API",
   webhooks:"Webhooks",plan:"Abonnement",quickstart:"Quickstart"};
 function heroAction(){
   const d = CTAS[CUR_SEC][1];
-  if(d==='docs') location.href='/ui/docs.html';
+  if(d==='docs') location.href='/docs';
   else if(d==='upload') $('fileInput').click();
   else showSec(d, document.querySelector('[data-sec='+d+']'));
 }
@@ -1074,8 +1088,16 @@ STORAGE_API_KEY=${keyVal}
 STORAGE_HMAC_SECRET=<affiché à la création de la clé>`;
 }
 
-function renderKeys(keys){
-  $('keysCount').textContent = `— ${keys.filter(k=>!k.revoked).length} active(s)`;
+let KEYS=[], keyPage=1; const KEY_PP=10;
+function renderKeys(keys){ KEYS=keys; renderKeysPage(1); }
+function renderKeysPage(p){
+  const pages=Math.max(1,Math.ceil(KEYS.length/KEY_PP));
+  keyPage=Math.min(Math.max(1,p),pages);
+  const keys=KEYS.slice((keyPage-1)*KEY_PP, keyPage*KEY_PP);
+  $('keysPager').classList.toggle('hidden', pages<=1);
+  $('keysPagerInfo').textContent=`Page ${keyPage}/${pages} · ${KEYS.length} clé(s)`;
+  $('keysPrev').disabled=keyPage<=1; $('keysNext').disabled=keyPage>=pages;
+  $('keysCount').textContent = `— ${KEYS.filter(k=>!k.revoked).length} active(s)`;
   $('keysBody').innerHTML = keys.map(k=>`<tr>
     <td><span class="kname">${esc(k.name)}</span></td>
     <td><span class="kmono">${esc(k.api_key)}</span></td>
@@ -1309,7 +1331,18 @@ async function loadWebhooks(){
   try{
     const list = await api('/v1/webhooks');
     whLoaded=true;
-    $('whCount').textContent = '— '+list.length+' endpoint'+(list.length>1?'s':'');
+    WHS=list; renderWhPage(1);
+  }catch(e){ toast(e.message,false); }
+}
+let WHS=[], whPage=1; const WH_PP=8;
+function renderWhPage(p){
+  const pages=Math.max(1,Math.ceil(WHS.length/WH_PP));
+  whPage=Math.min(Math.max(1,p),pages);
+  const list=WHS.slice((whPage-1)*WH_PP, whPage*WH_PP);
+    $('whPager').classList.toggle('hidden', pages<=1);
+    $('whPagerInfo').textContent=`Page ${whPage}/${pages} · ${WHS.length} endpoint(s)`;
+    $('whPrev').disabled=whPage<=1; $('whNext').disabled=whPage>=pages;
+    $('whCount').textContent = '— '+WHS.length+' endpoint'+(WHS.length>1?'s':'');
     $('whList').innerHTML = list.map(w=>`
       <div class="whcard">
         <div style="display:flex;align-items:center;gap:10px">
@@ -1328,7 +1361,6 @@ async function loadWebhooks(){
       </div>`).join('') || `<div class="kempty">
       <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
       <b>Aucun endpoint</b><span>Enregistrez une URL pour recevoir les événements file.uploaded / file.deleted.</span></div>`;
-  }catch(e){ toast(e.message,false); }
 }
 async function createWebhook(){
   const url = $('whUrl').value.trim();
@@ -1452,7 +1484,7 @@ function alertAction(){
 
 /* ═══ boot ═══ */
 async function boot(){
-  if(!TOKEN()){ location.href='/ui/login.html'; return; }
+  if(!TOKEN()){ location.href='/login'; return; }
   $('whoDate').textContent = new Date().toLocaleDateString('fr-FR',
     {weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('dashView').classList.remove('hidden');

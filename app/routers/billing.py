@@ -66,8 +66,8 @@ async def create_checkout(
             metadata={"client_id": client.id, "plan": body.plan},
             # Propagé sur la Subscription → retrouvable à l'annulation
             subscription_data={"metadata": {"client_id": client.id}},
-            success_url=f"{settings.base_url}/ui/dashboard.html?billing=success",
-            cancel_url=f"{settings.base_url}/ui/dashboard.html?billing=cancel",
+            success_url=f"{settings.base_url}/dashboard?billing=success",
+            cancel_url=f"{settings.base_url}/dashboard?billing=cancel",
         )
     except Exception as exc:
         logger.error(f"Stripe checkout failed for client {client.id}: {exc}")

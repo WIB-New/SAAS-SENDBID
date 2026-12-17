@@ -231,7 +231,7 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
     <h1>Console administrateur</h1>
     <p id="gateMsg">Vérification de la session…</p>
     <div class="err" id="gateErr"></div>
-    <button class="btn hidden" id="gateBtn" onclick="location.href='/ui/login.html'">Se connecter</button>
+    <button class="btn hidden" id="gateBtn" onclick="location.href='/login'">Se connecter</button>
   </div>
 </div>
 
@@ -319,6 +319,7 @@ select.plan-sel{padding:6px 9px;border-radius:8px;border:1px solid var(--line2);
           <thead><tr><th>Date</th><th>Action</th><th>Utilisateur</th><th>Rôle</th><th>Fichier</th><th>IP</th><th>Succès</th></tr></thead>
           <tbody id="logBody"></tbody>
         </table></div>
+        <div class="pager" id="logPager"></div>
       </div>
     </section>
   </main>
@@ -412,7 +413,7 @@ async function api(path, opts={}){
   return r.json();
 }
 
-function logout(){ localStorage.removeItem('sh_token'); localStorage.removeItem('sh_is_admin'); location.href='/ui/login.html'; }
+function logout(){ localStorage.removeItem('sh_token'); localStorage.removeItem('sh_is_admin'); location.href='/login'; }
 
 /* ── navigation ── */
 const TITLES = {overview:"Vue d'ensemble", clients:'Clients', files:'Fichiers', logs:"Logs d'audit"};
@@ -597,11 +598,14 @@ async function loadFiles(page=1){
 }
 
 /* ── logs ── */
-async function loadLogs(){
+let curLogPage=1;
+async function loadLogs(page=1){
+  curLogPage=page;
   try{
-    const logs = await api('/v1/admin/logs?limit=100');
-    if(!logs.length){ $('logBody').innerHTML=`<tr><td colspan="7" class="empty">Aucun événement</td></tr>`; return; }
-    $('logBody').innerHTML=logs.map(l=>`
+    const d = await api(`/v1/admin/logs?page=${page}&limit=25`);
+    const logs = d.logs;
+    if(!logs.length){ $('logBody').innerHTML=`<tr><td colspan="7" class="empty">Aucun événement</td></tr>`; }
+    else $('logBody').innerHTML=logs.map(l=>`
       <tr>
         <td style="font-size:12px;color:var(--t2);white-space:nowrap">${fmtDate(l.timestamp)}</td>
         <td><span class="badge b-cat">${esc(l.action)}</span></td>
@@ -611,17 +615,21 @@ async function loadLogs(){
         <td class="mono" style="font-size:11px">${esc(l.ip||'—')}</td>
         <td>${l.success?'<span class="badge b-on">OK</span>':'<span class="badge b-off">KO</span>'}</td>
       </tr>`).join('');
+    $('logPager').innerHTML = d.pages>1
+      ? `<button class="mini" ${d.page<=1?'disabled':''} onclick="loadLogs(${d.page-1})">←</button>
+         Page ${d.page}/${d.pages} · ${d.total} événements
+         <button class="mini" ${d.page>=d.pages?'disabled':''} onclick="loadLogs(${d.page+1})">→</button>` : '';
   }catch(e){ toast(e.message,false); }
 }
 
 /* ── boot : session admin requise (login plateforme → redirection ici) ── */
 async function boot(){
-  if(!TOKEN()){ location.href='/ui/login.html'; return; }
+  if(!TOKEN()){ location.href='/login'; return; }
   try{
     await api('/v1/admin/overview');   // vérifie que le jeton est bien admin
   }catch(e){
     localStorage.removeItem('sh_token');
-    location.href='/ui/login.html';
+    location.href='/login';
     return;
   }
   $('gate').classList.add('hidden');

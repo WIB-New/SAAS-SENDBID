@@ -255,10 +255,12 @@ async def add_integration_headers(request: Request, call_next):
 
     # Les pages HTML de l'UI ne sont jamais mises en cache : elles embarquent
     # leur JS inline, une version en cache servirait un code obsolète.
+    _ui_clean = request.url.path.strip("/") in _UI_PAGES
     if request.url.path.startswith("/ui") and (
         not settings.is_production
         or request.url.path.endswith((".html", "/"))
-    ):
+        or _ui_clean
+    ) or _ui_clean:
         response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         response.headers["Pragma"]        = "no-cache"
         response.headers["Expires"]       = "0"
@@ -301,6 +303,30 @@ async def share_ui(token: str):
     if os.path.exists(page):
         return FileResponse(page)
     return JSONResponse(status_code=404, content={"error": "share.html not found"})
+
+
+# ── Routes propres : URLs sans extension .html ─────────────────────────────────
+# /login, /dashboard, /admin… servent les pages de ui/ — les anciennes
+# adresses /ui/*.html restent fonctionnelles (rétro-compatibilité).
+_UI_PAGES = {
+    "login": "login.html",
+    "register": "register.html",
+    "dashboard": "dashboard.html",
+    "admin": "admin.html",
+    "docs": "docs.html",
+    "landing": "landing.html",
+}
+
+
+@app.get("/{page_name}", include_in_schema=False)
+async def ui_page(page_name: str):
+    filename = _UI_PAGES.get(page_name)
+    if not filename:
+        raise _HTE(status_code=404, detail="not found")
+    page = os.path.join(ui_path, filename)
+    if not os.path.exists(page):
+        raise _HTE(status_code=404, detail="not found")
+    return FileResponse(page)
 
 
 @app.get("/v1/ping", tags=["monitoring"], summary="Liveness probe")

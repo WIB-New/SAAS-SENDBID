@@ -44,8 +44,8 @@
       </form>
 
       <div class="auth-foot">
-        Pas encore de compte ? <a href="/ui/register.html">Créer un compte</a><br>
-        <a href="/">← Retour au site</a> · <a href="/ui/docs.html">Documentation</a>
+        Pas encore de compte ? <a href="/register">Créer un compte</a><br>
+        <a href="/">← Retour au site</a> · <a href="/docs">Documentation</a>
       </div>
     </div>
   </div>
@@ -75,7 +75,7 @@ async function doLogin(ev){
     if(!r.ok) throw new Error(d.detail||d.error||('HTTP '+r.status));
     localStorage.setItem('sh_token', d.access_token);
     localStorage.setItem('sh_is_admin', d.is_admin ? '1' : '');
-    location.href = d.is_admin ? '/ui/admin.html' : '/ui/dashboard.html';
+    location.href = d.is_admin ? '/admin' : '/dashboard';
   }catch(e){
     authError(e.message);
     btn.disabled = false; btn.textContent = 'Se connecter';
@@ -84,7 +84,7 @@ async function doLogin(ev){
 }
 
 if(localStorage.getItem('sh_token'))
-  location.href = localStorage.getItem('sh_is_admin')==='1' ? '/ui/admin.html' : '/ui/dashboard.html';
+  location.href = localStorage.getItem('sh_is_admin')==='1' ? '/admin' : '/dashboard';
 </script>
 </body>
 </html>

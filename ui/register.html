@@ -46,8 +46,8 @@
       </form>
 
       <div class="auth-foot">
-        Déjà un compte ? <a href="/ui/login.html">Se connecter</a><br>
-        <a href="/">← Retour au site</a> · <a href="/ui/docs.html">Documentation</a>
+        Déjà un compte ? <a href="/login">Se connecter</a><br>
+        <a href="/">← Retour au site</a> · <a href="/docs">Documentation</a>
       </div>
     </div>
   </div>
@@ -109,9 +109,9 @@ async function doRegister(ev){
   return false;
 }
 
-function closeModal(){ location.href = '/ui/dashboard.html'; }
+function closeModal(){ location.href = '/dashboard'; }
 
-if(localStorage.getItem('sh_token')) location.href = '/ui/dashboard.html';
+if(localStorage.getItem('sh_token')) location.href = '/dashboard';
 </script>
 </body>
 </html>

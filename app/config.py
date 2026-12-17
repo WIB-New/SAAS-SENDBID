@@ -20,8 +20,8 @@ class Settings(BaseSettings):
     hmac_secret:                    str = "dev-hmac-secret-sendbid-2024"
     hmac_timestamp_tolerance_seconds: int = 30
 
-    # Compte administrateur plateforme — connexion via /ui/login.html avec
-    # ces identifiants → accès complet /v1/admin/* + console /ui/admin.html.
+    # Compte administrateur plateforme — connexion via /login avec
+    # ces identifiants → accès complet /v1/admin/* + console /admin.
     # Configurés uniquement par variables d'environnement (vide = désactivé).
     admin_email:    str = ""
     admin_password: str = ""

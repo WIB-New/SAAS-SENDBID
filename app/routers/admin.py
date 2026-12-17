@@ -324,27 +324,36 @@ async def list_all_files(
 # ──────────────────────────────────────────────
 #  GET /v1/admin/logs
 # ──────────────────────────────────────────────
-@router.get("/logs", summary="Derniers logs d'audit")
+@router.get("/logs", summary="Logs d'audit (paginés)")
 async def audit_logs(
-    limit: int = Query(50, ge=1, le=500),
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
 ):
+    total = (await db.execute(
+        select(func.count(models.AuditLog.id)))).scalar() or 0
+    pages = max(1, (total + limit - 1) // limit)
+    page = min(page, pages)
     result = await db.execute(
         select(models.AuditLog)
         .order_by(models.AuditLog.timestamp.desc())
+        .offset((page - 1) * limit)
         .limit(limit)
     )
     logs = result.scalars().all()
-    return [{
-        "id":        l.id,
-        "file_id":   l.file_id,
-        "user":      l.requester_user_id,
-        "role":      l.requester_role,
-        "action":    l.action,
-        "ip":        l.ip_address,
-        "timestamp": l.timestamp,
-        "success":   l.success,
-    } for l in logs]
+    return {
+        "logs": [{
+            "id":        l.id,
+            "file_id":   l.file_id,
+            "user":      l.requester_user_id,
+            "role":      l.requester_role,
+            "action":    l.action,
+            "ip":        l.ip_address,
+            "timestamp": l.timestamp,
+            "success":   l.success,
+        } for l in logs],
+        "page": page, "pages": pages, "total": total,
+    }
 
 
 # ──────────────────────────────────────────────
