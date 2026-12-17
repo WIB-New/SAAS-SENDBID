@@ -40,6 +40,7 @@ Toutes les requêtes authentifiées utilisent ces headers :
 |------|------|-------------|
 | `MISSING_API_KEY` | 401 | Header X-API-Key absent |
 | `INVALID_API_KEY` | 401/403 | Clé invalide ou révoquée |
+| `INVALID_CREDENTIALS` | 401 | Login : email/mot de passe incorrects |
 | `INVALID_CLIENT_KEY` | 401 | Clé client inconnue en DB |
 | `MASTER_KEY_NO_CLIENT` | 403 | Clé master utilisée sur un endpoint client |
 | `INVALID_HMAC` | 403 | Signature HMAC invalide/expirée |
@@ -1004,24 +1005,28 @@ def verify_webhook(payload: bytes, signature: str, secret: str) -> bool:
 }
 ```
 
-### `GET /v1/admin/logs` — Audit logs
+### `GET /v1/admin/logs` — Audit logs (paginé)
 
-**Params :** `?limit=50` (max 500)
+**Params :** `?page=1&limit=50` (limit max 500) · filtres `?client_id=&action=`
 
 ```json
 // RESPONSE 200
-[
-  {
-    "id":        1,
-    "file_id":   "uuid",
-    "user":      "user-123",
-    "role":      "user",
-    "action":    "upload",           // upload|download|download_signed|delete
-    "ip":        "127.0.0.1",
-    "timestamp": "2026-10-15T10:00:00",
-    "success":   true
-  }
-]
+{
+  "logs": [
+    {
+      "id":        1,
+      "client":    "Ma Société",
+      "file_id":   "uuid",
+      "user":      "user-123",
+      "role":      "user",
+      "action":    "upload",         // upload|download|download_signed|delete
+      "ip":        "127.0.0.1",
+      "timestamp": "2026-10-15T10:00:00",
+      "success":   true
+    }
+  ],
+  "total": 120, "page": 1, "pages": 3
+}
 ```
 
 ### `POST /v1/admin/clients/{client_id}/suspend` — Suspendre
@@ -1036,6 +1041,54 @@ def verify_webhook(payload: bytes, signature: str, secret: str) -> bool:
 { "id": "uuid", "is_active": true, "message": "Account activated" }
 ```
 
+### `POST /v1/admin/clients/{client_id}/plan` — Attribuer un plan
+
+```json
+// REQUEST
+{ "plan": "pro" }                    // free|starter|pro|business|unlimited
+
+// RESPONSE 200
+{ "id": "uuid", "plan": "pro", "message": "Plan updated" }
+```
+
+### `POST /v1/admin/clients/{client_id}/reset-password` — Réinitialiser le MDP
+
+Génère un mot de passe temporaire — **affiché une seule fois**, non stocké en clair.
+
+```json
+// RESPONSE 200
+{ "id": "uuid", "new_password": "xk9$...",
+  "message": "Password reset — transmit the new password securely" }
+```
+
+### `DELETE /v1/admin/clients/{client_id}` — Suppression définitive
+
+Cascade **irréversible** : compte, clés API, webhooks (+livraisons),
+fichiers (base **et** disque), liens de partage, sessions multipart, logs d'audit.
+Préférer `/suspend` pour un blocage réversible. `404` si déjà supprimé.
+
+```json
+// RESPONSE 200
+{ "deleted": true, "id": "uuid", "files_removed": 42 }
+```
+
+### `GET /v1/accounts/logs` — Journal d'activité du client (paginé)
+
+Événements d'audit rattachés aux fichiers du tenant.
+
+**Params :** `?page=1&limit=20` (limit max 100)
+
+```json
+// RESPONSE 200
+{
+  "logs": [
+    { "action": "download", "file": "facture.pdf", "user": "user-123",
+      "timestamp": "2026-10-15T10:00:00", "success": true }
+  ],
+  "total": 55, "page": 1, "pages": 3
+}
+```
+
 ---
 
 ## Pages HTML
@@ -1043,12 +1096,17 @@ def verify_webhook(payload: bytes, signature: str, secret: str) -> bool:
 | Route | Description |
 |-------|-------------|
 | `GET /` | Landing page |
-| `GET /ui` | Landing page |
-| `GET /ui/dashboard.html` | Dashboard client (login JWT) |
+| `GET /login` | Connexion (client → /dashboard, admin → /admin) |
+| `GET /register` | Inscription client |
+| `GET /dashboard` | Dashboard client (login JWT) |
+| `GET /admin` | Console admin (login plateforme) |
+| `GET /documentation` | Documentation intégrateur |
 | `GET /integration` | Dashboard intégrateur |
 | `GET /test` | Suite de tests API (dev uniquement — 404 en prod) |
-| `GET /docs` | Swagger UI |
+| `GET /docs` | Swagger UI · `GET /openapi.json` |
 | `GET /redoc` | ReDoc |
+
+> Les anciennes routes `/ui/*.html` restent actives (rétro-compatibilité).
 
 ---
 
@@ -1084,28 +1142,33 @@ Non destiné aux clients API.
 | Route | Description |
 |-------|-------------|
 | `GET /` | Landing page |
-| `GET /ui` | Landing page |
-| `GET /ui/dashboard.html` | Dashboard client (login JWT) |
+| `GET /login` | Connexion (client → /dashboard, admin → /admin) |
+| `GET /register` | Inscription client |
+| `GET /dashboard` | Dashboard client (login JWT) |
+| `GET /admin` | Console admin (login plateforme) |
+| `GET /documentation` | Documentation intégrateur |
 | `GET /integration` | Dashboard intégrateur |
 | `GET /test` | Suite de tests API (dev uniquement — 404 en prod) |
-| `GET /docs` | Swagger UI |
+| `GET /docs` | Swagger UI · `GET /openapi.json` |
 | `GET /redoc` | ReDoc |
+
+> Les anciennes routes `/ui/*.html` restent actives (rétro-compatibilité).
 
 ---
 
 ## Limites par plan
 
-| Fonctionnalité | Free (0€) | Starter (5€) | Pro (19€) | Business (79€) |
-|----------------|-----------|-------------|-----------|----------------|
-| Stockage | 500 MB | 2 GB | 50 GB | 500 GB |
-| Clés API max | 1 | 2 | 5 | 20 |
-| Taille max par fichier | 5 MB | 10 MB | 25 MB | 100 MB |
-| TTL URL signée max | 60s | 120s | 300s | 3600s |
-| Chiffrement AES-256-GCM | ✅ | ✅ | ✅ | ✅ |
-| Webhooks | ❌ | ✅ | ✅ | ✅ |
-| Upload bulk | ❌ | ❌ | ✅ | ✅ |
-| Rate limit uploads | 20/min | 40/min | 60/min | 300/min |
-| Support | Community | Email | Email 24h | Prioritaire + SLA |
+| Fonctionnalité | Free (0€) | Starter (5€) | Pro (19€) | Business (79€) | Illimité (199€) |
+|----------------|-----------|-------------|-----------|----------------|-----------|
+| Stockage | 500 MB | 2 GB | 50 GB | 500 GB | ∞ |
+| Clés API max | 1 | 2 | 5 | 20 | ∞ |
+| Taille max par fichier | 5 MB | 10 MB | 25 MB | 100 MB | ∞ |
+| TTL URL signée max | 60s | 120s | 300s | 3600s | ∞ |
+| Chiffrement AES-256-GCM | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Webhooks | ❌ | ✅ | ✅ | ✅ | ✅ |
+| Upload bulk | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Rate limit uploads | 20/min | 40/min | 60/min | 300/min | illimité |
+| Support | Community | Email | Email 24h | Prioritaire + SLA | Dédié |
 
 > Le chiffrement est toujours actif sur `kyc`/`receipts` — c'est une
 > mesure de sécurité, pas une option payante.

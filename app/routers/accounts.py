@@ -510,27 +510,37 @@ async def get_stats(
 
 
 # ── Journal d'activité du compte ──────────────────────────────────────────────
-@router.get("/v1/accounts/logs", summary="Activité récente sur vos fichiers")
+@router.get("/v1/accounts/logs", summary="Activité sur vos fichiers (paginée)")
 async def account_logs(
+    page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
     client: models.Client = Depends(get_client_from_api_key),
     db: AsyncSession = Depends(get_db),
 ):
-    """Derniers événements d'audit rattachés aux fichiers du tenant."""
-    result = await db.execute(
+    """Journal d'audit du tenant, paginé — {logs, total, page, pages}."""
+    base = (
         select(models.AuditLog, models.StoredFile.original_filename)
         .join(models.StoredFile, models.AuditLog.file_id == models.StoredFile.id)
         .where(models.StoredFile.client_id == client.id)
-        .order_by(models.AuditLog.timestamp.desc())
-        .limit(limit)
     )
-    return [{
-        "action":    l.action,
-        "file":      name or l.file_id,
-        "user":      l.requester_user_id,
-        "timestamp": l.timestamp,
-        "success":   l.success,
-    } for l, name in result.all()]
+    total = (await db.execute(
+        select(func.count()).select_from(base.subquery()))).scalar() or 0
+    pages = max(1, (total + limit - 1) // limit)
+    page = min(page, pages)
+    result = await db.execute(
+        base.order_by(models.AuditLog.timestamp.desc())
+        .offset((page - 1) * limit).limit(limit)
+    )
+    return {
+        "logs": [{
+            "action":    l.action,
+            "file":      name or l.file_id,
+            "user":      l.requester_user_id,
+            "timestamp": l.timestamp,
+            "success":   l.success,
+        } for l, name in result.all()],
+        "page": page, "pages": pages, "total": total,
+    }
 
 
 # ── Usage temps réel (quota) ──────────────────────────────────────────────────

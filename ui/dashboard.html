@@ -692,6 +692,7 @@ button{font-family:inherit;cursor:pointer}
         <div class="panel" style="margin-bottom:0">
           <h2><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0 9 9 0 0 0-18 0z"/><path d="M12 7v5l3.5 2"/></svg></span>Activité récente</h2>
           <div class="actlist" id="actList"><div class="kempty"><b>Chargement…</b></div></div>
+          <div class="pager" id="actPager" style="justify-content:flex-end"></div>
         </div>
       </div>
     </div>
@@ -1437,9 +1438,16 @@ const ACT_ICON={
   download_signed:'<path d="M12 5v12m0 0l-4-4m4 4l4-4"/>',
   delete:'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-9 0l1 13h8l1-13"/>',
   access_denied:'<path d="M12 9v4m0 4h.01"/><circle cx="12" cy="12" r="9"/>'};
-async function loadLogs(){
+let actPage=1;
+async function loadLogs(p=1){
+  actPage=p;
   try{
-    const list = await api('/v1/accounts/logs?limit=15');
+    const d = await api('/v1/accounts/logs?page='+p+'&limit=15');
+    const list = d.logs||[];
+    $('actPager').innerHTML = d.pages>1
+      ? `<button class="mini" ${d.page<=1?'disabled':''} onclick="loadLogs(${d.page-1})">←</button>
+         Page ${d.page}/${d.pages} · ${d.total} événements
+         <button class="mini" ${d.page>=d.pages?'disabled':''} onclick="loadLogs(${d.page+1})">→</button>` : '';
     $('actList').innerHTML = list.map(l=>{
       const ic = ACT_ICON[l.action]||'<path d="M5 12h14M13 6l6 6-6 6"/>';
       const cls = l.success?'':(l.action==='access_denied'?'ko':'ko');

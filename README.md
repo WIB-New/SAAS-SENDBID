@@ -8,7 +8,7 @@ profil, pièces d'identité, vidéos, archives…) ; StorageHub les stocke, les 
 et les redistribue.
 
 **Production :** https://storagehub.aiforge.world
-**Dashboard :** https://storagehub.aiforge.world/ui/dashboard.html
+**Dashboard :** https://storagehub.aiforge.world/dashboard · **Admin :** https://storagehub.aiforge.world/admin
 **Docs :** `/docs` (Swagger) · [API_REFERENCE.md](API_REFERENCE.md) · `GET /v1/integration/guide`
 
 ---
@@ -32,7 +32,11 @@ et les redistribue.
 - **Scalable** — rate limiting **Redis** optionnel (`REDIS_URL`), app stateless, Postgres en prod
 - **Billing** — Stripe Checkout + webhook signé (optionnel, `STRIPE_*`)
 - **Migrations** — Alembic (`alembic upgrade head`) + filets légers au démarrage
-- **Observabilité** — `/health`, `/v1/metrics`, `/v1/info`, `X-Request-ID`
+- **Observabilité** — `/health`, `/v1/metrics`, `/v1/info`, `X-Request-ID` · stack **Prometheus + Alertmanager** (probes blackbox sur les 6 services, alertes e-mail SMTP, alertes disque 80/90 %)
+- **Console admin** (`/admin`, login plateforme) — vue d'ensemble, clients (détail, suspendre/activer, plan, reset MDP, suppression en cascade), fichiers, logs d'audit — tout via modales, listes paginées
+- **Routes UI propres** — `/login` `/register` `/dashboard` `/admin` `/documentation` (sans `.html` ; `/ui/*.html` reste actif)
+- **Pagination** — toutes les listes : `{items|logs|clients, total, page, pages}`
+- **Module e-commerce** — `integrations/ecommerce/` : clients PHP & Node prêts à l'emploi (photos produits → URL publique, import depuis URL, bulk)
 
 ## Plans
 
@@ -42,6 +46,7 @@ et les redistribue.
 | Starter | 5 €/mois | 2 GB | 2 | 10 MB | 2 min | Webhooks, 40/min |
 | Pro | 19 €/mois | 50 GB | 5 | 25 MB | 5 min | Bulk upload, 60/min |
 | Business | 79 €/mois | 500 GB | 20 | 100 MB | 1 h | 300/min, SLA |
+| Illimité | 199 €/mois | ∞ | ∞ | ∞ | ∞ | Attribution admin uniquement |
 
 Tout compte démarre en **Gratuit**. Upgrades : `POST /v1/billing/checkout`
 (Stripe, si configuré) ou `POST /v1/admin/clients/{id}/plan` (master key).
@@ -148,9 +153,11 @@ app/
                        file_validation, url_safety (SSRF), thumbnails, security
   tasks/purge.py       Purge fichiers + rétention audit (APScheduler)
 alembic/               Migrations Alembic (env + baseline)
-ui/                    Landing, dashboard, docs, integration, page de test
+ui/                    Landing, dashboard, console admin, docs, integration, test
+integrations/          Modules prêts à l'emploi (ecommerce : PHP/Node)
+ARCHITECTURE.md        Architecture détaillée (multi-tenant, déploiement)
 sdk/                   Clients Python et JavaScript
-tests/                 pytest — 68 tests (uploads, sécurité, accès, plans, limites, durcissement)
+tests/                 pytest — 78 tests (uploads, sécurité, accès, plans, limites, durcissement)
 ```
 
 ## Variables d'environnement
